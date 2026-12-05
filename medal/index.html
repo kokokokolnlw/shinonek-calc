@@ -118,7 +118,7 @@
   <section class="card">
     <h2><span class="n">3</span>メダル・人数</h2>
     <div class="row2">
-      <div class="field"><label for="medal">所持している強敵メダル</label><input type="number" id="medal" min="0" inputmode="numeric" value="197"></div>
+      <div class="field"><label for="medal" id="medalLabel">所持している強敵メダル</label><input type="number" id="medal" min="0" inputmode="numeric" value="197"></div>
       <div class="field"><label for="times">何人分？（必要数を×する）</label><input type="number" id="times" min="1" inputmode="numeric" value="1"></div>
     </div>
   </section>
@@ -133,7 +133,6 @@
   </section>
 
   <footer>
-    <a href="../" style="color:var(--navy);font-weight:700">▶ ダメージ計算機もあります</a><br><br>
     非公式のファンツールです（シノビNEXUS –閃乱カグラ– の公式とは関係ありません）<br>
     入力内容はこの端末にだけ保存されます
   </footer>
@@ -161,11 +160,15 @@ const store = {
   set(v){ try{ localStorage.setItem("shinonek_medal", JSON.stringify(v)); }catch(e){} }
 };
 // 1・2の入力（Lv上限・必要数・所持数）はスタイルごとに別々に保存
-const blank = () => ({from:80, to:100, req:{s:80,m:40,l:20,xl:10}, own:{s:0,m:0,l:0,xl:0}});
+const blank = () => ({from:80, to:100, req:{s:80,m:40,l:20,xl:10}, own:{s:0,m:0,l:0,xl:0}, medal:0});
 const old = store.get();
-const G = {style: old.style || "陰", medal: old.medal ?? 0, times: old.times ?? 1, per: old.per || {}};
+const G = {style: old.style || "陰", medalPerStyle: old.medalPerStyle, times: old.times ?? 1, per: old.per || {}};
 Object.keys(STYLES).forEach(k=>{ if (!G.per[k]) G.per[k] = blank(); });
 if (!old.per && old.req) G.per[G.style] = {from:old.from||80, to:old.to||100, req:old.req, own:old.own||blank().own};
+// 所持メダルもスタイルごと（以前の共通の値は、選んでいたスタイルに引き継ぐ）
+Object.keys(STYLES).forEach(k=>{ if (G.per[k].medal == null) G.per[k].medal = 0; });
+if (old.medal != null && !old.medalPerStyle) G.per[G.style].medal = old.medal;
+G.medalPerStyle = true; delete G.medal;
 let saved = G.per[G.style];
 function stageReq(){
   const a = CUM[saved.from], b = CUM[saved.to];
@@ -216,17 +219,18 @@ function applyStyle(){
   document.documentElement.style.setProperty("--accent-soft", col + "26");
   [...st.children].forEach(b=>b.classList.toggle("on", b.dataset.s===G.style));
   document.querySelectorAll(".mname").forEach(e=>{ e.textContent = `${e.dataset.n}(${G.style})`; });
+  $("medalLabel").textContent = `所持している強敵メダル(${G.style})`;
 }
 
 function fill(){
   document.querySelectorAll("input[data-k]").forEach(i=>{ i.value = saved[i.dataset.k][i.dataset.m] ?? 0; });
-  $("medal").value = G.medal; $("times").value = G.times;
+  $("medal").value = saved.medal; $("times").value = G.times;
 }
 const num = v => Math.max(0, Math.floor(Number(v) || 0));
 
 function calc(){
   document.querySelectorAll("input[data-k]").forEach(i=>{ saved[i.dataset.k][i.dataset.m] = num(i.value); });
-  G.medal = num($("medal").value); G.times = Math.max(1, num($("times").value) || 1);
+  saved.medal = num($("medal").value); G.times = Math.max(1, num($("times").value) || 1);
   let total = 0; const parts = [];
   MATS.forEach(m=>{
     const need = saved.req[m.key] * G.times;
@@ -238,7 +242,7 @@ function calc(){
     parts.push({m, short, medals});
   });
   $("need").textContent = total.toLocaleString();
-  const diff = G.medal - total;
+  const diff = saved.medal - total;
   const v = $("verdict");
   const medalName = `強敵メダル(${G.style})`;
   if (total === 0){ v.className = "verdict ok"; v.textContent = "素材はそろっています！交換は必要ありません"; }
