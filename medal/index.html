@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク 限界突破メダル計算</title>
+<meta name="description" content="シノビNEXUS（シノネク）の限界突破に必要な素材と、忍商店で交換に必要な強敵メダルを計算する非公式ツール">
+<meta property="og:type" content="website">
+<meta property="og:title" content="シノネク 限界突破メダル計算ツール">
+<meta property="og:description" content="所持数を入れるだけで、忍商店で必要な強敵メダルがすぐわかる！">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/medal/">
+<meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/medal/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kokokokolnlw.github.io/shinonek-calc/medal/ogp.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d2340; --sub:#5b6386; --line:#e6dfe6; --paper:#fffafc; --card:#ffffff;
+    --sakura:#e75b8c; --sakura-soft:#fde6ef; --navy:#26305c; --gold:#c9962b; --ok:#2f9e6e; --ng:#d64545;
+    --accent:#3a6fd8; --accent-soft:#e7efff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 500px at 50% -200px,#fbe1ec 0%,transparent 70%),var(--paper);min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  header{text-align:center;margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--sakura);font-weight:700}
+  h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(24px,6vw,34px);margin:6px 0 6px;color:var(--navy)}
+  .lead{color:var(--sub);font-size:14px;margin:0}
+
+  .styles{display:flex;gap:6px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+  .styles button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer}
+  .styles button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 6px 24px rgba(38,48,92,.06)}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;gap:8px}
+  .card h2 .n{background:var(--navy);color:#fff;border-radius:6px;font-size:12px;padding:2px 7px}
+
+  table{width:100%;border-collapse:separate;border-spacing:0 6px}
+  th{font-size:12px;color:var(--sub);font-weight:500;text-align:center;padding:0 4px}
+  th:first-child{text-align:left}
+  td{text-align:center;padding:0 3px}
+  td.mat{text-align:left;white-space:nowrap}
+  .gem{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+  .dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--accent);box-shadow:inset 0 -3px 0 #0002;flex:none}
+  .dot.s{transform:scale(.6)} .dot.m{transform:scale(.75)} .dot.l{transform:scale(.9)}
+  .dot.xl{box-shadow:0 0 0 3px var(--accent-soft),inset 0 -3px 0 #0002}
+  .cost{font-size:11px;color:var(--sub);font-weight:500;display:block}
+  input[type=number]{width:100%;max-width:92px;font:inherit;font-size:17px;font-weight:700;text-align:center;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;background:#fff}
+  input[type=number]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .short{font-weight:900;font-size:17px}
+  .short.zero{color:var(--ok)} .short.pos{color:var(--ng)}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+  .field input{max-width:none}
+
+  .result{background:linear-gradient(135deg,var(--navy),#3a4380);color:#fff;border:none}
+  .result h2{color:#fff}
+  .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .big .num{font-family:"Shippori Mincho",serif;font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1}
+  .big .unit{font-size:16px;opacity:.85}
+  .verdict{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:15px}
+  .verdict.ok{background:#2f9e6e33;border:1px solid #6fd6a0}
+  .verdict.ng{background:#d6454533;border:1px solid #ff9a9a}
+  .break{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .break div{background:#ffffff14;border-radius:10px;padding:8px 6px;text-align:center;font-size:12px}
+  .break b{display:block;font-size:17px;margin-top:2px}
+  .note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
+  .result .note{color:#c9cdea}
+  .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+  .stage{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+  .stage .lbl{font-size:13px;color:var(--sub);width:96px;font-weight:700}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-width:52px}
+  .chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chips button:disabled{opacity:.35;cursor:default}
+  .coin{margin-top:12px;font-size:14px;background:#ffffff14;border-radius:10px;padding:10px 12px}
+  .coin b{font-size:17px}
+  footer{text-align:center;font-size:11px;color:var(--sub);margin-top:26px}
+  @media (max-width:520px){
+    .card{padding:14px}
+    input[type=number]{font-size:16px;padding:7px 2px}
+    .cost{display:none}
+    .break{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SHINOVI NEXUS</div>
+    <h1>限界突破メダル計算</h1>
+    <p class="lead">必要な素材と持っている数を入れると、忍商店で必要な強敵メダルがわかります</p>
+    <div class="styles" id="styles"></div>
+  </header>
+
+  <section class="card">
+    <h2><span class="n">1</span>どこまで限界突破する？</h2>
+    <div class="stage"><span class="lbl">今のLv上限</span><div class="chips" id="from"></div></div>
+    <div class="stage"><span class="lbl">目標のLv上限</span><div class="chips" id="to"></div></div>
+    <p class="note" id="stageNote"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>素材の数</h2>
+    <table>
+      <thead><tr><th>素材</th><th>必要数</th><th>所持数</th><th>不足</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">必要数は上の選択から自動で入ります（手で直すこともできます）</p>
+    <div class="btns"><button class="btn" id="clearOwn">所持数をリセット</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>メダル・人数</h2>
+    <div class="row2">
+      <div class="field"><label for="medal">所持している強敵メダル</label><input type="number" id="medal" min="0" inputmode="numeric" value="197"></div>
+      <div class="field"><label for="times">何人分？（必要数を×する）</label><input type="number" id="times" min="1" inputmode="numeric" value="1"></div>
+    </div>
+  </section>
+
+  <section class="card result">
+    <h2>交換に必要なメダル</h2>
+    <div class="big"><span class="num" id="need">0</span><span class="unit">枚</span></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="break" id="break"></div>
+    <div class="coin" id="coin"></div>
+    <p class="note">交換レート：欠片=1枚・大欠片=2枚・勾玉=4枚・大勾玉=20枚（忍商店）<br>メダルはスタイルごとに別です。育てるキャラのスタイルのメダルで計算してください。</p>
+  </section>
+
+  <footer>
+    <a href="../" style="color:var(--navy);font-weight:700">▶ ダメージ計算機もあります</a><br><br>
+    非公式のファンツールです（シノビNEXUS –閃乱カグラ– の公式とは関係ありません）<br>
+    入力内容はこの端末にだけ保存されます
+  </footer>
+</div>
+
+<script>
+const MATS = [
+  {key:"s",  name:"欠片",   cost:1,  cls:"s"},
+  {key:"m",  name:"大欠片", cost:2,  cls:"m"},
+  {key:"l",  name:"勾玉",   cost:4,  cls:"l"},
+  {key:"xl", name:"大勾玉", cost:20, cls:"xl"},
+];
+// Lv上限20から各上限までの累計（ゲーム内表示より）
+const CUM = {
+  20:  {s:0,   m:0,  l:0,  xl:0,  coin:0},
+  40:  {s:10,  m:0,  l:0,  xl:0,  coin:1000},
+  60:  {s:30,  m:10, l:0,  xl:0,  coin:6000},
+  80:  {s:70,  m:30, l:10, xl:0,  coin:31000},
+  100: {s:150, m:70, l:30, xl:10, coin:156000},
+};
+const LVS = [20,40,60,80,100];
+const STYLES = {陰:"#3a6fd8", 陽:"#e0503c", 閃:"#d9a521", 絢:"#b04fd0", 繚:"#2f9e6e"};
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("shinonek_medal")||"{}"); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem("shinonek_medal", JSON.stringify(v)); }catch(e){} }
+};
+let saved = Object.assign({style:"陰", from:80, to:100, req:{s:80,m:40,l:20,xl:10}, own:{s:41,m:20,l:9,xl:2}, medal:197, times:1}, store.get());
+function stageReq(){
+  const a = CUM[saved.from], b = CUM[saved.to];
+  return {s:b.s-a.s, m:b.m-a.m, l:b.l-a.l, xl:b.xl-a.xl, coin:b.coin-a.coin};
+}
+function drawStages(){
+  const mk = (id, list, key) => {
+    const box = document.getElementById(id); box.innerHTML = "";
+    list.forEach(lv=>{
+      const b = document.createElement("button"); b.textContent = lv;
+      b.className = saved[key]===lv ? "on" : "";
+      if (key==="to" && lv<=saved.from) b.disabled = true;
+      b.onclick = ()=>{
+        saved[key] = lv;
+        if (saved.to <= saved.from) saved.to = LVS[LVS.indexOf(saved.from)+1];
+        const r = stageReq(); saved.req = {s:r.s,m:r.m,l:r.l,xl:r.xl};
+        drawStages(); fill(); calc();
+      };
+      box.appendChild(b);
+    });
+  };
+  mk("from", [20,40,60,80], "from");
+  mk("to", [40,60,80,100], "to");
+  const steps = LVS.indexOf(saved.to) - LVS.indexOf(saved.from);
+  document.getElementById("stageNote").textContent = `Lv上限 ${saved.from} → ${saved.to}（限界突破 ${steps}回分）`;
+}
+
+const $ = id => document.getElementById(id);
+const rows = $("rows");
+MATS.forEach(m=>{
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td class="mat"><span class="gem"><span class="dot ${m.cls}"></span><span class="mname" data-n="${m.name}">${m.name}</span></span><span class="cost">1個＝メダル${m.cost}枚</span></td>
+    <td><input type="number" min="0" inputmode="numeric" data-k="req" data-m="${m.key}"></td>
+    <td><input type="number" min="0" inputmode="numeric" data-k="own" data-m="${m.key}"></td>
+    <td><span class="short" id="short-${m.key}">0</span></td>`;
+  rows.appendChild(tr);
+});
+
+const st = $("styles");
+Object.entries(STYLES).forEach(([name,col])=>{
+  const b = document.createElement("button"); b.textContent = name + "スタイル";
+  b.onclick = ()=>{ saved.style = name; applyStyle(); calc(); };
+  b.dataset.s = name; st.appendChild(b);
+});
+function applyStyle(){
+  const col = STYLES[saved.style] || STYLES["陰"];
+  document.documentElement.style.setProperty("--accent", col);
+  document.documentElement.style.setProperty("--accent-soft", col + "26");
+  [...st.children].forEach(b=>b.classList.toggle("on", b.dataset.s===saved.style));
+  document.querySelectorAll(".mname").forEach(e=>{ e.textContent = `${e.dataset.n}(${saved.style})`; });
+}
+
+function fill(){
+  document.querySelectorAll("input[data-k]").forEach(i=>{ i.value = saved[i.dataset.k][i.dataset.m] ?? 0; });
+  $("medal").value = saved.medal; $("times").value = saved.times;
+}
+const num = v => Math.max(0, Math.floor(Number(v) || 0));
+
+function calc(){
+  document.querySelectorAll("input[data-k]").forEach(i=>{ saved[i.dataset.k][i.dataset.m] = num(i.value); });
+  saved.medal = num($("medal").value); saved.times = Math.max(1, num($("times").value) || 1);
+  let total = 0; const parts = [];
+  MATS.forEach(m=>{
+    const need = saved.req[m.key] * saved.times;
+    const short = Math.max(0, need - saved.own[m.key]);
+    const medals = short * m.cost;
+    total += medals;
+    const el = $("short-"+m.key);
+    el.textContent = short; el.className = "short " + (short ? "pos" : "zero");
+    parts.push({m, short, medals});
+  });
+  $("need").textContent = total.toLocaleString();
+  const diff = saved.medal - total;
+  const v = $("verdict");
+  const medalName = `強敵メダル(${saved.style})`;
+  if (total === 0){ v.className = "verdict ok"; v.textContent = "素材はそろっています！交換は必要ありません"; }
+  else if (diff >= 0){ v.className = "verdict ok"; v.textContent = `✅ 足ります！交換後の${medalName}は ${diff.toLocaleString()} 枚残ります`; }
+  else { v.className = "verdict ng"; v.textContent = `⚠️ ${medalName}があと ${(-diff).toLocaleString()} 枚足りません`; }
+  const coin = stageReq().coin * saved.times;
+  $("coin").innerHTML = `限界突破に使うコイン：<b>${coin.toLocaleString()}</b>`;
+  $("break").innerHTML = parts.map(p=>`<div>${p.m.name} ×${p.short}<b>${p.medals.toLocaleString()}枚</b></div>`).join("");
+  store.set(saved);
+}
+
+document.addEventListener("input", e=>{ if (e.target.matches("input")) calc(); });
+$("clearOwn").onclick = ()=>{ saved.own = {s:0,m:0,l:0,xl:0}; fill(); calc(); };
+applyStyle(); drawStages(); fill(); calc();
+</script>
+</body>
+</html>
