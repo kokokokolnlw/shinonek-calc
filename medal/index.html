@@ -121,6 +121,10 @@
       <div class="field"><label for="medal" id="medalLabel">所持している強敵メダル</label><input type="number" id="medal" min="0" inputmode="numeric" value="197"></div>
       <div class="field"><label for="times">何人分？（必要数を×する）</label><input type="number" id="times" min="1" inputmode="numeric" value="1"></div>
     </div>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label for="book">所持している教本（修行ノ道）</label><input type="number" id="book" min="0" inputmode="numeric" value="0"></div>
+      <div class="field"><label>&nbsp;</label><p class="note" style="margin:6px 0 0">教本はスタイル共通です</p></div>
+    </div>
   </section>
 
   <section class="card result">
@@ -129,7 +133,8 @@
     <div class="verdict" id="verdict"></div>
     <div class="break" id="break"></div>
     <div class="coin" id="coin"></div>
-    <p class="note">交換レート：欠片=1枚・大欠片=2枚・勾玉=4枚・大勾玉=20枚（忍商店）<br>メダルはスタイルごとに別です。育てるキャラのスタイルのメダルで計算してください。</p>
+    <div class="coin" id="books"></div>
+    <p class="note">教本の数は、上限まで上がったLv（例：Lv上限80→100なら Lv80→100）を修行ノ道だけで上げた場合の冊数です（経験値のあまりで±1冊ずれることがあります）。<br>交換レート：欠片=1枚・大欠片=2枚・勾玉=4枚・大勾玉=20枚（忍商店）<br>メダルはスタイルごとに別です。育てるキャラのスタイルのメダルで計算してください。</p>
   </section>
 
   <footer>
@@ -145,6 +150,8 @@ const MATS = [
   {key:"l",  name:"勾玉",   cost:4,  cls:"l"},
   {key:"xl", name:"大勾玉", cost:20, cls:"xl"},
 ];
+// Lv20から各Lvまで上げるのに使う教本(修行ノ道)の累計（ゲーム内のシノビ強化画面より）
+const BOOK = {20:0, 40:31, 60:115, 80:352, 100:1022};
 // Lv上限20から各上限までの累計（ゲーム内表示より）
 const CUM = {
   20:  {s:0,   m:0,  l:0,  xl:0,  coin:0},
@@ -228,12 +235,13 @@ function applyStyle(){
 
 function fill(){
   document.querySelectorAll("input[data-k]").forEach(i=>{ i.value = saved[i.dataset.k][i.dataset.m] ?? 0; });
-  $("medal").value = saved.medal; $("times").value = saved.times;
+  $("medal").value = saved.medal; $("times").value = saved.times; $("book").value = G.book || 0;
 }
 const num = v => Math.max(0, Math.floor(Number(v) || 0));
 
 function calc(){
   document.querySelectorAll("input[data-k]").forEach(i=>{ saved[i.dataset.k][i.dataset.m] = num(i.value); });
+  G.book = num($("book").value);
   saved.medal = num($("medal").value); saved.times = Math.max(1, num($("times").value) || 1);
   let total = 0; const parts = [];
   MATS.forEach(m=>{
@@ -254,6 +262,10 @@ function calc(){
   else { v.className = "verdict ng"; v.textContent = `⚠️ ${medalName}があと ${(-diff).toLocaleString()} 枚足りません`; }
   const coin = stageReq().coin * saved.times;
   $("coin").innerHTML = `限界突破に使うコイン：<b>${coin.toLocaleString()}</b>`;
+  const books = (BOOK[saved.to] - BOOK[saved.from]) * saved.times;
+  const bshort = Math.max(0, books - G.book);
+  $("books").innerHTML = `レベル上げに使う教本（修行ノ道）：<b>${books.toLocaleString()}</b> 冊（Lv${saved.from}→${saved.to}${saved.times>1?`・${saved.times}人分`:""}）`
+    + (G.book ? (bshort ? `<br>⚠️ あと <b>${bshort.toLocaleString()}</b> 冊足りません` : `<br>✅ 足ります（残り ${(G.book-books).toLocaleString()} 冊）`) : "");
   $("break").innerHTML = parts.map(p=>`<div>${p.m.name} ×${p.short}<b>${p.medals.toLocaleString()}枚</b></div>`).join("");
   store.set(G);
 }
