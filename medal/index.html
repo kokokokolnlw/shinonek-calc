@@ -80,6 +80,13 @@
   .chips button:disabled{opacity:.35;cursor:default}
   .coin{margin-top:12px;font-size:14px;background:#ffffff14;border-radius:10px;padding:10px 12px}
   .coin b{font-size:17px}
+  @media (min-width:1000px){
+    .wrap{max-width:1180px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+    .side{position:sticky;top:16px;max-height:calc(100vh - 16px);overflow:auto;padding-bottom:8px}
+    .side .card{margin-top:16px}
+    .side .break{grid-template-columns:repeat(2,1fr)}
+  }
   footer{text-align:center;font-size:11px;color:var(--sub);margin-top:26px}
   @media (max-width:520px){
     .card{padding:14px}
@@ -98,6 +105,7 @@
     <div class="styles" id="styles"></div>
   </header>
 
+  <div class="layout"><div class="inputs">
   <section class="card">
     <h2><span class="n">1</span>どこまで限界突破する？</h2>
     <div class="stage"><span class="lbl">今のLv上限</span><div class="chips" id="from"></div></div>
@@ -122,11 +130,11 @@
       <div class="field"><label for="times">何人分？（必要数を×する）</label><input type="number" id="times" min="1" inputmode="numeric" value="1"></div>
     </div>
     <div class="row2" style="margin-top:12px">
-      <div class="field"><label for="book">所持している教本（修行ノ道）</label><input type="number" id="book" min="0" inputmode="numeric" value="0"></div>
-      <div class="field"><label>&nbsp;</label><p class="note" style="margin:6px 0 0">教本はスタイル共通です</p></div>
+      <div class="field"><label for="book">所持している教本（修行ノ道・スタイル共通）</label><input type="number" id="book" min="0" inputmode="numeric" value="0"></div>
     </div>
   </section>
 
+  </div><aside class="side">
   <section class="card result">
     <h2>交換に必要なメダル</h2>
     <div class="big"><span class="num" id="need">0</span><span class="unit">枚</span></div>
@@ -136,6 +144,7 @@
     <div class="coin" id="books"></div>
     <p class="note">教本の数は、上限まで上がったLv（例：Lv上限80→100なら Lv80→100）を修行ノ道だけで上げた場合の冊数です（経験値のあまりで±1冊ずれることがあります）。<br>交換レート：欠片=1枚・大欠片=2枚・勾玉=4枚・大勾玉=20枚（忍商店）<br>メダルはスタイルごとに別です。育てるキャラのスタイルのメダルで計算してください。</p>
   </section>
+  </aside></div>
 
   <footer>
     非公式のファンツールです（シノビNEXUS –閃乱カグラ– の公式とは関係ありません）<br>
