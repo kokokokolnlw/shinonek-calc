@@ -261,21 +261,13 @@ details{border-top:1px solid #d9d1c9}
 <div class="band sec">
   <div class="wrap">
     <details>
-      <summary>計算式と係数（変更できます）</summary>
-      <div class="formula">ダメージ ＝（攻撃力×(1＋攻撃バフ) − 防御×(1−防御デバフ)）× 技倍率 × 乱数 × 会心 × ブレイク ×（1＋連閃×係数）</div>
+      <summary>係数の設定</summary>
       <div class="four">
         <div><label class="lab" for="rmin">乱数 下限</label><input id="rmin" type="number" step="0.01" value="0.95"></div>
         <div><label class="lab" for="rmax">乱数 上限</label><input id="rmax" type="number" step="0.01" value="1.05"></div>
         <div><label class="lab" for="cm">会心倍率</label><input id="cm" type="number" step="0.01" value="1.25"></div>
         <div><label class="lab" for="rpc">連閃 1回あたり</label><input id="rpc" type="number" step="0.001" value="0.01"></div>
       </div>
-      <div class="scroll"><table>
-        <tr><td>差し引き型（攻撃力−防御）・技倍率は差に掛かる</td><td><span class="tag ok">確認済み</span></td></tr>
-        <tr><td>バフ・デバフは同じ種類なら足し算</td><td><span class="tag tmp">暫定</span></td></tr>
-        <tr><td>乱数 ±5%／会心 ×1.25／弱点ブレイク ×4</td><td><span class="tag tmp">暫定</span></td></tr>
-        <tr><td>攻撃力が防御以下だとダメージ 1</td><td><span class="tag tmp">暫定</span></td></tr>
-        <tr><td>ブレイク（弱点なし）×2・連閃・会心の発生率</td><td><span class="tag no">未検証</span></td></tr>
-      </table></div>
     </details>
   </div>
 </div>
