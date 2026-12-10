@@ -190,6 +190,7 @@ footer{color:var(--sub);font-size:13px;text-align:center}
   </div>
 </div>
 
+<style>#dchar option,#dchar optgroup{background:#1e2233;color:#fff}#dkind .chip{white-space:nowrap;writing-mode:horizontal-tb}</style>
 <div class="band sec" id="defsec">
   <div class="wrap">
     <h2>敵の防御しらべ</h2>
@@ -197,12 +198,12 @@ footer{color:var(--sub);font-size:13px;text-align:center}
     <div class="cmpgrid">
       <div>
         <div class="field"><label class="lab" for="dchar">攻撃したキャラ</label>
-          <select id="dchar" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#ddd);font-size:16px;background:#fff"><option value="">読み込み中…</option></select>
+          <select id="dchar" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);font-size:16px;background:rgba(255,255,255,.06);color:inherit"><option value="">読み込み中…</option></select>
         </div>
         <div class="field two">
           <div><label class="lab" for="datk">攻撃力（武器あり）</label><input id="datk" type="number" inputmode="numeric" value="0" min="0"></div>
           <div><label class="lab" for="dkind">攻撃の種類</label>
-            <div class="seg" id="dkind"><button class="chip on" data-v="物攻">物攻</button><button class="chip" data-v="術攻">術攻</button></div></div>
+            <div class="seg" id="dkind" style="display:flex;gap:6px;flex-wrap:nowrap"><button class="chip on" data-v="物攻">物攻</button><button class="chip" data-v="術攻">術攻</button></div></div>
         </div>
         <div class="field two">
           <div><label class="lab" for="dsk">技倍率</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
