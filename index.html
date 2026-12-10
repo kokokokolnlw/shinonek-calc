@@ -115,15 +115,11 @@ footer{color:var(--sub);font-size:13px;text-align:center}
       <div class="field"><label for="atk">攻撃力（武器あり・バフ前）</label><input id="atk" type="number" inputmode="numeric" value="532" min="0"></div>
       <div class="field two">
         <div><label class="lab" for="ab">攻撃バフ合計</label><div class="unit"><input id="ab" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div></div>
-        <div><label class="lab" for="sk">技倍率</label><div class="unit"><input id="sk" type="number" inputmode="numeric" value="50" min="0"><span>%</span></div></div>
+        <div><label class="lab" for="sk">技倍率（技詳細の%）</label><div class="unit"><input id="sk" type="number" inputmode="numeric" value="50" min="0"><span>%</span></div></div>
       </div>
-      <div class="chips" id="skchips">
-        <button class="chip" data-v="50">通常攻撃 50%</button>
-        <button class="chip" data-v="105">忍法 105%</button>
-        <button class="chip" data-v="135">紅姫(水着) 忍法1 135%</button>
-      </div>
+      
       <div class="field"><span class="lab">敵</span>
-        <div class="chips" id="enchips">
+        <div class="chips" id="enchips"><a class="chip" href="#defsec" style="text-decoration:none">🔍 防御を調べる</a>
           <button class="chip" data-v="10">序章の敵（防御 約10）</button>
           <button class="chip" data-v="239">強敵任務 絶（防御 約239）</button>
         </div>
@@ -171,30 +167,11 @@ footer{color:var(--sub);font-size:13px;text-align:center}
   </div>
 </div>
 
-<div class="band sec" style="background:var(--panel)">
-  <div class="wrap">
-    <h2>攻撃バフと防御デバフ、どっちが得？</h2>
-    <p class="lead">上の条件のまま、同じ量を盛ったときの期待ダメージを比べます（上で入れたバフ・デバフは0として計算）。</p>
-    <div class="cmpgrid">
-      <div>
-        <div class="verdict" id="verdict"></div>
-        <div class="rule">
-          <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力 ＞ 敵の防御 なら <b>攻撃バフ</b></span></div>
-          <div><span class="dot" style="background:var(--ink)"></span><span>攻撃力 ＜ 敵の防御 なら <b>防御デバフ</b></span></div>
-          <div><span class="dot" style="background:var(--lav)"></span><span>正確には「攻撃力×バフ%」と「防御×デバフ%」の大きい方が得。両方かけると足し算で伸びます</span></div>
-        </div>
-        <div class="field" style="max-width:220px"><label class="lab" for="cx">盛る量</label><div class="unit"><input id="cx" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div></div>
-      </div>
-      <div class="rows" id="cmp"></div>
-    </div>
-  </div>
-</div>
-
-<style>#achar option,#achar optgroup,#dchar option,#dchar optgroup{background:#1e2233;color:#fff}#dkind .chip,#akind .chip{white-space:nowrap;writing-mode:horizontal-tb}</style>
+<style>#dchar option,#dchar optgroup{background:#1e2233;color:#fff}#dkind .chip{white-space:nowrap;writing-mode:horizontal-tb}</style>
 <div class="band sec" id="defsec">
   <div class="wrap">
     <h2>敵の防御しらべ</h2>
-    <p class="lead">キャラを選んで、その子の<b>通常攻撃のダメージ</b>を入れるだけで敵の防御が分かります。バフ・会心・ブレイクのない攻撃で試してください。連閃が乗っているときは、その数も入れてください。</p>
+    <p class="lead">キャラを選んで、<b>使った技の倍率</b>と<b>出たダメージ</b>を入れると敵の防御が分かります。会心・ブレイクのない攻撃で試してください。</p>
     <div class="cmpgrid">
       <div>
         <div class="field"><label class="lab" for="dchar">攻撃したキャラ</label>
@@ -206,11 +183,11 @@ footer{color:var(--sub);font-size:13px;text-align:center}
             <div class="seg" id="dkind" style="display:flex;gap:6px;flex-wrap:nowrap"><button class="chip on" data-v="物攻">物攻</button><button class="chip" data-v="術攻">術攻</button></div></div>
         </div>
         <div class="field two">
-          <div><label class="lab" for="dsk">技倍率</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
-          <div><label class="lab" for="dab">攻撃アップ（リーダー・助っ人スキル）</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
+          <div><label class="lab" for="dsk">技倍率（技詳細の%）</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
+          <div><label class="lab" for="dab">攻撃アップ（LS・助っ人）</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
         </div>
-        <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数（そのときの数）</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
-        <div class="field"><span class="lab">出たダメージ（何発か入れるほど正確になります）</span>
+        <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
+        <div class="field"><span class="lab">出たダメージ</span>
           <div class="field three" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
             <input id="dob1" type="number" inputmode="numeric" placeholder="1発目" min="1">
             <input id="dob2" type="number" inputmode="numeric" placeholder="2発目" min="1">
@@ -227,47 +204,27 @@ footer{color:var(--sub);font-size:13px;text-align:center}
           <button class="chip" id="duse">上の計算に使う</button>
           <button class="chip" id="dsave">メモに保存</button>
         </div>
-        <p style="font-size:14px;color:var(--sub);margin:12px 0 0" id="dnote">リーダースキルや助っ人スキルで攻撃が上がっているときは、その%を入れてください。</p>
+        <p style="font-size:14px;color:var(--sub);margin:12px 0 0" id="dnote">ダメージを2〜3発入れると、範囲が狭くなります。</p>
       </div>
     </div>
   </div>
 </div>
 
-<div class="band sec" id="atksec" style="background:var(--panel)">
+<div class="band sec" style="background:var(--panel)">
   <div class="wrap">
-    <h2>敵の攻撃力しらべ</h2>
-    <p class="lead">攻撃を受けたキャラを選んで、<b>受けたダメージ</b>を入れると敵の攻撃力が分かります。会心・ブレイク中・防御バフのないときのダメージで試してください。</p>
+    <h2>攻撃バフと防御デバフ、どっちが得？</h2>
+    <p class="lead">上の条件のまま、同じ量を盛ったときの期待ダメージを比べます（上で入れたバフ・デバフは0として計算）。</p>
     <div class="cmpgrid">
       <div>
-        <div class="field"><label class="lab" for="achar">攻撃を受けたキャラ</label>
-          <select id="achar" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);font-size:16px;background:rgba(255,255,255,.06);color:inherit"><option value="">読み込み中…</option></select>
+        <div class="verdict" id="verdict"></div>
+        <div class="rule">
+          <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力 ＞ 敵の防御 なら <b>攻撃バフ</b></span></div>
+          <div><span class="dot" style="background:var(--ink)"></span><span>攻撃力 ＜ 敵の防御 なら <b>防御デバフ</b></span></div>
+          <div><span class="dot" style="background:var(--lav)"></span><span>正確には「攻撃力×バフ%」と「防御×デバフ%」の大きい方が得。両方かけると足し算で伸びます</span></div>
         </div>
-        <div class="field two">
-          <div><label class="lab" for="adef">防御（武器あり）</label><input id="adef" type="number" inputmode="numeric" value="0" min="0"></div>
-          <div><label class="lab">敵の攻撃の種類</label>
-            <div class="seg" id="akind" style="display:flex;gap:6px;flex-wrap:nowrap"><button class="chip on" data-v="物攻">物理</button><button class="chip" data-v="術攻">術</button></div></div>
-        </div>
-        <div class="field two">
-          <div><label class="lab" for="ask">敵の技倍率</label><div class="unit"><input id="ask" type="number" inputmode="numeric" value="100" min="1"><span>%</span></div></div>
-          <div><label class="lab" for="acut">受けるダメージ軽減（パッシブ等）</label><div class="unit"><input id="acut" type="number" inputmode="numeric" value="0" min="0" max="99"><span>%</span></div></div>
-        </div>
-        <div class="field"><span class="lab">受けたダメージ（何発か入れるほど正確になります）</span>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-            <input id="aob1" type="number" inputmode="numeric" placeholder="1発目" min="1">
-            <input id="aob2" type="number" inputmode="numeric" placeholder="2発目" min="1">
-            <input id="aob3" type="number" inputmode="numeric" placeholder="3発目" min="1">
-          </div>
-        </div>
+        <div class="field" style="max-width:220px"><label class="lab" for="cx">盛る量</label><div class="unit"><input id="cx" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div></div>
       </div>
-      <div class="panel" style="align-self:start">
-        <div class="lbl" id="albl">敵の物攻（推定）</div>
-        <div class="big" id="aest" style="color:var(--pink)">-</div>
-        <div class="rng" id="aestr">-</div>
-        <div class="field" style="margin-top:14px"><label class="lab" for="aname">敵の名前（メモ用）</label><input id="aname" type="text" placeholder="例：絶 伍式 rn-98"></div>
-        <div class="chips"><button class="chip" id="asave">メモに保存</button></div>
-        <div id="amemo" style="margin-top:10px;font-size:15px;line-height:1.9"></div>
-        <p style="font-size:14px;color:var(--sub);margin:12px 0 0">敵の技倍率は分からないことが多いので、まずは同じ技のダメージどうしで比べるのがおすすめです（通常攻撃なら100%のまま）。</p>
-      </div>
+      <div class="rows" id="cmp"></div>
     </div>
   </div>
 </div>
@@ -325,7 +282,7 @@ function render(){
   if(h.rk>0)parts.push(`× ${(1+c.rpc*h.rk).toFixed(2)}`);
   $('sum').innerHTML=parts.join(' ')+` ＝ <b>${n(r.avg)}</b>`;
   $('alert').style.display=r.g<=0?'block':'none';
-  setOn($('skchips'),h.sk);setOn($('enchips'),h.def);setOn($('brk'),brk);
+  setOn($('enchips'),h.def);setOn($('brk'),brk);
   // 比較
   const x=num('cx'),x2=x/2,z=Object.assign({},h,{ab:0,dd:0});
   const rows=[['何もしない',0,0,'var(--sub)'],[`攻撃バフ +${x}%`,x,0,'var(--pink)'],[`防御デバフ −${x}%`,0,x,'var(--ink)'],[`半分ずつ（${x2}%＋${x2}%）`,x2,x2,'var(--lav)']]
@@ -337,8 +294,7 @@ function render(){
 
 }
 document.querySelectorAll('input').forEach(e=>e.addEventListener('input',render));
-$('skchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){$('sk').value=b.dataset.v;render()}});
-$('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){$('def').value=b.dataset.v;render()}});
+$('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.dataset.v){$('def').value=b.dataset.v;render()}});
 $('brk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brk=b.dataset.v;render()}});
 // ---- 敵の防御しらべ ----
 const SHEET_CSV='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/gviz/tq?tqx=out:csv&gid=0';
@@ -353,7 +309,7 @@ async function loadChars(){
     const order={SSR:0,SR:1,R:2};
     rows.slice(1).filter(r=>r[iN]).sort((a,b)=>(order[a[iR]]??9)-(order[b[iR]]??9)).forEach(r=>{
       const w=(r[iA]||'').split('｜')[1]||'';
-      const iPD=ix('物防'),iMD=ix('術防');CH[r[iN]]={rar:r[iR],p:+(r[iP+1]||r[iP])||0,m:+(r[iM+1]||r[iM])||0,pd:+(r[iPD+1]||r[iPD])||0,md:+(r[iMD+1]||r[iMD])||0,magic:w.includes('術')};
+      CH[r[iN]]={rar:r[iR],p:+(r[iP+1]||r[iP])||0,m:+(r[iM+1]||r[iM])||0,magic:w.includes('術')};
     });
     let html='<option value="">選んでください（手入力もできます）</option>',g='';
     for(const [k,c] of Object.entries(CH)){if(c.rar!==g){if(g)html+='</optgroup>';html+=`<optgroup label="${c.rar}">`;g=c.rar}html+=`<option>${k}</option>`}
@@ -391,31 +347,6 @@ $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;con
 $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
 loadChars();drawMemos();calcDef();
 
-// ---- 敵の攻撃力しらべ ----
-let akind='物攻';
-function fillA(){const sel=$('achar');if(!Object.keys(CH).length){setTimeout(fillA,300);return}sel.innerHTML=$('dchar').innerHTML.replace('選んでください（手入力もできます）','選んでください（手入力もできます）')}
-function setAKind(k){akind=k;setOn($('akind'),k);const c=CH[$('achar').value];if(c)$('adef').value=k==='術攻'?c.md:c.pd;calcAtk()}
-function calcAtk(){
-  const c=coef(),D=num('adef'),m=num('ask')/100*(1-Math.min(99,num('acut'))/100);
-  const obs=['aob1','aob2','aob3'].map(num).filter(v=>v>1);
-  $('albl').textContent=`敵の${akind==='術攻'?'術攻':'物攻'}（推定）`;
-  if(!m||!obs.length){$('aest').textContent='-';$('aestr').textContent='受けたダメージを入れてください';return null}
-  let lo=-Infinity,hi=Infinity;
-  for(const o of obs){lo=Math.max(lo,D+(o-0.5)/(m*c.rmax));hi=Math.min(hi,D+(o+0.5)/(m*c.rmin))}
-  if(lo>hi){$('aest').textContent='?';$('aestr').textContent='入れたダメージどうしが合いません（会心や別の技が混ざっていないか確認）';return null}
-  const mid=Math.round((lo+hi)/2);
-  $('aest').textContent=n(mid);$('aestr').textContent=`範囲 ${n(Math.ceil(lo))} 〜 ${n(Math.floor(hi))}`;
-  return mid;
-}
-const AMEMO='shinonek.atkmemo';
-function amemos(){try{return JSON.parse(localStorage.getItem(AMEMO))||[]}catch(e){return[]}}
-function drawAMemos(){$('amemo').innerHTML=amemos().map((m,i)=>`<div>${m.name}：${m.kind} 約<b>${m.v}</b>（技${m.sk}%） <span data-adel="${i}" style="cursor:pointer;opacity:.6">×</span></div>`).join('')}
-$('achar').addEventListener('change',()=>{const c=CH[$('achar').value];if(c){$('adef').value=akind==='術攻'?c.md:c.pd;calcAtk()}});
-$('akind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setAKind(b.dataset.v)});
-['adef','ask','acut','aob1','aob2','aob3','rmin','rmax'].forEach(id=>$(id).addEventListener('input',calcAtk));
-$('asave').addEventListener('click',()=>{const v=calcAtk();if(v==null)return;const name=$('aname').value.trim()||'名前なしの敵',kd=akind==='術攻'?'術攻':'物攻';const L=amemos().filter(m=>!(m.name===name&&m.kind===kd&&m.sk===num('ask')));L.push({name,kind:kd,v,sk:num('ask')});try{localStorage.setItem(AMEMO,JSON.stringify(L))}catch(e){}drawAMemos()});
-$('amemo').addEventListener('click',e=>{const d=e.target.closest('[data-adel]');if(d){const L=amemos();L.splice(+d.dataset.adel,1);try{localStorage.setItem(AMEMO,JSON.stringify(L))}catch(x){}drawAMemos()}});
-fillA();drawAMemos();calcAtk();
 render();
 }
 </script>
