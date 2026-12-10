@@ -194,7 +194,7 @@ footer{color:var(--sub);font-size:13px;text-align:center}
 <div class="band sec" id="defsec">
   <div class="wrap">
     <h2>敵の防御しらべ</h2>
-    <p class="lead">キャラを選んで、その子の<b>通常攻撃のダメージ</b>を入れるだけで敵の防御が分かります。バフ・会心・ブレイクのない1発目で試してください。</p>
+    <p class="lead">キャラを選んで、その子の<b>通常攻撃のダメージ</b>を入れるだけで敵の防御が分かります。バフ・会心・ブレイクのない攻撃で試してください。連閃が乗っているときは、その数も入れてください。</p>
     <div class="cmpgrid">
       <div>
         <div class="field"><label class="lab" for="dchar">攻撃したキャラ</label>
@@ -209,6 +209,7 @@ footer{color:var(--sub);font-size:13px;text-align:center}
           <div><label class="lab" for="dsk">技倍率</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
           <div><label class="lab" for="dab">攻撃アップ（リーダー・助っ人スキル）</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
         </div>
+        <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数（そのときの数）</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
         <div class="field"><span class="lab">出たダメージ（何発か入れるほど正確になります）</span>
           <div class="field three" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
             <input id="dob1" type="number" inputmode="numeric" placeholder="1発目" min="1">
@@ -322,7 +323,7 @@ async function loadChars(){
 }
 function setKind(k){dkind=k;setOn($('dkind'),k);const c=CH[$('dchar').value];if(c)$('datk').value=k==='術攻'?c.m:c.p;calcDef()}
 function calcDef(){
-  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100;
+  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100*(1+c.rpc*num('drk'));
   const obs=['dob1','dob2','dob3'].map(num).filter(v=>v>1);
   const lab=dkind==='術攻'?'術防':'物防';
   $('defsec').querySelector('.lbl').textContent=`敵の${lab}（推定）`;
@@ -344,7 +345,8 @@ function drawMemos(){
 }
 $('dchar').addEventListener('change',()=>{const c=CH[$('dchar').value];if(c){setKind(c.magic?'術攻':'物攻')}});
 $('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
-['datk','dsk','dab','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
+['datk','dsk','dab','drk','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
+['rmin','rmax','rpc'].forEach(id=>$(id).addEventListener('input',calcDef));
 $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('def').value=v;$('dd').value=0;render();document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
 $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
 $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
