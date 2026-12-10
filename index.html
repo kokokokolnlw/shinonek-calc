@@ -123,6 +123,9 @@ summary{color:#6e6460}
 details{border-top:1px solid #d9d1c9}
 #enchips a.chip{background:var(--label);color:#fff;border-color:var(--label);box-shadow:none}
 #dchar option,#dchar optgroup{background:#fff;color:#3a3230}
+.bar{grid-template-columns:9em minmax(0,1fr) auto}
+.field>label,.lab{white-space:nowrap}
+#defsec .big{color:#2f8f86}
 </style>
 </head>
 <body>
@@ -210,7 +213,7 @@ details{border-top:1px solid #d9d1c9}
         </div>
         <div class="field two">
           <div><label class="lab" for="dsk">技倍率（技詳細の%）</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
-          <div><label class="lab" for="dab">攻撃アップ（LS・助っ人）</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
+          <div><label class="lab" for="dab">攻撃アップ</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
         </div>
         <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
         <div class="field"><span class="lab">出たダメージ</span>
