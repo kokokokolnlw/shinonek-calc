@@ -164,7 +164,7 @@ footer{color:var(--sub);font-size:13px;text-align:center}
         <div class="rule" style="margin-top:0">
           <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力は、編成画面の武器ありの値を入れる</span></div>
           <div><span class="dot" style="background:var(--teal)"></span><span>同じ種類のバフ（例：+30%と+30%）は合計して入れる</span></div>
-          <div><span class="dot" style="background:var(--lav)"></span><span>敵の防御が分からないときは、下の「逆算」で出せます</span></div>
+          <div><span class="dot" style="background:var(--lav)"></span><span>敵の防御が分からないときは、下の「敵の防御しらべ」で出せます</span></div>
         </div>
       </div>
     </section>
@@ -190,18 +190,43 @@ footer{color:var(--sub);font-size:13px;text-align:center}
   </div>
 </div>
 
-<div class="band sec">
-  <div class="wrap cmpgrid">
-    <div>
-      <h2>出たダメージから敵の防御を逆算</h2>
-      <p class="lead">上の入力の条件で実際に出たダメージ（会心なし）を入れると、乱数の幅を見込んだ敵の防御が分かります。</p>
-      <div class="field" style="max-width:260px"><label class="lab" for="obs">実際に出たダメージ</label><input id="obs" type="number" inputmode="numeric" value="233" min="1"></div>
-    </div>
-    <div class="panel" style="align-self:start">
-      <div class="lbl">敵の防御（推定）</div>
-      <div class="big" id="est" style="color:var(--teal)">-</div>
-      <div class="rng" id="estr">-</div>
-      <p style="font-size:14px;color:var(--sub);margin:12px 0 0">攻撃力が防御に近い条件ほど、推定の幅が狭くなります。</p>
+<div class="band sec" id="defsec">
+  <div class="wrap">
+    <h2>敵の防御しらべ</h2>
+    <p class="lead">キャラを選んで、その子の<b>通常攻撃のダメージ</b>を入れるだけで敵の防御が分かります。バフ・会心・ブレイクのない1発目で試してください。</p>
+    <div class="cmpgrid">
+      <div>
+        <div class="field"><label class="lab" for="dchar">攻撃したキャラ</label>
+          <select id="dchar" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#ddd);font-size:16px;background:#fff"><option value="">読み込み中…</option></select>
+        </div>
+        <div class="field two">
+          <div><label class="lab" for="datk">攻撃力（武器あり）</label><input id="datk" type="number" inputmode="numeric" value="0" min="0"></div>
+          <div><label class="lab" for="dkind">攻撃の種類</label>
+            <div class="seg" id="dkind"><button class="chip on" data-v="物攻">物攻</button><button class="chip" data-v="術攻">術攻</button></div></div>
+        </div>
+        <div class="field two">
+          <div><label class="lab" for="dsk">技倍率</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
+          <div><label class="lab" for="dab">攻撃アップ（リーダー・助っ人スキル）</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
+        </div>
+        <div class="field"><span class="lab">出たダメージ（何発か入れるほど正確になります）</span>
+          <div class="field three" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <input id="dob1" type="number" inputmode="numeric" placeholder="1発目" min="1">
+            <input id="dob2" type="number" inputmode="numeric" placeholder="2発目" min="1">
+            <input id="dob3" type="number" inputmode="numeric" placeholder="3発目" min="1">
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="align-self:start">
+        <div class="lbl">敵の防御（推定）</div>
+        <div class="big" id="est" style="color:var(--teal)">-</div>
+        <div class="rng" id="estr">-</div>
+        <div class="field" style="margin-top:14px"><label class="lab" for="dname">敵の名前（メモ用）</label><input id="dname" type="text" placeholder="例：絶 伍式 rn-98"></div>
+        <div class="chips">
+          <button class="chip" id="duse">上の計算に使う</button>
+          <button class="chip" id="dsave">メモに保存</button>
+        </div>
+        <p style="font-size:14px;color:var(--sub);margin:12px 0 0" id="dnote">リーダースキルや助っ人スキルで攻撃が上がっているときは、その%を入れてください。</p>
+      </div>
     </div>
   </div>
 </div>
@@ -268,16 +293,62 @@ function render(){
   $('cmp').innerHTML=rows.map((r,i)=>`<div class="crow${i===bi?' best':''}"><span class="name">${r.t}</span><div class="track"><div class="fill" style="width:${r.v/mx*100}%;background:${r.col}"></div></div><span class="v">${n(r.v)}</span><span class="x">${i?'×'+(r.v/rows[0].v).toFixed(2):'基準'}</span></div>`).join('');
   const atkWin=rows[1].v>rows[2].v,tie=rows[1].v===rows[2].v;
   $('verdict').innerHTML=tie?'この条件では <em>どちらも同じ</em>':`この条件では<br><em>${atkWin?'攻撃バフ':'防御デバフ'}</em> が得`;
-  // 逆算
-  const obs=num('obs'),m=mult(h,c),keep=Math.max(1e-9,1-h.dd/100),at=h.atk*(1+h.ab/100);
-  if(m>0&&obs>1){const f=q=>(at-obs/(m*q))/keep,lo=f(c.rmax),hi=f(c.rmin);
-    $('est').textContent=n((lo+hi)/2);$('estr').textContent='範囲 '+n(Math.min(lo,hi))+' 〜 '+n(Math.max(lo,hi));}
-  else{$('est').textContent='-';$('estr').textContent=obs<=1?'ダメージ1からは逆算できません':'-';}
+
 }
 document.querySelectorAll('input').forEach(e=>e.addEventListener('input',render));
 $('skchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){$('sk').value=b.dataset.v;render()}});
 $('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){$('def').value=b.dataset.v;render()}});
 $('brk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brk=b.dataset.v;render()}});
+// ---- 敵の防御しらべ ----
+const SHEET_CSV='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/gviz/tq?tqx=out:csv&gid=0';
+let CH={},dkind='物攻';
+function csvRows(t){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);out.push(row);row=[];cur=''}else if(c!='\r')cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
+async function loadChars(){
+  const sel=$('dchar');
+  try{
+    const rows=csvRows(await fetch(SHEET_CSV,{credentials:'omit'}).then(r=>r.text()));
+    const h=rows[0],ix=k=>h.indexOf(k);
+    const iN=ix('カード名'),iR=ix('レアリティ'),iP=ix('物攻'),iM=ix('術攻'),iA=ix('通常攻撃');
+    const order={SSR:0,SR:1,R:2};
+    rows.slice(1).filter(r=>r[iN]).sort((a,b)=>(order[a[iR]]??9)-(order[b[iR]]??9)).forEach(r=>{
+      const w=(r[iA]||'').split('｜')[1]||'';
+      CH[r[iN]]={rar:r[iR],p:+(r[iP+1]||r[iP])||0,m:+(r[iM+1]||r[iM])||0,magic:w.includes('術')};
+    });
+    let html='<option value="">選んでください（手入力もできます）</option>',g='';
+    for(const [k,c] of Object.entries(CH)){if(c.rar!==g){if(g)html+='</optgroup>';html+=`<optgroup label="${c.rar}">`;g=c.rar}html+=`<option>${k}</option>`}
+    sel.innerHTML=html+'</optgroup>';
+  }catch(e){sel.innerHTML='<option value="">キャラを読み込めませんでした（攻撃力を手入力してください）</option>'}
+}
+function setKind(k){dkind=k;setOn($('dkind'),k);const c=CH[$('dchar').value];if(c)$('datk').value=k==='術攻'?c.m:c.p;calcDef()}
+function calcDef(){
+  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100;
+  const obs=['dob1','dob2','dob3'].map(num).filter(v=>v>1);
+  const lab=dkind==='術攻'?'術防':'物防';
+  $('defsec').querySelector('.lbl').textContent=`敵の${lab}（推定）`;
+  if(!A||!m||!obs.length){$('est').textContent='-';$('estr').textContent=obs.length?'-':'ダメージを入れてください';return null}
+  // 表示は四捨五入なので±0.5、乱数は下限〜上限
+  let lo=-Infinity,hi=Infinity;
+  for(const o of obs){lo=Math.max(lo,A-(o+0.5)/(m*c.rmin));hi=Math.min(hi,A-(o-0.5)/(m*c.rmax))}
+  if(lo>hi){$('est').textContent='?';$('estr').textContent='入れたダメージどうしが合いません（会心やバフが混ざっていないか確認）';return null}
+  lo=Math.max(0,lo);const mid=Math.round((lo+hi)/2);
+  $('est').textContent=n(mid);$('estr').textContent=`範囲 ${n(Math.ceil(lo))} 〜 ${n(Math.floor(hi))}`;
+  return mid;
+}
+// 保存した敵の防御（この端末にだけ保存）
+const MEMO='shinonek.defmemo';
+function memos(){try{return JSON.parse(localStorage.getItem(MEMO))||[]}catch(e){return[]}}
+function drawMemos(){
+  const box=$('enchips');box.querySelectorAll('.memo').forEach(e=>e.remove());
+  memos().forEach((m,i)=>{const b=document.createElement('button');b.className='chip memo';b.dataset.v=m.v;b.innerHTML=`${m.name}（${m.kind} 約${m.v}）<span data-del="${i}" title="消す" style="margin-left:6px;opacity:.6">×</span>`;box.appendChild(b)});
+}
+$('dchar').addEventListener('change',()=>{const c=CH[$('dchar').value];if(c){setKind(c.magic?'術攻':'物攻')}});
+$('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
+['datk','dsk','dab','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
+$('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('def').value=v;$('dd').value=0;render();document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
+$('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
+$('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
+loadChars();drawMemos();calcDef();
+
 render();
 }
 </script>
