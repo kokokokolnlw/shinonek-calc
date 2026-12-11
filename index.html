@@ -174,7 +174,7 @@ details{border-top:1px solid #d9d1c9}
       </div>
       <div class="field two">
         <div><label class="lab" for="def">敵の防御</label><input id="def" type="number" inputmode="numeric" value="239" min="0"></div>
-        <div><label class="lab" for="dd">防御デバフ合計</label><div class="unit"><input id="dd" type="number" inputmode="numeric" value="0" min="0" max="100"><span>%</span></div></div>
+        <div><label class="lab" for="dd">防御デバフ合計</label><div class="unit"><input id="dd" type="number" inputmode="numeric" value="0" min="0" max="300"><span>%</span></div></div>
       </div>
       <div class="field"><span class="lab">ブレイク</span>
         <div class="seg" id="brk">
@@ -299,7 +299,7 @@ const n=x=>Math.round(x).toLocaleString('ja-JP');
 const BRK={none:1,break:2,break_weak:4};
 let brk='none';
 function coef(){return{rmin:num('rmin'),rmax:num('rmax'),cm:num('cm'),rpc:num('rpc')}}
-function H(){return{atk:num('atk'),ab:num('ab'),sk:num('sk'),def:num('def'),dd:Math.min(100,num('dd')),rk:num('rk')}}
+function H(){return{atk:num('atk'),ab:num('ab'),sk:num('sk'),def:num('def'),dd:Math.min(300,num('dd')),rk:num('rk')}}
 function mult(h,c){return h.sk/100*BRK[brk]*(1+c.rpc*h.rk)}
 function dmg(h,c){
   const a=h.atk*(1+h.ab/100),d=h.def*(1-h.dd/100),b=mult(h,c)*(a-d),f=x=>Math.max(1,Math.round(x)),m=(c.rmin+c.rmax)/2;
@@ -313,9 +313,9 @@ function render(){
   $('cavg').textContent=n(r.cavg);$('crng').textContent='幅 '+n(r.cmin)+' 〜 '+n(r.cmax);
   const top=Math.max(r.a,r.d,1);
   $('bA').style.width=(r.a/top*100)+'%';$('vA').textContent=n(r.a);
-  $('bD').style.width=(r.d/top*100)+'%';$('vD').textContent=n(r.d);
+  $('bD').style.width=(Math.max(0,r.d)/top*100)+'%';$('vD').textContent=n(r.d);
   $('bG').style.width=(Math.max(0,r.g)/top*100)+'%';$('vG').textContent=r.g>0?n(r.g):'0以下';
-  const parts=[`（${n(r.a)} − ${n(r.d)}）`,`× ${h.sk}%`];
+  const parts=[r.d<0?`（${n(r.a)} ＋ ${n(-r.d)}）`:`（${n(r.a)} − ${n(r.d)}）`,`× ${h.sk}%`];
   if(BRK[brk]>1)parts.push(`× ${BRK[brk]}`);
   if(h.rk>0)parts.push(`× ${(1+c.rpc*h.rk).toFixed(2)}`);
   $('sum').innerHTML=parts.join(' ')+` ＝ <b>${n(r.avg)}</b>`;
