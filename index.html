@@ -127,8 +127,24 @@ details{border-top:1px solid #d9d1c9}
 .field>label,.lab{white-space:nowrap}
 #defsec .big{color:#2f8f86}
 </style>
+<style>
+/* シノネクお役立ちツール 共通タブ */
+.stt{background:#26305c;color:#fff;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;opacity:.9;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 6px 7px;font-size:13px}}
+</style>
 </head>
 <body>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><span class="stt-brand">シノネク<b>お役立ちツール</b></span><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算機</a><a href="medal/">限界突破素材まとめ</a></div></div>
+</nav>
 <div class="stick" aria-hidden="true"><span>期待ダメージ</span><b id="sAvg">-</b></div>
 <div class="band">
   <div class="brush" aria-hidden="true">
