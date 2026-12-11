@@ -232,6 +232,13 @@ details{border-top:1px solid #d9d1c9}
           <div><label class="lab" for="dab">攻撃アップ</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
         </div>
         <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
+        <div class="field"><span class="lab">ブレイク</span>
+          <div class="seg" id="dbrk">
+            <button class="chip on" data-v="none">なし</button>
+            <button class="chip" data-v="break">ブレイク ×2</button>
+            <button class="chip" data-v="break_weak">弱点ブレイク ×4</button>
+          </div>
+        </div>
         <div class="field"><span class="lab">出たダメージ</span>
           <div class="field three" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
             <input id="dob1" type="number" inputmode="numeric" placeholder="1発目" min="1">
@@ -335,10 +342,10 @@ document.querySelectorAll('input').forEach(e=>e.addEventListener('input',render)
 $('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.dataset.v){$('def').value=b.dataset.v;render()}});
 $('brk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brk=b.dataset.v;render()}});
 // ---- 敵の防御しらべ ----
-let dkind='物攻';
+let dkind='物攻',dbrk='none';
 function setKind(k){dkind=k;setOn($('dkind'),k);calcDef()}
 function calcDef(){
-  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100*(1+c.rpc*num('drk'));
+  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100*BRK[dbrk]*(1+c.rpc*num('drk'));
   const obs=['dob1','dob2','dob3'].map(num).filter(v=>v>1);
   const lab=dkind==='術攻'?'術防':'物防';
   $('defsec').querySelector('.lbl').textContent=`敵の${lab}（推定）`;
@@ -359,6 +366,7 @@ function drawMemos(){
   memos().forEach((m,i)=>{const b=document.createElement('button');b.className='chip memo';b.dataset.v=m.v;b.innerHTML=`${m.name}（${m.kind} 約${m.v}）<span data-del="${i}" title="消す" style="margin-left:6px;opacity:.6">×</span>`;box.appendChild(b)});
 }
 $('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
+$('dbrk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){dbrk=b.dataset.v;setOn($('dbrk'),dbrk);calcDef()}});
 ['datk','dsk','dab','drk','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
 ['rmin','rmax','rpc'].forEach(id=>$(id).addEventListener('input',calcDef));
 $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('def').value=v;$('dd').value=0;render();document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
