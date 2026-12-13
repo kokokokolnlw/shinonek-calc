@@ -183,7 +183,10 @@ details{border-top:1px solid #d9d1c9}
           <button class="chip" data-v="break_weak">弱点ブレイク ×4</button>
         </div>
       </div>
-      <div class="field"><label for="rk">連閃数</label><input id="rk" type="number" inputmode="numeric" value="0" min="0"></div>
+      <div class="field two">
+        <div><label class="lab" for="rk">連閃数</label><input id="rk" type="number" inputmode="numeric" value="0" min="0"></div>
+        <div><label class="lab" for="du">与ダメアップ</label><div class="unit"><input id="du" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
+      </div>
     </section>
 
     <section class="result" aria-label="結果">
@@ -231,7 +234,10 @@ details{border-top:1px solid #d9d1c9}
           <div><label class="lab" for="dsk">技倍率（技詳細の%）</label><div class="unit"><input id="dsk" type="number" inputmode="numeric" value="50" min="1"><span>%</span></div></div>
           <div><label class="lab" for="dab">攻撃アップ</label><div class="unit"><input id="dab" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
         </div>
-        <div class="field" style="max-width:220px"><label class="lab" for="drk">連閃数</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
+        <div class="field two">
+          <div><label class="lab" for="drk">連閃数</label><input id="drk" type="number" inputmode="numeric" value="0" min="0"></div>
+          <div><label class="lab" for="ddu">与ダメアップ</label><div class="unit"><input id="ddu" type="number" inputmode="numeric" value="0" min="0"><span>%</span></div></div>
+        </div>
         <div class="field"><span class="lab">ブレイク</span>
           <div class="seg" id="dbrk">
             <button class="chip on" data-v="none">なし</button>
@@ -285,7 +291,7 @@ details{border-top:1px solid #d9d1c9}
   <div class="wrap">
     <details>
       <summary>計算式と係数（変更できます）</summary>
-      <div class="formula">ダメージ ＝（攻撃力×(1＋攻撃バフ) − 防御×(1−防御デバフ)）× 技倍率 × 乱数 × 会心 × ブレイク ×（1＋連閃×係数）</div>
+      <div class="formula">ダメージ ＝（攻撃力×(1＋攻撃バフ) − 防御×(1−防御デバフ)）× 技倍率 × 乱数 × 会心 × ブレイク ×（1＋連閃×係数）×（1＋与ダメアップ）</div>
       <div class="four">
         <div><label class="lab" for="rmin">乱数 下限</label><input id="rmin" type="number" step="0.01" value="0.95"></div>
         <div><label class="lab" for="rmax">乱数 上限</label><input id="rmax" type="number" step="0.01" value="1.05"></div>
@@ -306,8 +312,8 @@ const n=x=>Math.round(x).toLocaleString('ja-JP');
 const BRK={none:1,break:2,break_weak:4};
 let brk='none';
 function coef(){return{rmin:num('rmin'),rmax:num('rmax'),cm:num('cm'),rpc:num('rpc')}}
-function H(){return{atk:num('atk'),ab:num('ab'),sk:num('sk'),def:num('def'),dd:Math.min(300,num('dd')),rk:num('rk')}}
-function mult(h,c){return h.sk/100*BRK[brk]*(1+c.rpc*h.rk)}
+function H(){return{atk:num('atk'),ab:num('ab'),sk:num('sk'),def:num('def'),dd:Math.min(300,num('dd')),rk:num('rk'),du:num('du')}}
+function mult(h,c){return h.sk/100*BRK[brk]*(1+c.rpc*h.rk)*(1+(h.du||0)/100)}
 function dmg(h,c){
   const a=h.atk*(1+h.ab/100),d=h.def*(1-h.dd/100),b=mult(h,c)*(a-d),f=x=>Math.max(1,Math.round(x)),m=(c.rmin+c.rmax)/2;
   return{a,d,g:a-d,min:f(b*c.rmin),avg:f(b*m),max:f(b*c.rmax),cmin:f(b*c.rmin*c.cm),cavg:f(b*m*c.cm),cmax:f(b*c.rmax*c.cm)};
@@ -325,6 +331,7 @@ function render(){
   const parts=[r.d<0?`（${n(r.a)} ＋ ${n(-r.d)}）`:`（${n(r.a)} − ${n(r.d)}）`,`× ${h.sk}%`];
   if(BRK[brk]>1)parts.push(`× ${BRK[brk]}`);
   if(h.rk>0)parts.push(`× ${(1+c.rpc*h.rk).toFixed(2)}`);
+  if(h.du>0)parts.push(`× ${(1+h.du/100).toFixed(2)}`);
   $('sum').innerHTML=parts.join(' ')+` ＝ <b>${n(r.avg)}</b>`;
   $('alert').style.display=r.g<=0?'block':'none';
   setOn($('enchips'),h.def);setOn($('brk'),brk);
@@ -345,7 +352,7 @@ $('brk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){br
 let dkind='物攻',dbrk='none';
 function setKind(k){dkind=k;setOn($('dkind'),k);calcDef()}
 function calcDef(){
-  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100*BRK[dbrk]*(1+c.rpc*num('drk'));
+  const c=coef(),A=num('datk')*(1+num('dab')/100),m=num('dsk')/100*BRK[dbrk]*(1+c.rpc*num('drk'))*(1+num('ddu')/100);
   const obs=['dob1','dob2','dob3'].map(num).filter(v=>v>1);
   const lab=dkind==='術攻'?'術防':'物防';
   $('defsec').querySelector('.lbl').textContent=`敵の${lab}（推定）`;
@@ -367,7 +374,7 @@ function drawMemos(){
 }
 $('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
 $('dbrk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){dbrk=b.dataset.v;setOn($('dbrk'),dbrk);calcDef()}});
-['datk','dsk','dab','drk','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
+['datk','dsk','dab','drk','ddu','dob1','dob2','dob3'].forEach(id=>$(id).addEventListener('input',calcDef));
 ['rmin','rmax','rpc'].forEach(id=>$(id).addEventListener('input',calcDef));
 $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('def').value=v;$('dd').value=0;render();document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
 $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
