@@ -162,9 +162,9 @@ details{border-top:1px solid #d9d1c9}
   <div class="wrap main">
     <section class="panel" aria-label="入力">
       <h2>入力</h2>
-      <div class="field"><label for="atk">攻撃力（武器あり・バフ前）</label><input id="atk" type="number" inputmode="numeric" value="532" min="0"></div>
+      <div class="field"><label for="atk">攻撃力（編成画面の物攻・術攻）</label><input id="atk" type="number" inputmode="numeric" value="532" min="0"></div>
       <div class="field two">
-        <div><label class="lab" for="ab">攻撃バフ合計</label><div class="unit"><input id="ab" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div></div>
+        <div><label class="lab" for="ab">攻撃バフ合計（リーダースキル・パッシブ含む）</label><div class="unit"><input id="ab" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div></div>
         <div><label class="lab" for="sk">技倍率（技詳細の%）</label><div class="unit"><input id="sk" type="number" inputmode="numeric" value="50" min="0"><span>%</span></div></div>
       </div>
       
@@ -209,7 +209,7 @@ details{border-top:1px solid #d9d1c9}
       <div class="panel">
         <div class="lbl" style="margin-bottom:8px">入力のコツ</div>
         <div class="rule" style="margin-top:0">
-          <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力は、編成画面の武器ありの値を入れる</span></div>
+          <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力は、編成画面の物攻・術攻（サポート込み）を入れる</span></div>
           <div><span class="dot" style="background:var(--teal)"></span><span>同じ種類のバフ（例：+30%と+30%）は合計して入れる</span></div>
           <div><span class="dot" style="background:var(--lav)"></span><span>敵の防御が分からないときは、下の「敵の防御しらべ」で出せます</span></div>
         </div>
