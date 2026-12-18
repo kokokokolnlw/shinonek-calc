@@ -125,6 +125,7 @@
   <div class="layout"><div class="inputs">
   <section class="card">
     <h2><span class="n">1</span>どこまで限界突破する？</h2>
+    <div class="stage"><span class="lbl">レアリティ</span><div class="chips" id="rar"></div></div>
     <div class="stage"><span class="lbl">今のLv上限</span><div class="chips" id="from"></div></div>
     <div class="stage"><span class="lbl">目標のLv上限</span><div class="chips" id="to"></div></div>
     <p class="note" id="stageNote"></p>
@@ -180,13 +181,31 @@ const MATS = [
 // Lv20から各Lvまで上げるのに使う教本(修行ノ道)の累計（ゲーム内のシノビ強化画面より）
 const BOOK = {20:0, 40:31, 60:115, 80:352, 100:1022};
 // Lv上限20から各上限までの累計（ゲーム内表示より）
-const CUM = {
-  20:  {s:0,   m:0,  l:0,  xl:0,  coin:0},
-  40:  {s:10,  m:0,  l:0,  xl:0,  coin:1000},
-  60:  {s:30,  m:10, l:0,  xl:0,  coin:6000},
-  80:  {s:70,  m:30, l:10, xl:0,  coin:31000},
-  100: {s:150, m:70, l:30, xl:10, coin:156000},
+// SR・Rは2026年12月のバランス調整で減った（SRはSSRの半分、RはSSRの3割）
+const CUMS = {
+  SSR: {
+    20:  {s:0,   m:0,  l:0,  xl:0,  coin:0},
+    40:  {s:10,  m:0,  l:0,  xl:0,  coin:1000},
+    60:  {s:30,  m:10, l:0,  xl:0,  coin:6000},
+    80:  {s:70,  m:30, l:10, xl:0,  coin:31000},
+    100: {s:150, m:70, l:30, xl:10, coin:156000},
+  },
+  SR: {
+    20:  {s:0,  m:0,  l:0,  xl:0, coin:0},
+    40:  {s:5,  m:0,  l:0,  xl:0, coin:500},
+    60:  {s:15, m:5,  l:0,  xl:0, coin:3000},
+    80:  {s:35, m:15, l:5,  xl:0, coin:15500},
+    100: {s:75, m:35, l:15, xl:5, coin:78000},
+  },
+  R: {
+    20:  {s:0,  m:0,  l:0, xl:0, coin:0},
+    40:  {s:3,  m:0,  l:0, xl:0, coin:300},
+    60:  {s:9,  m:3,  l:0, xl:0, coin:1800},
+    80:  {s:21, m:9,  l:3, xl:0, coin:9300},
+    100: {s:45, m:21, l:9, xl:3, coin:46800},
+  },
 };
+const RARS = ["SSR", "SR", "R"];
 const LVS = [20,40,60,80,100];
 const STYLES = {陰:"#3a6fd8", 陽:"#e0503c", 閃:"#d9a521", 絢:"#b04fd0", 繚:"#2f9e6e"};
 const store = {
@@ -209,7 +228,8 @@ if (old.times != null && !old.timesPerStyle) G.per[G.style].times = old.times;
 G.timesPerStyle = true; delete G.times;
 let saved = G.per[G.style];
 function stageReq(){
-  const a = CUM[saved.from], b = CUM[saved.to];
+  const C = CUMS[saved.rar || "SSR"];
+  const a = C[saved.from], b = C[saved.to];
   return {s:b.s-a.s, m:b.m-a.m, l:b.l-a.l, xl:b.xl-a.xl, coin:b.coin-a.coin};
 }
 function drawStages(){
@@ -228,10 +248,17 @@ function drawStages(){
       box.appendChild(b);
     });
   };
+  const rb = document.getElementById("rar"); rb.innerHTML = "";
+  RARS.forEach(r=>{
+    const b = document.createElement("button"); b.textContent = r;
+    b.className = (saved.rar || "SSR")===r ? "on" : "";
+    b.onclick = ()=>{ saved.rar = r; const q = stageReq(); saved.req = {s:q.s,m:q.m,l:q.l,xl:q.xl}; drawStages(); fill(); calc(); };
+    rb.appendChild(b);
+  });
   mk("from", [20,40,60,80], "from");
   mk("to", [40,60,80,100], "to");
   const steps = LVS.indexOf(saved.to) - LVS.indexOf(saved.from);
-  document.getElementById("stageNote").textContent = `Lv上限 ${saved.from} → ${saved.to}（限界突破 ${steps}回分）`;
+  document.getElementById("stageNote").textContent = `${saved.rar || "SSR"}　Lv上限 ${saved.from} → ${saved.to}（限界突破 ${steps}回分）`;
 }
 
 const $ = id => document.getElementById(id);
