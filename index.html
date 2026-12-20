@@ -192,6 +192,8 @@ details{border-top:1px solid #d9d1c9}
       </div>
       
       <div class="field"><span class="lab">敵</span>
+        <div class="esel" id="esel"><input id="esearch" type="search" autocomplete="off" placeholder="🔎 敵の名前で検索して選ぶ" aria-label="敵の名前で検索"><div class="elist" id="elist" hidden></div></div>
+        <div id="enote" style="font-size:12px;color:var(--sub);margin-top:4px;min-height:0"></div>
         <div class="chips" id="enchips"><a class="chip" href="#defsec" style="text-decoration:none">🔍 防御を調べる</a>
         </div>
       </div>
@@ -242,6 +244,7 @@ details{border-top:1px solid #d9d1c9}
   </div>
 </div>
 
+<style>.esel{position:relative;margin-top:8px}#esearch{text-align:left}.elist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel);border:1px solid #cfc6be;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:280px;overflow:auto;padding:4px}.erowx{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px}.erowx+.erowx{border-top:1px solid var(--line)}.erowx b{flex:1;font-size:15px;overflow-wrap:anywhere}.erowx .chip{min-height:36px;white-space:nowrap}.erowx.on{background:var(--pinkl)}.enone{padding:10px;color:var(--sub);font-size:14px}</style>
 <style>#dchar option,#dchar optgroup{background:#1e2233;color:#fff}#dkind .chip{white-space:nowrap;writing-mode:horizontal-tb}</style>
 <div class="band sec" id="defsec">
   <div class="wrap">
@@ -403,7 +406,7 @@ function render(){
 
 }
 document.querySelectorAll('input').forEach(e=>e.addEventListener('input',render));
-$('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.dataset.v){$('def').value=b.dataset.v;render()}});
+$('enchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&b.dataset.v){$('def').value=b.dataset.v;ePick='';$('esearch').value='';$('enote').textContent='';render()}});
 $('brk').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){brk=b.dataset.v;render()}});
 // ---- 敵の防御しらべ ----
 let dkind='物攻',dbrk='none';
@@ -438,12 +441,31 @@ async function loadSheetEnemies(){
   }catch(e){}
   drawMemos();render();
 }
+// 敵の検索プルダウン
+const kana=t=>(t||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s（）()・]/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ePick='';
+function drawEList(){
+  const v=$('esearch').value,q=v===ePick?'':kana(v),box=$('elist');
+  const L=sheetEnemies.filter(e=>!q||kana(e.name).includes(q));
+  box.innerHTML=L.length?L.map(e=>{
+    const B=(e.pd>=0&&e.md>=0&&e.pd===e.md)?[['物防・術防',e.pd]]:[['物防',e.pd],['術防',e.md]].filter(x=>x[1]>=0);
+    return `<div class="erowx${e.name===ePick?' on':''}"><b>👹 ${esc(e.name)}</b>${B.map(([k,v])=>`<button type="button" class="chip" data-n="${esc(e.name)}" data-k="${k}" data-ev="${v}">${k} ${v}</button>`).join('')}</div>`}).join('')
+    :`<div class="enone">${sheetEnemies.length?'見つかりません':'敵一覧を読み込み中…'}</div>`;
+}
+function pickEnemy(b){ePick=b.dataset.n;$('def').value=b.dataset.ev;$('esearch').value=ePick;$('enote').textContent=`${ePick} の${b.dataset.k} ${b.dataset.ev} を入れました`;$('elist').hidden=true;render()}
+const eOpen=()=>{drawEList();$('elist').hidden=false};
+$('esearch').addEventListener('focus',()=>{$('esearch').select();eOpen()});
+$('esearch').addEventListener('click',eOpen);
+$('esearch').addEventListener('input',()=>{drawEList();$('elist').hidden=false});
+$('esearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('elist').querySelector('.chip');if(b)pickEnemy(b)}else if(e.key==='Escape'){$('elist').hidden=true}});
+$('elist').addEventListener('mousedown',e=>e.preventDefault());
+$('elist').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pickEnemy(b)});
+document.addEventListener('click',e=>{if(!e.target.closest('#esel'))$('elist').hidden=true});
+$('def').addEventListener('input',()=>{if(ePick){ePick='';$('enote').textContent=''}});
 function drawMemos(){
   const box=$('enchips');box.querySelectorAll('.memo,.sheet').forEach(e=>e.remove());
-  sheetEnemies.forEach(e=>{
-    const L=(e.pd>=0&&e.md>=0&&e.pd===e.md)?[['物防・術防',e.pd]]:[['物防',e.pd],['術防',e.md]].filter(x=>x[1]>=0);
-    L.forEach(([k,v])=>{const b=document.createElement('button');b.className='chip sheet';b.dataset.v=v;b.title='スプレッドシートの敵ステータス';b.textContent=`👹 ${e.name}（${k} ${v}）`;box.appendChild(b)});
-  });
+  if(!$('elist').hidden)drawEList();
   memos().forEach((m,i)=>{const b=document.createElement('button');b.className='chip memo';b.dataset.v=m.v;b.innerHTML=`${m.name}（${m.kind} 約${m.v}）<span data-del="${i}" title="消す" style="margin-left:6px;opacity:.6">×</span>`;box.appendChild(b)});
 }
 $('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
