@@ -425,8 +425,25 @@ function calcDef(){
 // 保存した敵の防御（この端末にだけ保存）
 const MEMO='shinonek.defmemo';
 function memos(){try{return JSON.parse(localStorage.getItem(MEMO))||[]}catch(e){return[]}}
+// スプレッドシートに登録された敵（enemy_date シート）
+const SHEET='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/gviz/tq?tqx=out:csv&sheet=enemy_date';
+let sheetEnemies=[];
+try{sheetEnemies=JSON.parse(localStorage.getItem('shinonek.enemies'))||[]}catch(e){}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+async function loadSheetEnemies(){
+  try{
+    const rows=parseCSV(await (await fetch(SHEET)).text()),h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k);
+    const L=rows.slice(1).map(r=>({name:(r[1]||'').trim(),pd:parseInt(r[ix('物防')]),md:parseInt(r[ix('術防')])})).filter(e=>e.name&&(e.pd>=0||e.md>=0));
+    if(L.length){sheetEnemies=L;try{localStorage.setItem('shinonek.enemies',JSON.stringify(L))}catch(e){}}
+  }catch(e){}
+  drawMemos();render();
+}
 function drawMemos(){
-  const box=$('enchips');box.querySelectorAll('.memo').forEach(e=>e.remove());
+  const box=$('enchips');box.querySelectorAll('.memo,.sheet').forEach(e=>e.remove());
+  sheetEnemies.forEach(e=>{
+    const L=(e.pd>=0&&e.md>=0&&e.pd===e.md)?[['物防・術防',e.pd]]:[['物防',e.pd],['術防',e.md]].filter(x=>x[1]>=0);
+    L.forEach(([k,v])=>{const b=document.createElement('button');b.className='chip sheet';b.dataset.v=v;b.title='スプレッドシートの敵ステータス';b.textContent=`👹 ${e.name}（${k} ${v}）`;box.appendChild(b)});
+  });
   memos().forEach((m,i)=>{const b=document.createElement('button');b.className='chip memo';b.dataset.v=m.v;b.innerHTML=`${m.name}（${m.kind} 約${m.v}）<span data-del="${i}" title="消す" style="margin-left:6px;opacity:.6">×</span>`;box.appendChild(b)});
 }
 $('dkind').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setKind(b.dataset.v)});
@@ -439,7 +456,7 @@ $('dobclr').addEventListener('click',()=>{const box=$('dobs');[...box.children].
 $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('def').value=v;$('dd').value=0;render();document.querySelector('.main').scrollIntoView({behavior:'smooth'})});
 $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
 $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
-drawMemos();calcDef();
+drawMemos();calcDef();loadSheetEnemies();
 
 render();
 }
