@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク 敵ステータス逆算</title>
+<meta name="description" content="シノビNEXUS（シノネク）で受けたダメージから、敵の攻撃力と技の倍率を逆算する非公式ツール">
+<meta name="twitter:creator" content="@kokokokolnlw">
+<meta property="og:type" content="website">
+<meta property="og:title" content="シノネク 敵ステータス逆算ツール">
+<meta property="og:description" content="受けたダメージと自分の防御を入れるだけで、敵の攻撃力と技の倍率がわかる！">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/enemy/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d2340; --sub:#5b6386; --line:#e6dfe6; --paper:#fffafc; --card:#ffffff;
+    --sakura:#e75b8c; --sakura-soft:#fde6ef; --navy:#26305c; --gold:#c9962b; --ok:#2f9e6e; --ng:#d64545;
+    --accent:#3a6fd8; --accent-soft:#e7efff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 500px at 50% -200px,#fbe1ec 0%,transparent 70%),var(--paper);min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  header{text-align:center;margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.3em;color:var(--sakura);font-weight:700}
+  h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(24px,6vw,34px);margin:6px 0 6px;color:var(--navy)}
+  .lead{color:var(--sub);font-size:14px;margin:0}
+
+  .styles{display:flex;gap:6px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+  .styles button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer}
+  .styles button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 6px 24px rgba(38,48,92,.06)}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;gap:8px}
+  .card h2 .n{background:var(--navy);color:#fff;border-radius:6px;font-size:12px;padding:2px 7px}
+
+  table{width:100%;border-collapse:separate;border-spacing:0 6px}
+  th{font-size:12px;color:var(--sub);font-weight:500;text-align:center;padding:0 4px}
+  th:first-child{text-align:left}
+  td{text-align:center;padding:0 3px}
+  td.mat{text-align:left;white-space:nowrap}
+  .gem{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+  .dot{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--accent);box-shadow:inset 0 -3px 0 #0002;flex:none}
+  .dot.s{transform:scale(.6)} .dot.m{transform:scale(.75)} .dot.l{transform:scale(.9)}
+  .dot.xl{box-shadow:0 0 0 3px var(--accent-soft),inset 0 -3px 0 #0002}
+  .cost{font-size:11px;color:var(--sub);font-weight:500;display:block}
+  input[type=number]{width:100%;max-width:92px;font:inherit;font-size:17px;font-weight:700;text-align:center;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;background:#fff}
+  input[type=number]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .short{font-weight:900;font-size:17px}
+  .short.zero{color:var(--ok)} .short.pos{color:var(--ng)}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+  .field input{max-width:none}
+
+  .result{background:linear-gradient(135deg,var(--navy),#3a4380);color:#fff;border:none}
+  .result h2{color:#fff}
+  .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .big .num{font-family:"Shippori Mincho",serif;font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1}
+  .big .unit{font-size:16px;opacity:.85}
+  .verdict{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:15px}
+  .verdict.ok{background:#2f9e6e33;border:1px solid #6fd6a0}
+  .verdict.ng{background:#d6454533;border:1px solid #ff9a9a}
+  .break{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .break div{background:#ffffff14;border-radius:10px;padding:8px 6px;text-align:center;font-size:12px}
+  .break b{display:block;font-size:17px;margin-top:2px}
+  .note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
+  .result .note{color:#c9cdea}
+  .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+  .stage{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+  .stage .lbl{font-size:13px;color:var(--sub);width:96px;font-weight:700}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-width:52px}
+  .chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chips button:disabled{opacity:.35;cursor:default}
+  .coin{margin-top:12px;font-size:14px;background:#ffffff14;border-radius:10px;padding:10px 12px}
+  .coin b{font-size:17px}
+  @media (min-width:1000px){
+    .wrap{max-width:1180px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+    .side{position:sticky;top:16px;max-height:calc(100vh - 16px);overflow:auto;padding-bottom:8px}
+    .side .card{margin-top:16px}
+    .side .break{grid-template-columns:repeat(2,1fr)}
+  }
+  footer{text-align:center;font-size:11px;color:var(--sub);margin-top:26px}
+  @media (max-width:520px){
+    .card{padding:14px}
+    input[type=number]{font-size:16px;padding:7px 2px}
+    .cost{display:none}
+    .break{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+<style>
+/* シノネクお役立ちツール 共通タブ */
+.stt{background:#26305c;color:#fff;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;opacity:.9;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 6px 7px;font-size:13px}}
+</style>
+<style>
+  .kind{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .r{display:grid;grid-template-columns:1.2fr 1fr 1fr auto auto;gap:6px;align-items:end}
+  .r .field input{max-width:none}
+  .r input[type=text]{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:8px 8px;background:#fff}
+  .r .crit{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--sub);gap:4px;padding-bottom:6px}
+  .r .crit input{width:20px;height:20px}
+  .x{border:none;background:none;color:var(--sub);font-size:20px;cursor:pointer;padding:0 4px 8px}
+  .diff{font-size:12px;color:var(--sub);grid-column:1/-1;margin:-2px 0 2px}
+  .diff.bad{color:var(--ng);font-weight:700}
+  .msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;background:#ffffff14}
+  .pred{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .predout{font-size:15px;font-weight:700;margin-top:10px}
+  @media (max-width:520px){.r{grid-template-columns:1fr 1fr auto auto}.r .name{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><span class="stt-brand">シノネク<b>お役立ちツール</b></span><div class="stt-tabs"><a href="../">ダメージ計算機</a><a href="../medal/">限界突破素材まとめ</a><a href="./" class="on" aria-current="page">敵ステータス逆算</a></div></div>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SHINOVI NEXUS</div>
+    <h1>敵ステータス逆算</h1>
+    <p class="lead">敵の同じ技を、防御のちがうキャラで受けたダメージから、敵の攻撃力と技の倍率を出します</p>
+    <div class="styles kind" id="kind"></div>
+  </header>
+
+  <div class="layout"><div class="inputs">
+  <section class="card">
+    <h2><span class="n">1</span>受けたダメージ</h2>
+    <div class="rows" id="rows"></div>
+    <div class="btns">
+      <button class="btn" id="add">＋ 行を足す</button>
+      <button class="btn" id="clear">全部消す</button>
+    </div>
+    <p class="note">
+      ・<b>同じ敵の同じ技</b>だけを入れてください（単体攻撃と全体攻撃は別々に）<br>
+      ・防御は編成画面の値に、受けた時点のバフ・デバフを入れた値です<br>
+      ・防御のちがうキャラで2つ以上あると計算できます。差が大きいほど、数が多いほど正確です<br>
+      ・会心で受けたダメージは「会心」にチェック（1.25で割って計算します）
+    </p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>倍率がわかっている場合（任意）</h2>
+    <div class="field" style="max-width:200px"><label>技の倍率（%）</label><input type="number" id="knownM" inputmode="decimal" placeholder="例：250"></div>
+    <p class="note">入れると、防御が1種類しかなくても攻撃力を出せます</p>
+  </section>
+  </div><aside class="side">
+
+  <section class="card result">
+    <h2>推定した敵のステータス</h2>
+    <div class="break" style="grid-template-columns:repeat(2,1fr)">
+      <div><span id="atkLbl">攻撃力</span><b id="atk">—</b></div>
+      <div>技の倍率<b id="mul">—</b></div>
+    </div>
+    <div class="msg" id="msg">ダメージを入れてください</div>
+    <p class="note">計算式：受けるダメージ ＝（敵の攻撃力 − 自分の防御）× 技の倍率 × 乱数(0.95〜1.05)<br>乱数があるので、表示は目安です</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>受けるダメージの予想</h2>
+    <div class="pred">
+      <div class="field"><label>自分の防御</label><input type="number" id="myDef" inputmode="numeric" placeholder="例：120"></div>
+    </div>
+    <div class="predout" id="predOut">—</div>
+  </section>
+  </aside></div>
+
+  <footer>
+    非公式のファンツールです（シノビNEXUS –閃乱カグラ– の公式とは関係ありません）<br>
+    入力内容はこの端末にだけ保存されます<br>
+    作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener" style="color:inherit;font-weight:700">@kokokokolnlw（X）</a>
+  </footer>
+</div>
+
+<script>
+const KEY = "shinonek-enemy-v1";
+let st = { kind: "物理", rows: [], m: "", my: "" };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.rows)) st = Object.assign(st, s); } catch (e) {}
+if (!st.rows.length) st.rows = [{}, {}, {}];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
+const fmt = (v, d = 0) => v == null || !isFinite(v) ? "—" : v.toLocaleString("ja-JP", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+function drawKind() {
+  const k = $("kind"); k.innerHTML = "";
+  ["物理", "術"].forEach(t => {
+    const b = document.createElement("button"); b.textContent = t + "攻撃"; b.className = st.kind === t ? "on" : "";
+    b.onclick = () => { st.kind = t; drawKind(); drawRows(); calc(); }; k.appendChild(b);
+  });
+  $("atkLbl").textContent = st.kind === "物理" ? "物攻" : "術攻";
+}
+function drawRows() {
+  const box = $("rows"); box.innerHTML = "";
+  const dl = st.kind === "物理" ? "物防" : "術防";
+  st.rows.forEach((r, i) => {
+    const d = document.createElement("div"); d.className = "r";
+    d.innerHTML = `<div class="field name"><label>キャラ（メモ）</label><input type="text" data-k="name" placeholder="例：月光"></div>
+      <div class="field"><label>${dl}</label><input type="number" data-k="def" inputmode="numeric"></div>
+      <div class="field"><label>受けたダメージ</label><input type="number" data-k="dmg" inputmode="numeric"></div>
+      <label class="crit">会心<input type="checkbox" data-k="crit"></label>
+      <button class="x" title="この行を消す">×</button>
+      <div class="diff" id="diff${i}"></div>`;
+    d.querySelectorAll("input").forEach(inp => {
+      const k = inp.dataset.k;
+      if (inp.type === "checkbox") inp.checked = !!r[k]; else inp.value = r[k] ?? "";
+      inp.oninput = () => { r[k] = inp.type === "checkbox" ? inp.checked : inp.value; calc(); };
+    });
+    d.querySelector(".x").onclick = () => { st.rows.splice(i, 1); if (!st.rows.length) st.rows.push({}); drawRows(); calc(); };
+    box.appendChild(d);
+  });
+}
+function calc() {
+  save();
+  const pts = st.rows.map((r, i) => ({ i, d: num(r.def), y: num(r.dmg) == null ? null : num(r.dmg) / (r.crit ? 1.25 : 1) }))
+    .filter(p => p.d != null && p.y != null && p.y > 0);
+  const km = num(st.m) ? num(st.m) / 100 : null;
+  let A = null, M = null, msg = "";
+  const ds = new Set(pts.map(p => p.d));
+  if (km && pts.length) {
+    M = km; A = pts.reduce((s, p) => s + p.y / M + p.d, 0) / pts.length;
+    msg = `倍率 ${fmt(km * 100)}% として、${pts.length}件から計算しました`;
+  } else if (ds.size >= 2) {
+    // 受けたダメージ = M×A − M×防御 の直線をあてはめる
+    const n = pts.length, mx = pts.reduce((s, p) => s + p.d, 0) / n, my = pts.reduce((s, p) => s + p.y, 0) / n;
+    let sxy = 0, sxx = 0; pts.forEach(p => { sxy += (p.d - mx) * (p.y - my); sxx += (p.d - mx) ** 2; });
+    const slope = sxy / sxx;
+    if (slope >= 0) { msg = "防御が高いほうがダメージが大きくなっています。同じ技か、防御の値が合っているか確認してください"; }
+    else {
+      M = -slope; A = (my + M * mx) / M;
+      const span = Math.max(...ds) - Math.min(...ds);
+      // 乱数±5%で倍率がどれだけぶれうるか（ざっくり）
+      const wob = 0.05 * 2 * my / span / M * 100;
+      msg = `${n}件から計算しました（防御の差 ${fmt(span)}）` + (wob > 15 ? "。防御の差が小さいので、まだぶれが大きいです。防御のちがうキャラを足すと正確になります" : "");
+    }
+  } else if (pts.length) {
+    msg = "防御のちがうキャラのダメージをもう1つ入れてください（倍率がわかっていれば2に入れても計算できます）";
+  } else msg = "ダメージを入れてください";
+  $("atk").textContent = fmt(A); $("mul").textContent = M ? fmt(M * 100) + "%" : "—"; $("msg").textContent = msg;
+  st.rows.forEach((r, i) => { const el = $("diff" + i); if (el) { el.textContent = ""; el.className = "diff"; } });
+  if (A != null && M) pts.forEach(p => {
+    const e = (A - p.d) * M, el = $("diff" + p.i), dv = (p.y / e - 1) * 100;
+    el.textContent = `推定どおりなら ${fmt(e)}（ずれ ${dv >= 0 ? "+" : ""}${fmt(dv, 1)}%）`;
+    if (Math.abs(dv) > 6) { el.textContent += "：乱数の幅(±5%)より大きいので、別の技か入力ミスかも"; el.className = "diff bad"; }
+  });
+  const md = num(st.my);
+  if (A != null && M && md != null) {
+    const b = Math.max(0, (A - md) * M);
+    $("predOut").textContent = `だいたい ${fmt(b * 0.95)} 〜 ${fmt(b * 1.05)}（会心なら ${fmt(b * 1.25 * 0.95)} 〜 ${fmt(b * 1.25 * 1.05)}）`;
+  } else $("predOut").textContent = A != null ? "自分の防御を入れてください" : "先に1のダメージを入れてください";
+}
+$("add").onclick = () => { st.rows.push({}); drawRows(); calc(); };
+$("clear").onclick = () => { st.rows = [{}, {}, {}]; st.m = ""; $("knownM").value = ""; drawRows(); calc(); };
+$("knownM").value = st.m; $("knownM").oninput = e => { st.m = e.target.value; calc(); };
+$("myDef").value = st.my; $("myDef").oninput = e => { st.my = e.target.value; calc(); };
+drawKind(); drawRows(); calc();
+</script>
+</body>
+</html>
