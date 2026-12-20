@@ -126,6 +126,23 @@ details{border-top:1px solid #d9d1c9}
 .bar{grid-template-columns:9em minmax(0,1fr) auto}
 .field>label,.lab{white-space:nowrap}
 #defsec .big{color:#2f8f86}
+
+/* ページ内ジャンプ */
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.jump a{font:700 14px "Zen Kaku Gothic New",sans-serif;text-decoration:none;color:#3a3230;background:#fff;border:1px solid #cfc6be;border-radius:999px;padding:8px 16px;box-shadow:0 2px 0 #d9d1c9}
+.jump a:hover{border-color:#e8642a;color:#e8642a}
+.band[id]{scroll-margin-top:8px}
+@media(max-width:600px){.jump{display:grid;grid-template-columns:1fr 1fr}.jump a{text-align:center;padding:8px 6px;font-size:13px}.band[id]{scroll-margin-top:52px}}
+/* 敵の攻撃しらべ */
+#atksec .big{color:#b8580f}
+.erows{display:grid;gap:10px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto 36px;gap:8px;align-items:end}
+.erow .chip{min-height:44px;border-radius:999px}
+.erow .del{border:none;background:none;color:#8a7f78;font-size:22px;cursor:pointer;min-height:44px}
+.erow .diff{grid-column:1/-1;font-size:13px;color:#8a7f78;margin-top:-4px}
+.erow .diff.bad{color:#b8580f;font-weight:700}
+.emsg{font-size:14px;color:#6e6460;margin:10px 0 0;line-height:1.6}
+.estat{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 </style>
 <style>
 /* シノネクお役立ちツール 共通タブ */
@@ -143,7 +160,7 @@ details{border-top:1px solid #d9d1c9}
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><span class="stt-brand">シノネク<b>お役立ちツール</b></span><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算機</a><a href="medal/">限界突破素材まとめ</a><a href="enemy/">敵ステータス逆算</a></div></div>
+  <div class="stt-in"><span class="stt-brand">シノネク<b>お役立ちツール</b></span><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算機</a><a href="medal/">限界突破素材まとめ</a></div></div>
 </nav>
 <div class="stick" aria-hidden="true"><span>期待ダメージ</span><b id="sAvg">-</b></div>
 <div class="band">
@@ -153,12 +170,15 @@ details{border-top:1px solid #d9d1c9}
   <div class="wrap">
     <header>
       <h1>シノネク<br class="sp"> ダメージ計算機</h1>
-      <p class="sub">数値を入れるだけで期待ダメージを計算。<span class="mark">攻撃バフと防御デバフ、どっちが得か</span>も分かります</p>
+      <p class="sub">数値を入れるだけで期待ダメージを計算。<span class="mark">敵の防御・攻撃力の逆算</span>や、バフとデバフどっちが得かも分かります</p>
+      <nav class="jump" aria-label="このページの中">
+        <a href="#top-calc">⚔ 与えるダメージ</a><a href="#defsec">🛡 敵の防御しらべ</a><a href="#atksec">💥 敵の攻撃しらべ</a><a href="#cmpsec">⚖ バフ vs デバフ</a>
+      </nav>
     </header>
   </div>
 </div>
 
-<div class="band" style="padding-top:0">
+<div class="band" style="padding-top:0" id="top-calc">
   <div class="wrap main">
     <section class="panel" aria-label="入力">
       <h2>入力</h2>
@@ -212,6 +232,7 @@ details{border-top:1px solid #d9d1c9}
           <div><span class="dot" style="background:var(--pink)"></span><span>攻撃力は、編成画面の物攻・術攻（サポート込み）を入れる</span></div>
           <div><span class="dot" style="background:var(--teal)"></span><span>同じ種類のバフ（例：+30%と+30%）は合計して入れる</span></div>
           <div><span class="dot" style="background:var(--lav)"></span><span>敵の防御が分からないときは、下の「敵の防御しらべ」で出せます</span></div>
+          <div><span class="dot" style="background:var(--warn)"></span><span>敵の攻撃力・技の倍率は「敵の攻撃しらべ」で、受けたダメージから出せます</span></div>
         </div>
       </div>
     </section>
@@ -268,7 +289,36 @@ details{border-top:1px solid #d9d1c9}
   </div>
 </div>
 
-<div class="band sec" style="background:var(--panel)">
+<div class="band sec" id="atksec">
+  <div class="wrap">
+    <h2>敵の攻撃しらべ</h2>
+    <p class="lead">敵の<b>同じ技</b>を受けたキャラの<b>防御</b>と<b>受けたダメージ</b>を入れると、敵の攻撃力と技の倍率が分かります。防御のちがうキャラで2つ以上入れてください（差が大きいほど、数が多いほど正確です）。</p>
+    <div class="cmpgrid">
+      <div>
+        <div class="field"><span class="lab">敵の攻撃の種類</span>
+          <div class="seg" id="ekind" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="chip on" data-v="物理">物理（物防で受ける）</button><button class="chip" data-v="術">術（術防で受ける）</button></div>
+        </div>
+        <div class="field"><span class="lab">受けたダメージ</span>
+          <div class="erows" id="erows" style="margin-top:8px"></div>
+          <div class="chips"><button class="chip" id="eadd">＋ 行を足す</button><button class="chip" id="eclear">全部消す</button></div>
+        </div>
+        <div class="field" style="max-width:260px"><label class="lab" for="eknown">技の倍率がわかっていれば</label><div class="unit"><input id="eknown" type="number" inputmode="decimal" placeholder="例：250" min="1"><span>%</span></div></div>
+        <p class="emsg">防御は、受けた時点のバフ・デバフを入れた値にしてください。会心で受けたダメージは「会心」を押すと1.25で割って計算します。倍率を入れると、防御1種類だけでも攻撃力が出せます。</p>
+      </div>
+      <div class="panel" style="align-self:start">
+        <div class="estat">
+          <div><div class="lbl" id="eatkl">敵の物攻（推定）</div><div class="big" id="eatk">-</div></div>
+          <div><div class="lbl">技の倍率（推定）</div><div class="mid" id="emul">-</div></div>
+        </div>
+        <p class="emsg" id="emsg">ダメージを入れてください</p>
+        <div class="field" style="margin-top:14px"><label class="lab" for="emy">このキャラが受けると？（防御）</label><input id="emy" type="number" inputmode="numeric" placeholder="例：120" min="0"></div>
+        <div class="rng" id="epred" style="white-space:normal;font-size:15px;font-weight:700;color:#3a3230">-</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band sec" style="background:var(--panel)" id="cmpsec">
   <div class="wrap">
     <h2>攻撃バフと防御デバフ、どっちが得？</h2>
     <p class="lead">上の条件のまま、同じ量を盛ったときの期待ダメージを比べます（上で入れたバフ・デバフは0として計算）。</p>
@@ -382,6 +432,67 @@ $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]')
 drawMemos();calcDef();
 
 render();
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY="shinonek-enemy-atk-v1";
+let st={kind:"物理",rows:[{},{},{}],m:"",my:""};
+try{const o=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("shinonek-enemy-v1")||"null");if(o&&Array.isArray(o.rows)&&o.rows.length)st=Object.assign(st,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const num=v=>(v===""||v==null||isNaN(+v))?null:+v;
+const f=(v,d=0)=>v==null||!isFinite(v)?"-":v.toLocaleString("ja-JP",{maximumFractionDigits:d,minimumFractionDigits:d});
+function kind(){
+  $("ekind").querySelectorAll(".chip").forEach(b=>{b.classList.toggle("on",b.dataset.v===st.kind);b.onclick=()=>{st.kind=b.dataset.v;kind();rows();calc()}});
+  $("eatkl").textContent=st.kind==="物理"?"敵の物攻（推定）":"敵の術攻（推定）";
+}
+function rows(){
+  const box=$("erows");box.innerHTML="";const dl=st.kind==="物理"?"物防":"術防";
+  st.rows.forEach((r,i)=>{
+    const d=document.createElement("div");d.className="erow";
+    const L=t=>i===0?`<label class="lab">${t}</label>`:"";
+    d.innerHTML=`<div>${L(dl)}<input type="number" inputmode="numeric" data-k="def" min="0" placeholder="${dl}" aria-label="${dl}"></div>
+      <div>${L("受けたダメージ")}<input type="number" inputmode="numeric" data-k="dmg" min="1" placeholder="ダメージ" aria-label="受けたダメージ"></div>
+      <button class="chip${r.crit?" on":""}" data-k="crit">会心</button>
+      <button class="del" title="この行を消す" aria-label="この行を消す">×</button>
+      <div class="diff" id="ediff${i}"></div>`;
+    d.querySelectorAll("input").forEach(inp=>{const k=inp.dataset.k;inp.value=r[k]??"";inp.oninput=()=>{r[k]=inp.value;calc()}});
+    d.querySelector("[data-k=crit]").onclick=e=>{r.crit=!r.crit;e.currentTarget.classList.toggle("on",r.crit);calc()};
+    d.querySelector(".del").onclick=()=>{st.rows.splice(i,1);if(!st.rows.length)st.rows.push({});rows();calc()};
+    box.appendChild(d);
+  });
+}
+function calc(){
+  save();
+  const pts=st.rows.map((r,i)=>({i,d:num(r.def),y:num(r.dmg)==null?null:num(r.dmg)/(r.crit?1.25:1)})).filter(p=>p.d!=null&&p.y!=null&&p.y>0);
+  const km=num(st.m)?num(st.m)/100:null;let A=null,M=null,msg="";
+  const ds=new Set(pts.map(p=>p.d));
+  if(km&&pts.length){M=km;A=pts.reduce((s,p)=>s+p.y/M+p.d,0)/pts.length;msg=`倍率${f(km*100)}%として、${pts.length}件から計算しました`}
+  else if(ds.size>=2){
+    // 受けたダメージ = 倍率×攻撃力 − 倍率×防御 の直線にあてはめる
+    const n=pts.length,mx=pts.reduce((s,p)=>s+p.d,0)/n,my=pts.reduce((s,p)=>s+p.y,0)/n;let sxy=0,sxx=0;
+    pts.forEach(p=>{sxy+=(p.d-mx)*(p.y-my);sxx+=(p.d-mx)**2});const sl=sxy/sxx;
+    if(sl>=0)msg="防御が高いほうがダメージが大きくなっています。同じ技か、防御の値が合っているか確認してください";
+    else{M=-sl;A=(my+M*mx)/M;const span=Math.max(...ds)-Math.min(...ds);
+      msg=`${n}件から計算しました（防御の差 ${f(span)}）`+(0.1*my/span/M>0.15?"。防御の差が小さいので、まだぶれが大きいです。防御のちがうキャラを足すと正確になります":"")}
+  }else if(pts.length)msg="防御のちがうキャラのダメージをもう1つ入れてください（倍率がわかっていれば、倍率の欄に入れても計算できます）";
+  else msg="ダメージを入れてください";
+  $("eatk").textContent=f(A);$("emul").textContent=M?f(M*100)+"%":"-";$("emsg").textContent=msg;
+  st.rows.forEach((r,i)=>{const el=$("ediff"+i);if(el){el.textContent="";el.className="diff"}});
+  if(A!=null&&M)pts.forEach(p=>{const e=(A-p.d)*M,el=$("ediff"+p.i),dv=(p.y/e-1)*100;
+    el.textContent=`推定どおりなら ${f(e)}（ずれ ${dv>=0?"+":""}${f(dv,1)}%）`;
+    if(Math.abs(dv)>6){el.textContent+="：乱数の幅(±5%)より大きいので、別の技か入力ミスかも";el.className="diff bad"}});
+  const md=num(st.my);
+  if(A!=null&&M&&md!=null){const b=Math.max(0,(A-md)*M);$("epred").textContent=`だいたい ${f(b*0.95)} 〜 ${f(b*1.05)}（会心なら ${f(b*1.25*0.95)} 〜 ${f(b*1.25*1.05)}）`}
+  else $("epred").textContent=A!=null?"防御を入れると、受けるダメージの予想が出ます":"-";
+}
+$("eadd").onclick=()=>{st.rows.push({});rows();calc()};
+$("eclear").onclick=()=>{st.rows=[{},{},{}];st.m="";$("eknown").value="";rows();calc()};
+$("eknown").value=st.m;$("eknown").oninput=e=>{st.m=e.target.value;calc()};
+$("emy").value=st.my;$("emy").oninput=e=>{st.my=e.target.value;calc()};
+kind();rows();calc();
 }
 </script>
 </body>
