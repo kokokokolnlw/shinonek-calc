@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ece9e6;--card:#fff;--ink:#3a3230;--navy:#26305c;--sub:#7a706a;--line:#d9d1c9;--pink:#e8457f;--soft:#faf7f5;
---陽:#e8782a;--陰:#7a56c2;--閃:#2a8fc0;--絢:#e0457f;--繚:#3a9a62}
+--陽:#d8433d;--陰:#3b6fc6;--閃:#e9b100;--絢:#a24fd8;--繚:#24a058}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
@@ -172,7 +172,7 @@ const SORTS=[['new','実装が新しい順'],['rar','レアリティ順'],...STA
 $('sort').innerHTML=SORTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
 function syncChips(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',g==='w'?st.w===v:st[g].includes(v))});$('sort').value=st.sort}
-function stCol(s){return STYLES.includes(s)?`var(--${s})`:'#888'}
+function stCol(s){return STYLES.includes(s)?`var(--${s})`+(s==='閃'?';color:#3a2a00':''):'#888'}
 function filtered(){
   const q=kana(st.q.trim()),w=+st.w;
   let L=cards.filter(c=>(!st.rar.length||st.rar.includes(c.rar))&&(!st.s1.length||st.s1.includes(c.s1))&&(!st.s2.length||st.s2.includes(c.s2))&&(!st.org.length||st.org.includes(c.org))&&(!q||q.split(/\s+/).every(t=>c.text.includes(t))));
