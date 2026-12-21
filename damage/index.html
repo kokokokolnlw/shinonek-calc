@@ -173,12 +173,12 @@ details{border-top:1px solid #d9d1c9}
 .stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
 .stt-tabs a:hover{background:rgba(255,255,255,.16)}
 .stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
-@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 6px 7px;font-size:13px}}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 4px 7px;font-size:12.5px}}
 </style>
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算機</a><a href="../medal/">限界突破素材まとめ</a></div></div>
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="../boss/">強敵</a></div></div>
 </nav>
 <div class="stick" aria-hidden="true"><span>期待ダメージ</span><b id="sAvg">-</b></div>
 <div class="band">
@@ -494,6 +494,11 @@ $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('d
 $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
 $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
 drawMemos();calcDef();loadSheetEnemies();
+// カード一覧・強敵データからのリンク（?atk=…&card=… / ?def=…&enemy=…）
+{const p=new URLSearchParams(location.search),msg=[];
+ if(p.has('atk')&&+p.get('atk')>=0){$('atk').value=+p.get('atk');msg.push(`${p.get('card')||'カード'} ${+p.get('atk')} を攻撃力に入れました`)}
+ if(p.has('def')&&+p.get('def')>=0){$('def').value=+p.get('def');$('dd').value=0;msg.push(`${p.get('enemy')||'敵'} ${+p.get('def')} を敵の防御に入れました`)}
+ if(msg.length){const d=document.createElement('div');d.textContent=msg.join(' / ');d.style.cssText='background:#e5f4ea;color:#23663a;border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;margin:0 0 12px';const m=document.querySelector('.main');if(m)m.prepend(d)}}
 
 render();
 }
