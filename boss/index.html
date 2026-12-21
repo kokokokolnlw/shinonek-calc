@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク 強敵データ（HP・防御・行動・被ダメージ目安）｜シノビNEXUS 非公式お役立ちツール</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の強敵・ボスのHP、ガード、物攻・術攻、物防・術防、速度、行動パターンの一覧。自分の防御を入れると敵の攻撃で受けるダメージの目安、与ダメージを入れると倒すまでのターン数の目安がわかります。">
+<link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/boss/">
+<meta name="author" content="@kokokokolnlw">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シノネクお役立ちツール">
+<meta property="og:title" content="シノネク 強敵データ">
+<meta property="og:description" content="強敵のHP・防御・行動と、受けるダメージ・撃破ターンの目安。">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/boss/">
+<meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@kokokokolnlw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ece9e6;--card:#fff;--ink:#3a3230;--navy:#26305c;--sub:#7a706a;--line:#d9d1c9;--pink:#e8457f;--soft:#faf7f5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+button,input{font:inherit;color:inherit}
+.stt{background:#26305c;color:#fff;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 4px 7px;font-size:12.5px}}
+.wrap{max-width:1040px;margin:0 auto;padding:26px max(4vw,14px) 30px}
+h1{margin:0;font:800 clamp(28px,5.5vw,42px)/1.2 "Shippori Mincho B1",serif;color:var(--navy)}
+.lead{margin:6px 0 18px;color:#5a5250}
+.mine{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 14px;align-items:end}
+.mine h2{grid-column:1/-1;margin:0;font-size:14px;color:var(--navy)}
+.mine label{font-size:12px;font-weight:700;color:var(--sub);display:block;margin-bottom:3px}
+.mine input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--soft);text-align:right;min-height:44px}
+.mine p{grid-column:1/-1;margin:0;font-size:12px;color:var(--sub)}
+.list{display:grid;gap:16px;margin-top:18px}
+.b{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.bh{padding:14px 18px 10px;border-bottom:1px solid #eee5de;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.bh h3{margin:0;font-size:21px;color:var(--navy)}
+.bh .where{font-size:12.5px;color:var(--sub);background:#f1ece8;border-radius:999px;padding:1px 10px}
+.bb{padding:12px 18px 18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats div{background:var(--soft);border-radius:10px;padding:6px 2px}
+.stats i{display:block;font-style:normal;font-size:11px;color:var(--sub)}
+.stats b{font-size:17px;color:var(--navy)}
+.stats .big{grid-column:span 2}
+.stats .big b{font-size:20px;color:var(--pink)}
+h4{margin:14px 0 6px;font-size:13px;color:var(--sub)}
+.act{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.act .n{font-size:11px;font-weight:700;background:var(--navy);color:#fff;border-radius:6px;padding:1px 7px}
+.act .t{flex:1 1 200px}
+.act .d{font-size:13px;white-space:nowrap}
+.act .d b{color:#b8380f;font-size:16px}
+.act .d.na{color:var(--sub)}
+.kill{margin-top:10px;background:#fff6e8;border:1px solid #f3d9a8;border-radius:12px;padding:8px 12px;font-size:14px}
+.kill b{font-size:18px;color:#b8580f}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;text-decoration:none;font-weight:900;font-size:13.5px;border-radius:12px;padding:9px 14px;background:linear-gradient(#ffc94a,#f5a623);color:#3a2a00;box-shadow:0 3px 0 #c98200}
+.note{font-size:12.5px;color:var(--sub);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7}
+.msg{padding:30px;text-align:center;color:var(--sub)}
+footer{text-align:center;font-size:12.5px;color:var(--sub);padding:10px 16px 40px;line-height:1.8}
+footer a{font-weight:700;color:var(--ink)}
+@media(max-width:600px){.stats b{font-size:15px}.stats .big b{font-size:18px}}
+</style>
+</head>
+<body>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="./" class="on" aria-current="page">強敵</a></div></div>
+</nav>
+<div class="wrap">
+  <h1>強敵データ</h1>
+  <p class="lead">強敵・ボスのステータスと行動の一覧です。下に自分の数値を入れると、受けるダメージと倒すまでのターン数の目安が出ます。</p>
+
+  <div class="mine">
+    <h2>自分の数値（入れなくてもOK）</h2>
+    <div><label for="pd">受けるキャラの物防</label><input id="pd" type="number" inputmode="numeric" min="0" placeholder="例 81"></div>
+    <div><label for="md">受けるキャラの術防</label><input id="md" type="number" inputmode="numeric" min="0" placeholder="例 81"></div>
+    <div><label for="hp">受けるキャラの体力</label><input id="hp" type="number" inputmode="numeric" min="0" placeholder="例 454"></div>
+    <div><label for="td">1ターンの与ダメ合計</label><input id="td" type="number" inputmode="numeric" min="0" placeholder="例 6000"></div>
+    <p>防御・体力は「カード一覧」で確認できます。与ダメは「ダメージ計算」で出した値を、パーティ全員分足して入れてください。</p>
+  </div>
+
+  <div class="list" id="list"><div class="msg">強敵データを読み込んでいます…</div></div>
+
+  <div class="note">
+    受けるダメージ＝（敵の攻撃力×(1＋敵のバフ) − 自分の防御）× 技の倍率 で計算した目安です（乱数・会心・属性・パッシブは含みません）。<br>
+    「大ダメージ」など倍率が分からない行動は計算していません。分かったら「ダメージ計算」の「敵の攻撃しらべ」で倍率を調べられます。
+  </div>
+</div>
+<footer>
+  データは管理人のスプレッドシートから毎回読み込んでいます。誤りがあれば作者までお知らせください。<br>
+  シノビNEXUS -閃乱カグラ-（シノネク）の非公式ファンツールです（公式とは関係ありません）<br>
+  作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
+</footer>
+<script>
+{
+const SHEET='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/gviz/tq?tqx=out:csv&sheet=enemy_date';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=x=>Math.round(x).toLocaleString('ja-JP');
+let bosses=[];
+const KEY='shinonek.boss.mine';
+try{const o=JSON.parse(localStorage.getItem(KEY))||{};['pd','md','hp','td'].forEach(k=>{if(o[k])$(k).value=o[k]})}catch(e){}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function toBosses(rows){
+  const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k),v=(r,k)=>(r[ix(k)]||'').trim(),num=(r,k)=>{const x=parseInt(v(r,k).replace(/,/g,''));return isNaN(x)?null:x};
+  return rows.slice(1).filter(r=>(r[1]||'').trim()).map(r=>({name:r[1].trim(),guard:num(r,'ガード'),hp:num(r,'HP'),pa:num(r,'物攻'),ma:num(r,'術攻'),pd:num(r,'物防'),md:num(r,'術防'),spd:num(r,'速度'),
+    acts:['行動1','行動2','行動3','行動4','行動5'].map(k=>ix(k)>=0?v(r,k):'').filter(Boolean),where:v(r,'出現コンテンツ')}));
+}
+// 行動の文章から「全体/単体・物攻/術攻・倍率・自分へのバフ」を読む
+function parseAct(t){
+  const m=t.match(/(単体|全体)?\s*(物攻|術攻)\s*(\d+(?:\.\d+)?)\s*[%％]/);if(!m)return null;
+  const b=t.match(/(物攻|術攻)\s*(\d+)\s*[%％]\s*(バフ|アップ|up|UP)/);
+  return{area:m[1]||'',kind:m[2],mult:+m[3]/100,buff:b&&b[1]===m[2]?+b[2]/100:0};
+}
+function draw(){
+  const g=k=>{const x=parseFloat($(k).value);return isNaN(x)?null:x};
+  const pd=g('pd'),md=g('md'),hp=g('hp'),td=g('td');
+  try{localStorage.setItem(KEY,JSON.stringify({pd:$('pd').value,md:$('md').value,hp:$('hp').value,td:$('td').value}))}catch(e){}
+  if(!bosses.length)return;
+  $('list').innerHTML=bosses.map(b=>{
+    const S=(lab,x,big)=>`<div class="${big?'big':''}"><i>${lab}</i><b>${x==null?'-':n(x)}</b></div>`;
+    const acts=b.acts.map((t,i)=>{
+      const a=parseAct(t);let d='<span class="d na">倍率不明</span>';
+      if(a){const atk=a.kind==='物攻'?b.pa:b.ma,def=a.kind==='物攻'?pd:md;
+        if(atk==null)d='<span class="d na">攻撃力不明</span>';
+        else if(def==null)d=`<span class="d na">${a.kind==='物攻'?'物防':'術防'}を入れると表示</span>`;
+        else{const x=Math.max(1,(atk-def)*a.mult),x2=a.buff?Math.max(1,(atk*(1+a.buff)-def)*a.mult):null;
+          d=`<span class="d">約 <b>${n(x)}</b>${x2?` → バフ後 <b>${n(x2)}</b>`:''}${hp?`（体力の${Math.round(x/hp*100)}%）`:''}</span>`}}
+      return`<div class="act"><span class="n">行動${i+1}</span><span class="t">${esc(t)}</span>${d}</div>`}).join('');
+    const kill=b.hp&&td?`<div class="kill">1ターン ${n(td)} ダメージなら、倒すまで約 <b>${Math.ceil(b.hp/td)}ターン</b></div>`:'';
+    const link=[b.pd!=null?`<a class="btn" href="../damage/?def=${b.pd}&enemy=${encodeURIComponent(b.name+(b.md===b.pd?'の物防・術防':'の物防'))}">${b.md===b.pd?'物防・術防':'物防'} ${b.pd} でダメージ計算</a>`:'',b.md!=null&&b.md!==b.pd?`<a class="btn" href="../damage/?def=${b.md}&enemy=${encodeURIComponent(b.name+'の術防')}">術防 ${b.md} でダメージ計算</a>`:''].join('');
+    return`<section class="b"><div class="bh"><h3>${esc(b.name)}</h3>${b.where?`<span class="where">${esc(b.where)}</span>`:''}</div><div class="bb">
+      <div class="stats">${S('HP',b.hp,1)}${S('ガード',b.guard,1)}${S('物攻',b.pa)}${S('術攻',b.ma)}${S('物防',b.pd)}${S('術防',b.md)}${S('速度',b.spd)}</div>
+      ${b.acts.length?`<h4>行動</h4>${acts}`:''}${kill}<div class="links">${link}</div></div></section>`}).join('');
+}
+['pd','md','hp','td'].forEach(k=>$(k).addEventListener('input',draw));
+(async()=>{
+  let cached=null;try{cached=localStorage.getItem('shinonek.boss.csv')}catch(e){}
+  if(cached){bosses=toBosses(parseCSV(cached));draw()}
+  try{const t=await (await fetch(SHEET)).text();if(t.includes('HP')){bosses=toBosses(parseCSV(t));draw();try{localStorage.setItem('shinonek.boss.csv',t)}catch(e){}}}
+  catch(e){if(!cached)$('list').innerHTML='<div class="msg">強敵データを読み込めませんでした。時間をおいて開き直してください。</div>'}
+})();
+}
+</script>
+</body>
+</html>
