@@ -444,7 +444,7 @@ function calcDef(){
 const MEMO='shinonek.defmemo';
 function memos(){try{return JSON.parse(localStorage.getItem(MEMO))||[]}catch(e){return[]}}
 // スプレッドシートに登録された敵（enemy_date シート）
-const SHEET='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/gviz/tq?tqx=out:csv&sheet=enemy_date';
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=833517903&single=true&output=csv';
 let sheetEnemies=[];
 try{sheetEnemies=JSON.parse(localStorage.getItem('shinonek.enemies'))||[]}catch(e){}
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
