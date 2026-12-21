@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>シノネクお役立ちツール｜シノビNEXUS 非公式ツールまとめ（ダメージ計算・限界突破素材計算）</title>
-<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の非公式お役立ちツールまとめ。ダメージ計算機（与ダメ・会心・敵の防御や攻撃力の逆算）と、限界突破に必要な素材・強敵メダルの計算ツールを無料・登録不要で使えます。">
+<title>シノネクお役立ちツール｜シノビNEXUS 非公式ツールまとめ（ダメージ計算・限界突破・カード一覧）</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の非公式お役立ちツールまとめ。ダメージ計算機（与ダメ・会心・敵の防御や攻撃力の逆算）、限界突破に必要な素材・強敵メダルの計算、カード一覧・ステータス比較、強敵データを無料・登録不要で使えます。">
 <meta name="google-site-verification" content="sOBaxHK73uKRScpXooo4WWsqBazG8Sz3Gb9Fak21J9I" />
 <link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/">
 <meta name="author" content="@kokokokolnlw">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="シノネクお役立ちツール">
 <meta property="og:title" content="シノネクお役立ちツール">
-<meta property="og:description" content="シノビNEXUSのダメージ計算機と限界突破素材計算ツール。無料・登録不要。">
+<meta property="og:description" content="シノビNEXUSのダメージ計算・限界突破素材計算・カード一覧・強敵データ。無料・登録不要。">
 <meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/">
 <meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
 <meta property="og:image:width" content="1200">
@@ -41,7 +41,7 @@ a{color:inherit}
 .stt-tabs::-webkit-scrollbar{display:none}
 .stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
 .stt-tabs a:hover{background:rgba(255,255,255,.16)}
-@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 6px 7px;font-size:13px}}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 4px 7px;font-size:12.5px}}
 .hero{position:relative;overflow:hidden;background:linear-gradient(#fbf7fb,#f3eef5);border-bottom:1px solid var(--line)}
 .hero svg{position:absolute;pointer-events:none}
 .hero .tl{left:0;top:0;width:min(640px,80vw)}
@@ -59,6 +59,8 @@ h2{font-size:15px;color:#fff;background:#6e6460;display:inline-block;border-radi
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 0 var(--line);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .tool:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}
+.tool .ph{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#fbe3ee,#e9e2fb);color:var(--navy);font:800 clamp(26px,4vw,34px)/1.2 "Shippori Mincho B1",serif}
+.tool .ph small{font:700 13px "Zen Kaku Gothic New",sans-serif;color:#6e6460;background:#fff;border-radius:999px;padding:3px 12px}
 .tool img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#f3eef5;border-bottom:1px solid var(--line)}
 .tool .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
 .tool h3{margin:0 0 4px;font-size:21px;color:var(--navy);line-height:1.4}
@@ -75,7 +77,7 @@ footer a{font-weight:700;color:var(--ink)}
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><a class="stt-brand" href="./" aria-current="page">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="damage/">ダメージ計算機</a><a href="medal/">限界突破素材まとめ</a></div></div>
+  <div class="stt-in"><a class="stt-brand" href="./" aria-current="page">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="damage/">ダメージ計算</a><a href="medal/">限界突破</a><a href="card/">カード一覧</a><a href="boss/">強敵</a></div></div>
 </nav>
 
 <section class="hero">
@@ -117,6 +119,34 @@ footer a{font-weight:700;color:var(--ink)}
           <li>SSR・SR・R対応、何人分もまとめて計算</li>
         </ul>
         <span class="go">限界突破素材計算を開く</span>
+      </div>
+    </a>
+    <a class="tool" href="card/">
+      <div class="ph" aria-hidden="true">カード一覧<small>絞り込み・並べ替え・3枚比較</small></div>
+      <div class="body">
+        <h3>カード一覧・ステータス比較</h3>
+        <p>全カードのステータス・スキル・パッシブ・リーダースキルを確認できます。</p>
+        <ul>
+          <li>レア・スタイル・所属で絞り込み、物攻や速度で並べ替え</li>
+          <li>スキル名や効果（例：物防-、回復）で検索</li>
+          <li>最大3枚を並べて比較</li>
+          <li>そのカードの攻撃力でダメージ計算へ</li>
+        </ul>
+        <span class="go">カード一覧を開く</span>
+      </div>
+    </a>
+    <a class="tool" href="boss/">
+      <div class="ph" aria-hidden="true">強敵データ<small>HP・防御・行動・被ダメ目安</small></div>
+      <div class="body">
+        <h3>強敵データ</h3>
+        <p>強敵・ボスのステータスと行動パターンをまとめています。</p>
+        <ul>
+          <li>HP・ガード・攻撃・防御・速度</li>
+          <li>自分の防御を入れると、受けるダメージの目安</li>
+          <li>与ダメを入れると、倒すまでのターン数の目安</li>
+          <li>敵の防御でそのままダメージ計算へ</li>
+        </ul>
+        <span class="go">強敵データを開く</span>
       </div>
     </a>
   </div>
