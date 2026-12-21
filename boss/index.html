@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>シノネク 強敵データ（HP・防御・行動・被ダメージ目安）｜シノビNEXUS 非公式お役立ちツール</title>
-<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の強敵・ボスのHP、ガード、物攻・術攻、物防・術防、速度、行動パターンの一覧。自分の防御を入れると、敵の攻撃で受けるダメージの目安がわかります。">
+<title>シノネク ボスデータ（HP・防御・行動・被ダメージ目安）｜シノビNEXUS 非公式お役立ちツール</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）のボスのHP、ガード、物攻・術攻、物防・術防、速度、行動パターンの一覧。自分の防御を入れると、敵の攻撃で受けるダメージの目安がわかります。">
 <link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/boss/">
 <meta name="author" content="@kokokokolnlw">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="シノネクお役立ちツール">
-<meta property="og:title" content="シノネク 強敵データ">
-<meta property="og:description" content="強敵のHP・防御・行動と、受けるダメージの目安。">
+<meta property="og:title" content="シノネク ボスデータ">
+<meta property="og:description" content="ボスのHP・防御・行動と、受けるダメージの目安。">
 <meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/boss/">
 <meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -72,11 +72,11 @@ footer a{font-weight:700;color:var(--ink)}
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="./" class="on" aria-current="page">強敵</a></div></div>
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="./" class="on" aria-current="page">ボス</a></div></div>
 </nav>
 <div class="wrap">
-  <h1>強敵データ</h1>
-  <p class="lead">強敵・ボスのステータスと行動の一覧です。下に自分の防御と体力を入れると、受けるダメージの目安が出ます。</p>
+  <h1>ボスデータ</h1>
+  <p class="lead">ボスのステータスと行動の一覧です。下に自分の防御と体力を入れると、受けるダメージの目安が出ます。</p>
 
   <div class="mine">
     <h2>自分の数値（入れなくてもOK）</h2>
@@ -86,7 +86,7 @@ footer a{font-weight:700;color:var(--ink)}
     <p>防御・体力は「カード一覧」で確認できます。</p>
   </div>
 
-  <div class="list" id="list"><div class="msg">強敵データを読み込んでいます…</div></div>
+  <div class="list" id="list"><div class="msg">ボスデータを読み込んでいます…</div></div>
 
   <div class="note">
     受けるダメージ＝（敵の攻撃力×(1＋敵のバフ) − 自分の防御）× 技の倍率 で計算した目安です（乱数・会心・属性・パッシブは含みません）。<br>
@@ -144,7 +144,7 @@ function draw(){
   let cached=null;try{cached=localStorage.getItem('shinonek.boss.csv')}catch(e){}
   if(cached){bosses=toBosses(parseCSV(cached));draw()}
   try{const t=await (await fetch(SHEET)).text();if(t.includes('HP')){bosses=toBosses(parseCSV(t));draw();try{localStorage.setItem('shinonek.boss.csv',t)}catch(e){}}}
-  catch(e){if(!cached)$('list').innerHTML='<div class="msg">強敵データを読み込めませんでした。時間をおいて開き直してください。</div>'}
+  catch(e){if(!cached)$('list').innerHTML='<div class="msg">ボスデータを読み込めませんでした。時間をおいて開き直してください。</div>'}
 })();
 }
 </script>
