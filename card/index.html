@@ -165,7 +165,7 @@ function toCards(rows){
     const s0={},s1={};STATS.forEach((k,j)=>{s0[k]=+r[i0+j*2]||0;s1[k]=+r[i0+j*2+1]||s0[k]});
     return{id:n,name:r[ix('カード名')].trim(),rar:r[ix('レアリティ')],s1:r[ix('スタイルⅠ')],s2:r[ix('スタイルⅡ')],leader:r[ix('リーダースキル')],
       skills:['通常攻撃','忍法1','忍法2','秘伝忍法'].map(k=>[k,skill(r[ix(k)])]).filter(x=>x[1]),
-      pas:['パッシブ1','パッシブ2'].map(k=>r[ix(k)]).filter(x=>x&&x!=='なし'),stat:[s0,s1],org:r[ix('所属')],date:r[ix('実装日')]||'',
+      pas:['パッシブ1','パッシブ2'].map(k=>r[ix(k)]).filter(x=>x&&x!=='なし'),stat:[s0,s1],org:r[ix('所属')],date:(r[ix('実装日')]||'').replace(/\d+/g,x=>x.padStart(4,'0')),
       text:kana([r[ix('カード名')],r[ix('リーダースキル')],r[ix('通常攻撃')],r[ix('忍法1')],r[ix('忍法2')],r[ix('秘伝忍法')],r[ix('パッシブ1')],r[ix('パッシブ2')],r[ix('所属')]].join(' '))}});
 }
 const SORTS=[['new','実装が新しい順'],['rar','レアリティ順'],...STATS.map(k=>[k,k+'が高い順'])];
