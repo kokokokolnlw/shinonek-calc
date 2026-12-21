@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シノネク 強敵データ（HP・防御・行動・被ダメージ目安）｜シノビNEXUS 非公式お役立ちツール</title>
-<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の強敵・ボスのHP、ガード、物攻・術攻、物防・術防、速度、行動パターンの一覧。自分の防御を入れると敵の攻撃で受けるダメージの目安、与ダメージを入れると倒すまでのターン数の目安がわかります。">
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の強敵・ボスのHP、ガード、物攻・術攻、物防・術防、速度、行動パターンの一覧。自分の防御を入れると、敵の攻撃で受けるダメージの目安がわかります。">
 <link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/boss/">
 <meta name="author" content="@kokokokolnlw">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="シノネクお役立ちツール">
 <meta property="og:title" content="シノネク 強敵データ">
-<meta property="og:description" content="強敵のHP・防御・行動と、受けるダメージ・撃破ターンの目安。">
+<meta property="og:description" content="強敵のHP・防御・行動と、受けるダメージの目安。">
 <meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/boss/">
 <meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -61,8 +61,6 @@ h4{margin:14px 0 6px;font-size:13px;color:var(--sub)}
 .act .d{font-size:13px;white-space:nowrap}
 .act .d b{color:#b8380f;font-size:16px}
 .act .d.na{color:var(--sub)}
-.kill{margin-top:10px;background:#fff6e8;border:1px solid #f3d9a8;border-radius:12px;padding:8px 12px;font-size:14px}
-.kill b{font-size:18px;color:#b8580f}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{display:inline-block;text-decoration:none;font-weight:900;font-size:13.5px;border-radius:12px;padding:9px 14px;background:linear-gradient(#ffc94a,#f5a623);color:#3a2a00;box-shadow:0 3px 0 #c98200}
 .note{font-size:12.5px;color:var(--sub);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7}
@@ -78,15 +76,14 @@ footer a{font-weight:700;color:var(--ink)}
 </nav>
 <div class="wrap">
   <h1>強敵データ</h1>
-  <p class="lead">強敵・ボスのステータスと行動の一覧です。下に自分の数値を入れると、受けるダメージと倒すまでのターン数の目安が出ます。</p>
+  <p class="lead">強敵・ボスのステータスと行動の一覧です。下に自分の防御と体力を入れると、受けるダメージの目安が出ます。</p>
 
   <div class="mine">
     <h2>自分の数値（入れなくてもOK）</h2>
     <div><label for="pd">受けるキャラの物防</label><input id="pd" type="number" inputmode="numeric" min="0" placeholder="例 81"></div>
     <div><label for="md">受けるキャラの術防</label><input id="md" type="number" inputmode="numeric" min="0" placeholder="例 81"></div>
     <div><label for="hp">受けるキャラの体力</label><input id="hp" type="number" inputmode="numeric" min="0" placeholder="例 454"></div>
-    <div><label for="td">1ターンの与ダメ合計</label><input id="td" type="number" inputmode="numeric" min="0" placeholder="例 6000"></div>
-    <p>防御・体力は「カード一覧」で確認できます。与ダメは「ダメージ計算」で出した値を、パーティ全員分足して入れてください。</p>
+    <p>防御・体力は「カード一覧」で確認できます。</p>
   </div>
 
   <div class="list" id="list"><div class="msg">強敵データを読み込んでいます…</div></div>
@@ -109,7 +106,7 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const n=x=>Math.round(x).toLocaleString('ja-JP');
 let bosses=[];
 const KEY='shinonek.boss.mine';
-try{const o=JSON.parse(localStorage.getItem(KEY))||{};['pd','md','hp','td'].forEach(k=>{if(o[k])$(k).value=o[k]})}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY))||{};['pd','md','hp'].forEach(k=>{if(o[k])$(k).value=o[k]})}catch(e){}
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function toBosses(rows){
   const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k),v=(r,k)=>(r[ix(k)]||'').trim(),num=(r,k)=>{const x=parseInt(v(r,k).replace(/,/g,''));return isNaN(x)?null:x};
@@ -124,8 +121,8 @@ function parseAct(t){
 }
 function draw(){
   const g=k=>{const x=parseFloat($(k).value);return isNaN(x)?null:x};
-  const pd=g('pd'),md=g('md'),hp=g('hp'),td=g('td');
-  try{localStorage.setItem(KEY,JSON.stringify({pd:$('pd').value,md:$('md').value,hp:$('hp').value,td:$('td').value}))}catch(e){}
+  const pd=g('pd'),md=g('md'),hp=g('hp');
+  try{localStorage.setItem(KEY,JSON.stringify({pd:$('pd').value,md:$('md').value,hp:$('hp').value}))}catch(e){}
   if(!bosses.length)return;
   $('list').innerHTML=bosses.map(b=>{
     const S=(lab,x,big)=>`<div class="${big?'big':''}"><i>${lab}</i><b>${x==null?'-':n(x)}</b></div>`;
@@ -137,13 +134,12 @@ function draw(){
         else{const x=Math.max(1,(atk-def)*a.mult),x2=a.buff?Math.max(1,(atk*(1+a.buff)-def)*a.mult):null;
           d=`<span class="d">約 <b>${n(x)}</b>${x2?` → バフ後 <b>${n(x2)}</b>`:''}${hp?`（体力の${Math.round(x/hp*100)}%）`:''}</span>`}}
       return`<div class="act"><span class="n">行動${i+1}</span><span class="t">${esc(t)}</span>${d}</div>`}).join('');
-    const kill=b.hp&&td?`<div class="kill">1ターン ${n(td)} ダメージなら、倒すまで約 <b>${Math.ceil(b.hp/td)}ターン</b></div>`:'';
     const link=[b.pd!=null?`<a class="btn" href="../damage/?def=${b.pd}&enemy=${encodeURIComponent(b.name+(b.md===b.pd?'の物防・術防':'の物防'))}">${b.md===b.pd?'物防・術防':'物防'} ${b.pd} でダメージ計算</a>`:'',b.md!=null&&b.md!==b.pd?`<a class="btn" href="../damage/?def=${b.md}&enemy=${encodeURIComponent(b.name+'の術防')}">術防 ${b.md} でダメージ計算</a>`:''].join('');
     return`<section class="b"><div class="bh"><h3>${esc(b.name)}</h3>${b.where?`<span class="where">${esc(b.where)}</span>`:''}</div><div class="bb">
       <div class="stats">${S('HP',b.hp,1)}${S('ガード',b.guard,1)}${S('物攻',b.pa)}${S('術攻',b.ma)}${S('物防',b.pd)}${S('術防',b.md)}${S('速度',b.spd)}</div>
-      ${b.acts.length?`<h4>行動</h4>${acts}`:''}${kill}<div class="links">${link}</div></div></section>`}).join('');
+      ${b.acts.length?`<h4>行動</h4>${acts}`:''}<div class="links">${link}</div></div></section>`}).join('');
 }
-['pd','md','hp','td'].forEach(k=>$(k).addEventListener('input',draw));
+['pd','md','hp'].forEach(k=>$(k).addEventListener('input',draw));
 (async()=>{
   let cached=null;try{cached=localStorage.getItem('shinonek.boss.csv')}catch(e){}
   if(cached){bosses=toBosses(parseCSV(cached));draw()}
