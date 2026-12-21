@@ -200,6 +200,10 @@ details{border-top:1px solid #d9d1c9}
   <div class="wrap main">
     <section class="panel" aria-label="入力">
       <h2>入力</h2>
+      <div class="field"><span class="lab">カードから入力</span>
+        <div class="esel" id="csel"><input id="csearch" type="search" autocomplete="off" placeholder="カード名で検索して選ぶ" aria-label="カード名で検索"><div class="elist" id="clist" hidden></div></div>
+        <div id="cbox" hidden></div>
+      </div>
       <div class="field"><label for="atk">攻撃力（編成画面の物攻・術攻）</label><input id="atk" type="number" inputmode="numeric" value="532" min="0"></div>
       <div class="field two">
         <div><label class="lab" for="ab">攻撃バフ合計</label><div class="unit"><input id="ab" type="number" inputmode="numeric" value="30" min="0"><span>%</span></div><div style="font-size:12px;color:#8a7f78;margin-top:4px;line-height:1.4">リーダースキル・パッシブも含めて合計</div></div>
@@ -259,7 +263,7 @@ details{border-top:1px solid #d9d1c9}
   </div>
 </div>
 
-<style>.esel{position:relative;margin-top:8px}#esearch{text-align:left}.elist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel);border:1px solid #cfc6be;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:280px;overflow:auto;padding:4px}.erowx{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px}.erowx+.erowx{border-top:1px solid var(--line)}.erowx b{flex:1;font-size:15px;overflow-wrap:anywhere}.erowx .chip{min-height:36px;white-space:nowrap}.erowx.on{background:var(--pinkl)}.enone{padding:10px;color:var(--sub);font-size:14px}</style>
+<style>.esel{position:relative;margin-top:8px}#esearch,#csearch{text-align:left}#cbox{margin-top:8px;background:var(--panel);border:1px solid #e3dad3;border-radius:14px;padding:10px 12px}#cbox .ct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:900;color:var(--ink)}#cbox .ct .chips{margin:0 0 0 auto}#cbox .sr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed #e3dad3;margin-top:7px}#cbox .sr b{flex:1 1 140px;font-size:14px}#cbox .sr small{display:block;font-size:11.5px;color:var(--sub);font-weight:500}#cbox .chip{min-height:36px}#cnote{font-size:12px;color:var(--sub);margin-top:6px}.elist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--panel);border:1px solid #cfc6be;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:280px;overflow:auto;padding:4px}.erowx{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px}.erowx+.erowx{border-top:1px solid var(--line)}.erowx b{flex:1;font-size:15px;overflow-wrap:anywhere}.erowx .chip{min-height:36px;white-space:nowrap}.erowx.on{background:var(--pinkl)}.enone{padding:10px;color:var(--sub);font-size:14px}</style>
 <style>#dchar option,#dchar optgroup{background:#1e2233;color:#fff}#dkind .chip{white-space:nowrap;writing-mode:horizontal-tb}</style>
 <div class="band sec" id="defsec">
   <div class="wrap">
@@ -494,6 +498,50 @@ $('duse').addEventListener('click',()=>{const v=calcDef();if(v==null)return;$('d
 $('dsave').addEventListener('click',()=>{const v=calcDef();if(v==null)return;const name=$('dname').value.trim()||'名前なしの敵',kd=dkind==='術攻'?'術防':'物防';const L=memos().filter(m=>!(m.name===name&&m.kind===kd));L.push({name,kind:kd,v});try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(e){}drawMemos();$('dnote').textContent=`「${name}」を上の「敵」のボタンに追加しました（この端末に保存）`});
 $('enchips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const L=memos();L.splice(+d.dataset.del,1);try{localStorage.setItem(MEMO,JSON.stringify(L))}catch(x){}drawMemos();render()}},true);
 drawMemos();calcDef();loadSheetEnemies();
+// カードから入力（スプシの database タブ：攻撃力と技倍率）
+{
+const CSHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=0&single=true&output=csv';
+const SK=['通常攻撃','忍法1','忍法2','秘伝忍法'];
+let cards=[],cur=null,cw=1,cPick='';
+function toCards(t){
+  const R=parseCSV(t),h=R[0].map(x=>x.trim()),ix=k=>h.indexOf(k),i0=ix('物攻'),j0=ix('術攻');
+  return R.slice(1).filter(r=>(r[ix('カード名')]||'').trim()).map(r=>({name:r[ix('カード名')].trim(),rar:r[ix('レアリティ')]||'',
+    pa:[+r[i0]||0,+r[i0+1]||+r[i0]||0],ma:[+r[j0]||0,+r[j0+1]||+r[j0]||0],
+    sk:SK.map(k=>{const s=(r[ix(k)]||'').split('｜'),m=ix(k+'倍率')>=0?(r[ix(k+'倍率')]||'').trim():'';const v=m.split(/[～~〜-]/).map(x=>parseFloat(x)).filter(x=>!isNaN(x));return{k,name:s[0]||k,kind:s[1]||'',mag:/術/.test(s[1]||''),lo:v[0],hi:v[v.length-1]}}).filter(s=>s.lo!=null)}));
+}
+function drawCList(){
+  const v=$('csearch').value,q=v===cPick?'':kana(v),L=cards.filter(c=>!q||kana(c.name).includes(q));
+  $('clist').innerHTML=L.length?L.map((c,i)=>`<div class="erowx${c.name===cPick?' on':''}"><b>${esc(c.name)}</b><button type="button" class="chip" data-ci="${cards.indexOf(c)}">${esc(c.rar)} 選ぶ</button></div>`).join(''):`<div class="enone">${cards.length?'見つかりません':'カードを読み込み中…'}</div>`;
+}
+function drawCBox(){
+  if(!cur){$('cbox').hidden=true;return}
+  const c=cur;
+  $('cbox').hidden=false;
+  $('cbox').innerHTML=`<div class="ct">${esc(c.name)}<span class="chips"><button type="button" class="chip${cw?'':' on'}" data-w="0">武器なし</button><button type="button" class="chip${cw?' on':''}" data-w="1">武器あり</button></span></div>`+
+   c.sk.map((s,i)=>{const atk=s.mag?c.ma[cw]:c.pa[cw];const same=s.lo===s.hi;return`<div class="sr"><b>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}<small>${s.mag?'術攻':'物攻'} ${atk} / 倍率 ${same?s.lo:s.lo+'～'+s.hi}%</small></b>${same?`<button type="button" class="chip" data-s="${i}" data-v="${s.lo}">${s.lo}%で計算</button>`:`<button type="button" class="chip" data-s="${i}" data-v="${s.lo}">Lv1 ${s.lo}%</button><button type="button" class="chip" data-s="${i}" data-v="${s.hi}">Lv5 ${s.hi}%</button>`}</div>`}).join('')+`<div id="cnote">スキルLv1〜5の倍率です（AppMedia掲載値）。押すと攻撃力と技倍率が入ります。</div>`;
+}
+function pickCard(i){cur=cards[i];cPick=cur.name;$('csearch').value=cPick;$('clist').hidden=true;drawCBox()}
+const cOpen=()=>{drawCList();$('clist').hidden=false};
+$('csearch').addEventListener('focus',()=>{$('csearch').select();cOpen()});
+$('csearch').addEventListener('click',cOpen);
+$('csearch').addEventListener('input',cOpen);
+$('csearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('clist').querySelector('.chip');if(b)pickCard(+b.dataset.ci)}else if(e.key==='Escape')$('clist').hidden=true});
+$('clist').addEventListener('mousedown',e=>e.preventDefault());
+$('clist').addEventListener('click',e=>{const r=e.target.closest('.erowx');if(!r)return;const b=r.querySelector('[data-ci]');if(b)pickCard(+b.dataset.ci)});
+document.addEventListener('click',e=>{if(!e.target.closest('#csel'))$('clist').hidden=true});
+$('cbox').addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]');if(w){cw=+w.dataset.w;drawCBox();return}
+  const b=e.target.closest('[data-s]');if(!b)return;const s=cur.sk[+b.dataset.s];
+  $('atk').value=s.mag?cur.ma[cw]:cur.pa[cw];$('sk').value=b.dataset.v;
+  $('cbox').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));render();
+});
+(async()=>{
+  let t=null;try{t=localStorage.getItem('shinonek.cards.pub')}catch(e){}
+  const apply=t=>{cards=toCards(t);const want=new URLSearchParams(location.search).get('c');if(want){const i=cards.findIndex(c=>c.name===want);if(i>=0&&!cur){pickCard(i);document.getElementById('top-calc').scrollIntoView()}}else if(cur){const i=cards.findIndex(c=>c.name===cur.name);if(i>=0){cur=cards[i];drawCBox()}}};
+  if(t)apply(t);
+  try{const n=await (await fetch(CSHEET)).text();if(n.includes('カード名')){apply(n);try{localStorage.setItem('shinonek.cards.pub',n)}catch(e){}}}catch(e){}
+})();
+}
 // カード一覧・強敵データからのリンク（?atk=…&card=… / ?def=…&enemy=…）
 {const p=new URLSearchParams(location.search),msg=[];
  if(p.has('atk')&&+p.get('atk')>=0){$('atk').value=+p.get('atk');msg.push(`${p.get('card')||'カード'} ${+p.get('atk')} を攻撃力に入れました`)}
