@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク カード一覧・ステータス比較｜シノビNEXUS 非公式お役立ちツール</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の全カード一覧。レアリティ・スタイル・所属で絞り込み、物攻・術攻・速度などで並べ替え。スキル・パッシブ・リーダースキルの確認、最大3枚のステータス比較、ダメージ計算機への連携ができます。">
+<link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/card/">
+<meta name="author" content="@kokokokolnlw">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シノネクお役立ちツール">
+<meta property="og:title" content="シノネク カード一覧・ステータス比較">
+<meta property="og:description" content="絞り込み・並べ替え・スキル確認・ステータス比較ができるシノネクのカード一覧。">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/card/">
+<meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@kokokokolnlw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ece9e6;--card:#fff;--ink:#3a3230;--navy:#26305c;--sub:#7a706a;--line:#d9d1c9;--pink:#e8457f;--soft:#faf7f5;
+--陽:#e8782a;--陰:#7a56c2;--閃:#2a8fc0;--絢:#e0457f;--繚:#3a9a62}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+button,input,select{font:inherit;color:inherit}
+.stt{background:#26305c;color:#fff;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 4px 7px;font-size:12.5px}}
+.wrap{max-width:1040px;margin:0 auto;padding:26px max(4vw,14px) 30px}
+h1{margin:0;font:800 clamp(28px,5.5vw,42px)/1.2 "Shippori Mincho B1",serif;color:var(--navy)}
+.lead{margin:6px 0 18px;color:#5a5250}
+.tools{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:0;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.row+.row{margin-top:8px}
+.lab{font-size:12px;font-weight:700;color:var(--sub);min-width:3.6em}
+#q{flex:1 1 200px;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--soft);min-height:44px}
+#sort{flex:1 1 120px;min-width:0;max-width:220px}
+select{border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--soft);min-height:40px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.more{display:none}.tools.open .more{display:flex}
+#tog{margin-left:auto}
+.count{font-size:13px;color:var(--sub);margin:14px 2px 8px}
+.list{display:grid;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ch{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.ch .nm{font-weight:900;font-size:16.5px;color:var(--navy);line-height:1.35}
+.ch .tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#f1ece8;color:#5a5250}
+.tag.r-SSR{background:linear-gradient(90deg,#ffd76a,#ff9cc0);color:#5a2a00}
+.tag.r-SR{background:#e3e6f5;color:#26305c}
+.tag.st{color:#fff}
+.key{margin-left:auto;text-align:right;white-space:nowrap}
+.key b{display:block;font-size:20px;color:var(--pink);line-height:1.1}
+.key span{font-size:11px;color:var(--sub)}
+.cmpbox{display:flex;align-items:center;justify-content:center;width:48px;height:44px;flex:0 0 48px;padding:0;border-radius:12px;border:1.5px solid var(--line);font-size:10.5px;white-space:nowrap;font-weight:700;color:var(--sub);background:#fff;cursor:pointer;line-height:1.2;text-align:center}
+.cmpbox.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:0 14px 12px;font-size:12px;text-align:center}
+.mini div{background:var(--soft);border-radius:8px;padding:3px 0}
+.mini i{display:block;font-style:normal;color:var(--sub);font-size:10.5px}
+.mini .hi{background:#ffe3ec;font-weight:900}
+.det{display:none;border-top:1px dashed var(--line);padding:12px 14px 16px;background:#fffdfc}
+.c.open .det{display:block}
+.det h4{margin:12px 0 6px;font-size:13px;color:var(--sub)}
+.det h4:first-child{margin-top:0}
+.sk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.sk .t{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sk .t b{color:var(--navy)}
+.sk .kind{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#e3e6f5;color:#26305c}
+.sk .kind.m{background:#efe5fb;color:#6a3fb5}
+.sk .cost{font-size:11.5px;color:var(--sub);margin-left:auto}
+.eff{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.eff span{font-size:12.5px;background:#f5f1ee;border-radius:8px;padding:2px 8px}
+.eff span.buf{background:#e5f4ea;color:#23663a}
+.eff span.deb{background:#fde8e6;color:#a23a2a}
+.pas{font-size:13.5px;margin:3px 0}
+.pas em{font-style:normal;font-weight:700;color:var(--navy)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;text-decoration:none;font-weight:900;font-size:13.5px;border-radius:12px;padding:9px 14px;background:linear-gradient(#ffc94a,#f5a623);color:#3a2a00;box-shadow:0 3px 0 #c98200}
+.btn.g{background:#fff;border:1.5px solid var(--line);box-shadow:none;color:var(--navy)}
+table.st{border-collapse:collapse;width:100%;font-size:13px}
+table.st th,table.st td{border-bottom:1px solid #eee5de;padding:4px 6px;text-align:right}
+table.st th{white-space:nowrap;text-align:left;color:var(--sub);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy);color:#fff;padding:10px max(4vw,14px);display:none;gap:10px;align-items:center;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar.show{display:flex}
+.bar .names{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer}
+.bar .go{background:#ffc94a;color:#3a2a00}
+.bar .x{background:rgba(255,255,255,.15);color:#fff}
+dialog{border:none;border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(20,20,40,.45)}
+.dh{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.dh b{flex:1;color:var(--navy)}
+.dh button{border:none;background:#f1ece8;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+.cmpt{overflow:auto;padding:10px 12px 16px}
+.cmpt table{border-collapse:collapse;width:100%;font-size:13.5px}
+.cmpt th,.cmpt td{padding:6px 8px;border-bottom:1px solid #eee5de;text-align:center;vertical-align:top}
+.cmpt th{color:var(--sub);text-align:left;white-space:nowrap}
+.cmpt thead th{color:var(--navy);text-align:center;font-size:14px}
+.cmpt td.best{background:#ffe3ec;font-weight:900;color:#b02a5c}
+.cmpt td.txt{text-align:left;font-size:12.5px;min-width:150px}
+.msg{padding:30px;text-align:center;color:var(--sub)}
+footer{text-align:center;font-size:12.5px;color:var(--sub);padding:10px 16px 90px;line-height:1.8}
+footer a{font-weight:700;color:var(--ink)}
+@media(max-width:600px){.tools{position:static}.mini{grid-template-columns:repeat(4,1fr)}.ch .nm{font-size:15.5px}}
+</style>
+</head>
+<body>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="./" class="on" aria-current="page">カード一覧</a><a href="../boss/">強敵</a></div></div>
+</nav>
+<div class="wrap">
+  <h1>カード一覧</h1>
+  <p class="lead">絞り込み・並べ替えをして、カードを押すとスキルや詳しいステータスが見られます。「比べる」で3枚まで並べて比較できます。</p>
+
+  <div class="tools" id="tools">
+    <div class="row"><input id="q" type="search" placeholder="名前・スキル・効果で検索" aria-label="検索"><button class="chip" id="tog" type="button">絞り込み ▾</button></div>
+    <div class="row"><span class="lab">並べ替え</span><select id="sort" aria-label="並べ替え"></select><span class="lab" style="min-width:auto;margin-left:6px">武器</span><button class="chip" data-g="w" data-v="0" type="button">なし</button><button class="chip" data-g="w" data-v="1" type="button">あり</button></div>
+    <div class="row more"><span class="lab">レア</span><span id="f-rar" class="row" style="margin:0"></span></div>
+    <div class="row more"><span class="lab">スタイル</span><span id="f-s1" class="row" style="margin:0"></span></div>
+    <div class="row more"><span class="lab">善悪</span><span id="f-s2" class="row" style="margin:0"></span></div>
+    <div class="row more"><span class="lab">所属</span><span id="f-org" class="row" style="margin:0"></span></div>
+  </div>
+
+  <div class="count" id="count">読み込み中…</div>
+  <div class="list" id="list"><div class="msg">カードを読み込んでいます…</div></div>
+</div>
+
+<div class="bar" id="bar"><span class="names" id="bnames"></span><button class="x" id="bclr" type="button">解除</button><button class="go" id="bgo" type="button">比べる</button></div>
+<dialog id="dlg"><div class="dh"><b>ステータス比較</b><button type="button" id="dclose">閉じる</button></div><div class="cmpt" id="cmpt"></div></dialog>
+
+<footer>
+  データは管理人のスプレッドシートから毎回読み込んでいます（Lv100・秘伝忍法書込みの数値）。誤りがあれば作者までお知らせください。<br>
+  シノビNEXUS -閃乱カグラ-（シノネク）の非公式ファンツールです（公式とは関係ありません）<br>
+  作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
+</footer>
+
+<script>
+{
+const SHEET='https://docs.google.com/spreadsheets/d/1YJmuchvFz1HZ5fsFBRBiBk5DLXTpsULGCVMgjf6jlcQ/export?format=csv&gid=0';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kana=t=>(t||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const STATS=['体力','忍気','物攻','術攻','物防','術防','速度','会心'];
+const STYLES=['陽','陰','閃','絢','繚'];
+const RAR=['SSR','SR','R'];
+let cards=[],st={q:'',sort:'new',w:'1',rar:[],s1:[],s2:[],org:[]},cmp=[];
+try{Object.assign(st,JSON.parse(localStorage.getItem('shinonek.cardlist'))||{});st.q=''}catch(e){}
+const save=()=>{try{localStorage.setItem('shinonek.cardlist',JSON.stringify(st))}catch(e){}};
+
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function skill(s){if(!s)return null;const p=s.split('｜');return{name:p[0]||'',kind:p[1]||'',cost:p[2]||'',eff:(p[3]||'').split('/').map(x=>x.trim()).filter(Boolean)}}
+function toCards(rows){
+  const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k),i0=ix('体力');
+  return rows.slice(1).filter(r=>(r[ix('カード名')]||'').trim()).map((r,n)=>{
+    const s0={},s1={};STATS.forEach((k,j)=>{s0[k]=+r[i0+j*2]||0;s1[k]=+r[i0+j*2+1]||s0[k]});
+    return{id:n,name:r[ix('カード名')].trim(),rar:r[ix('レアリティ')],s1:r[ix('スタイルⅠ')],s2:r[ix('スタイルⅡ')],leader:r[ix('リーダースキル')],
+      skills:['通常攻撃','忍法1','忍法2','秘伝忍法'].map(k=>[k,skill(r[ix(k)])]).filter(x=>x[1]),
+      pas:['パッシブ1','パッシブ2'].map(k=>r[ix(k)]).filter(x=>x&&x!=='なし'),stat:[s0,s1],org:r[ix('所属')],date:r[ix('実装日')]||'',
+      text:kana([r[ix('カード名')],r[ix('リーダースキル')],r[ix('通常攻撃')],r[ix('忍法1')],r[ix('忍法2')],r[ix('秘伝忍法')],r[ix('パッシブ1')],r[ix('パッシブ2')],r[ix('所属')]].join(' '))}});
+}
+const SORTS=[['new','実装が新しい順'],['rar','レアリティ順'],...STATS.map(k=>[k,k+'が高い順'])];
+$('sort').innerHTML=SORTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+function syncChips(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',g==='w'?st.w===v:st[g].includes(v))});$('sort').value=st.sort}
+function stCol(s){return STYLES.includes(s)?`var(--${s})`:'#888'}
+function filtered(){
+  const q=kana(st.q.trim()),w=+st.w;
+  let L=cards.filter(c=>(!st.rar.length||st.rar.includes(c.rar))&&(!st.s1.length||st.s1.includes(c.s1))&&(!st.s2.length||st.s2.includes(c.s2))&&(!st.org.length||st.org.includes(c.org))&&(!q||q.split(/\s+/).every(t=>c.text.includes(t))));
+  const rk=r=>RAR.indexOf(r);
+  if(st.sort==='new')L.sort((a,b)=>(b.date>a.date)-(b.date<a.date)||rk(a.rar)-rk(b.rar)||a.id-b.id);
+  else if(st.sort==='rar')L.sort((a,b)=>rk(a.rar)-rk(b.rar)||a.id-b.id);
+  else L.sort((a,b)=>b.stat[w][st.sort]-a.stat[w][st.sort]||rk(a.rar)-rk(b.rar));
+  return L;
+}
+function effCls(e){return /[+＋]|アップ|回復|バリア/.test(e)&&!/敵/.test(e)&&!/-|－|ダウン/.test(e)?'buf':(/-|－|ダウン|毒|火傷|麻痺|スタン|封印/.test(e)?'deb':'')}
+function detail(c){
+  const w=+st.w,s=c.stat[w];
+  const sk=c.skills.map(([k,x])=>{const m=/術/.test(x.kind);return`<div class="sk"><div class="t"><span class="tag">${k}</span><b>${esc(x.name)}</b>${x.kind?`<span class="kind${m?' m':''}">${esc(x.kind)}</span>`:''}${x.cost?`<span class="cost">忍気 ${esc(x.cost)}</span>`:''}</div><div class="eff">${x.eff.map(e=>`<span class="${effCls(e)}">${esc(e)}</span>`).join('')}</div></div>`}).join('');
+  const pas=c.pas.map(p=>{const [a,b]=p.split('｜');return`<div class="pas">${b?`<em>${esc(a)}</em>：${esc(b)}`:esc(a)}</div>`}).join('')||'<div class="pas">なし</div>';
+  const tbl=`<table class="st"><tr><th></th>${STATS.map(k=>`<th style="text-align:right">${k}</th>`).join('')}</tr><tr><th>武器なし</th>${STATS.map(k=>`<td>${c.stat[0][k]}</td>`).join('')}</tr><tr><th>武器あり</th>${STATS.map(k=>`<td>${c.stat[1][k]}</td>`).join('')}</tr></table>`;
+  const q=k=>`../damage/?atk=${s[k]}&card=${encodeURIComponent(c.name+'の'+k)}`;
+  return`<h4>リーダースキル</h4><div class="pas">${esc(c.leader||'なし')}</div><h4>スキル</h4>${sk}<h4>パッシブ</h4>${pas}<h4>ステータス（Lv100）</h4><div style="overflow-x:auto">${tbl}</div>
+  <div class="links"><a class="btn" href="${q('物攻')}">物攻 ${s['物攻']} でダメージ計算</a><a class="btn" href="${q('術攻')}">術攻 ${s['術攻']} でダメージ計算</a></div>`;
+}
+function draw(){
+  syncChips();save();
+  const L=filtered(),w=+st.w,key=STATS.includes(st.sort)?st.sort:null;
+  $('count').textContent=`${L.length}枚 / 全${cards.length}枚（武器${w?'あり':'なし'}の数値）`;
+  if(!L.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
+  $('list').innerHTML=L.map(c=>{const s=c.stat[w];return`<div class="c" data-id="${c.id}"><div class="ch"><button type="button" class="cmpbox${cmp.includes(c.id)?' on':''}" data-cmp="${c.id}" aria-label="${esc(c.name)}を比べる">${cmp.includes(c.id)?'比較中':'比べる'}</button><div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span>${c.s2?`<span class="tag">${esc(c.s2)}</span>`:''}<span class="tag">${esc(c.org)}</span></div></div>${key?`<div class="key"><b>${s[key]}</b><span>${key}</span></div>`:''}</div>
+  <div class="mini">${STATS.map(k=>`<div class="${k===key?'hi':''}"><i>${k}</i>${s[k]}</div>`).join('')}</div><div class="det"></div></div>`}).join('');
+}
+function drawBar(){
+  $('bar').classList.toggle('show',cmp.length>0);
+  $('bnames').textContent=cmp.map(id=>cards[id].name).join('、')+(cmp.length<3?`（あと${3-cmp.length}枚選べます）`:'');
+  $('bgo').disabled=cmp.length<2;$('bgo').style.opacity=cmp.length<2?.5:1;
+}
+function showCmp(){
+  const C=cmp.map(id=>cards[id]),w=+st.w;
+  const row=k=>{const v=C.map(c=>c.stat[w][k]),m=Math.max(...v);return`<tr><th>${k}</th>${v.map(x=>`<td class="${x===m&&v.filter(y=>y===m).length<v.length?'best':''}">${x}</td>`).join('')}</tr>`};
+  const trow=(lab,f)=>`<tr><th>${lab}</th>${C.map(c=>`<td class="txt">${f(c)}</td>`).join('')}</tr>`;
+  $('cmpt').innerHTML=`<table><thead><tr><th></th>${C.map(c=>`<th>${esc(c.name)}<br><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span> <span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span></th>`).join('')}</tr></thead><tbody>
+  ${STATS.map(row).join('')}
+  ${trow('リーダー',c=>esc(c.leader||'なし'))}
+  ${['忍法1','忍法2','秘伝忍法'].map(k=>trow(k,c=>{const x=(c.skills.find(s=>s[0]===k)||[])[1];return x?`<b>${esc(x.name)}</b>${x.cost?`（忍気${esc(x.cost)}）`:''}<br>${x.eff.map(esc).join(' / ')}`:'-'})).join('')}
+  ${trow('パッシブ',c=>c.pas.map(esc).join('<br>')||'なし')}
+  </tbody></table><p style="font-size:12px;color:var(--sub);margin:8px 0 0">武器${w?'あり':'なし'}・Lv100の数値。ピンクはその項目でいちばん高いカード。</p>`;
+  $('dlg').showModal();
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cmp]');
+  if(b){const id=+b.dataset.cmp;const i=cmp.indexOf(id);if(i>=0)cmp.splice(i,1);else{if(cmp.length>=3)cmp.shift();cmp.push(id)}draw();drawBar();return}
+  if(e.target.closest('.det'))return;
+  const c=e.target.closest('.c');if(!c)return;
+  const open=!c.classList.contains('open');c.classList.toggle('open',open);if(open)c.querySelector('.det').innerHTML=detail(cards[+c.dataset.id]);
+});
+$('tools').addEventListener('click',e=>{
+  const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
+  if(g==='w')st.w=v;else{const a=st[g],i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}draw();
+});
+$('tog').addEventListener('click',()=>{const o=$('tools').classList.toggle('open');$('tog').textContent=o?'閉じる ▴':'絞り込み ▾'});
+$('sort').addEventListener('change',()=>{st.sort=$('sort').value;draw()});
+let tq;$('q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=$('q').value;draw()},150)});
+$('bclr').addEventListener('click',()=>{cmp=[];draw();drawBar()});
+$('bgo').addEventListener('click',()=>{if(cmp.length>=2)showCmp()});
+$('dclose').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+function init(rows){
+  cards=toCards(rows);
+  const uniq=f=>[...new Set(cards.map(f).filter(Boolean))];
+  chips('f-rar','rar',RAR.filter(r=>uniq(c=>c.rar).includes(r)));
+  chips('f-s1','s1',STYLES.filter(s=>uniq(c=>c.s1).includes(s)));
+  chips('f-s2','s2',uniq(c=>c.s2));
+  chips('f-org','org',uniq(c=>c.org));
+  ['rar','s1','s2','org'].forEach(g=>{if(!Array.isArray(st[g]))st[g]=[]});
+  const p=new URLSearchParams(location.search);if(p.get('q')){st.q=p.get('q');$('q').value=st.q}
+  draw();
+}
+(async()=>{
+  let cached=null;try{cached=localStorage.getItem('shinonek.cards.csv')}catch(e){}
+  if(cached)init(parseCSV(cached));
+  try{const t=await (await fetch(SHEET)).text();if(t.includes('カード名')){if(t!==cached){init(parseCSV(t))}try{localStorage.setItem('shinonek.cards.csv',t)}catch(e){}}}
+  catch(e){if(!cached){$('count').textContent='';$('list').innerHTML='<div class="msg">カードを読み込めませんでした。時間をおいて開き直してください。</div>'}}
+})();
+}
+</script>
+</body>
+</html>
