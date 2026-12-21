@@ -178,7 +178,7 @@ details{border-top:1px solid #d9d1c9}
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="../boss/">強敵</a></div></div>
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="./" class="on" aria-current="page">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="../boss/">ボス</a></div></div>
 </nav>
 <div class="stick" aria-hidden="true"><span>期待ダメージ</span><b id="sAvg">-</b></div>
 <div class="band">
@@ -551,7 +551,7 @@ $('cbox').addEventListener('click',e=>{
   try{const n=await (await fetch(CSHEET)).text();if(n.includes('カード名')){apply(n);try{localStorage.setItem('shinonek.cards.pub',n)}catch(e){}}}catch(e){}
 })();
 }
-// カード一覧・強敵データからのリンク（?atk=…&card=… / ?def=…&enemy=…）
+// カード一覧・ボスデータからのリンク（?atk=…&card=… / ?def=…&enemy=…）
 {const p=new URLSearchParams(location.search),msg=[];
  if(p.has('atk')&&+p.get('atk')>=0){$('atk').value=+p.get('atk');msg.push(`${p.get('card')||'カード'} ${+p.get('atk')} を攻撃力に入れました`)}
  if(p.has('def')&&+p.get('def')>=0){$('def').value=+p.get('def');$('dd').value=0;msg.push(`${p.get('enemy')||'敵'} ${+p.get('def')} を敵の防御に入れました`)}
