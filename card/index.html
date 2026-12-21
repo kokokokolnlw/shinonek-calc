@@ -77,7 +77,9 @@ select{border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;backg
 .sk .t b{color:var(--navy)}
 .sk .kind{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#e3e6f5;color:#26305c}
 .sk .kind.m{background:#efe5fb;color:#6a3fb5}
-.sk .cost{font-size:11.5px;color:var(--sub);margin-left:auto}
+.sk .mult{font-size:12px;font-weight:900;color:#b02a5c;background:#ffe3ec;border-radius:6px;padding:1px 7px;margin-left:auto}
+.sk .cost{font-size:11.5px;color:var(--sub)}
+.sk .t b+.kind+.cost,.sk .t b+.cost{margin-left:auto}
 .eff{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .eff span{font-size:12.5px;background:#f5f1ee;border-radius:8px;padding:2px 8px}
 .eff span.buf{background:#e5f4ea;color:#23663a}
@@ -164,7 +166,7 @@ function toCards(rows){
   return rows.slice(1).filter(r=>(r[ix('カード名')]||'').trim()).map((r,n)=>{
     const s0={},s1={};STATS.forEach((k,j)=>{s0[k]=+r[i0+j*2]||0;s1[k]=+r[i0+j*2+1]||s0[k]});
     return{id:n,name:r[ix('カード名')].trim(),rar:r[ix('レアリティ')],s1:r[ix('スタイルⅠ')],s2:r[ix('スタイルⅡ')],leader:r[ix('リーダースキル')],
-      skills:['通常攻撃','忍法1','忍法2','秘伝忍法'].map(k=>[k,skill(r[ix(k)])]).filter(x=>x[1]),
+      skills:['通常攻撃','忍法1','忍法2','秘伝忍法'].map(k=>{const x=skill(r[ix(k)]);if(x){const m=ix(k+'倍率');x.mult=m>=0?(r[m]||'').trim():''}return[k,x]}).filter(x=>x[1]),
       pas:['パッシブ1','パッシブ2'].map(k=>r[ix(k)]).filter(x=>x&&x!=='なし'),stat:[s0,s1],org:r[ix('所属')],date:(r[ix('実装日')]||'').replace(/\d+/g,x=>x.padStart(4,'0')),
       text:kana([r[ix('カード名')],r[ix('リーダースキル')],r[ix('通常攻撃')],r[ix('忍法1')],r[ix('忍法2')],r[ix('秘伝忍法')],r[ix('パッシブ1')],r[ix('パッシブ2')],r[ix('所属')]].join(' '))}});
 }
@@ -185,12 +187,11 @@ function filtered(){
 function effCls(e){return /[+＋]|アップ|回復|バリア/.test(e)&&!/敵/.test(e)&&!/-|－|ダウン/.test(e)?'buf':(/-|－|ダウン|毒|火傷|麻痺|スタン|封印/.test(e)?'deb':'')}
 function detail(c){
   const w=+st.w,s=c.stat[w];
-  const sk=c.skills.map(([k,x])=>{const m=/術/.test(x.kind);return`<div class="sk"><div class="t"><span class="tag">${k}</span><b>${esc(x.name)}</b>${x.kind?`<span class="kind${m?' m':''}">${esc(x.kind)}</span>`:''}${x.cost?`<span class="cost">忍気 ${esc(x.cost)}</span>`:''}</div><div class="eff">${x.eff.map(e=>`<span class="${effCls(e)}">${esc(e)}</span>`).join('')}</div></div>`}).join('');
+  const sk=c.skills.map(([k,x])=>{const m=/術/.test(x.kind);return`<div class="sk"><div class="t"><span class="tag">${k}</span><b>${esc(x.name)}</b>${x.kind?`<span class="kind${m?' m':''}">${esc(x.kind)}</span>`:''}${x.mult?`<span class="mult">倍率 ${esc(x.mult)}%</span>`:''}${x.cost?`<span class="cost">忍気 ${esc(x.cost)}</span>`:''}</div><div class="eff">${x.eff.map(e=>`<span class="${effCls(e)}">${esc(e)}</span>`).join('')}</div></div>`}).join('');
   const pas=c.pas.map(p=>{const [a,b]=p.split('｜');return`<div class="pas">${b?`<em>${esc(a)}</em>：${esc(b)}`:esc(a)}</div>`}).join('')||'<div class="pas">なし</div>';
   const tbl=`<table class="st"><tr><th></th>${STATS.map(k=>`<th style="text-align:right">${k}</th>`).join('')}</tr><tr><th>武器なし</th>${STATS.map(k=>`<td>${c.stat[0][k]}</td>`).join('')}</tr><tr><th>武器あり</th>${STATS.map(k=>`<td>${c.stat[1][k]}</td>`).join('')}</tr></table>`;
-  const q=k=>`../damage/?atk=${s[k]}&card=${encodeURIComponent(c.name+'の'+k)}`;
   return`<h4>リーダースキル</h4><div class="pas">${esc(c.leader||'なし')}</div><h4>スキル</h4>${sk}<h4>パッシブ</h4>${pas}<h4>ステータス（Lv100）</h4><div style="overflow-x:auto">${tbl}</div>
-  <div class="links"><a class="btn" href="${q('物攻')}">物攻 ${s['物攻']} でダメージ計算</a><a class="btn" href="${q('術攻')}">術攻 ${s['術攻']} でダメージ計算</a></div>`;
+  <div class="links"><a class="btn" href="../damage/?c=${encodeURIComponent(c.name)}">このカードでダメージ計算</a></div>`;
 }
 function draw(){
   syncChips();save();
