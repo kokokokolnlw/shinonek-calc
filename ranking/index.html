@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク 一撃ダメージランキング｜シノビNEXUS 非公式お役立ちツール</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）の全カードを、1回の攻撃で出せるダメージの大きさで並べたランキング。リーダー・助っ人に最大の攻撃バフ、自身の攻撃パッシブ込み、仮想敵オロチの防御で計算します。">
+<link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/ranking/">
+<meta name="author" content="@kokokokolnlw">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シノネクお役立ちツール">
+<meta property="og:title" content="シノネク 一撃ダメージランキング">
+<meta property="og:description" content="1回の攻撃で出せるダメージが大きいカードのランキング。リーダー・助っ人バフ、攻撃パッシブ込み。">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/ranking/">
+<meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@kokokokolnlw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ece9e6;--card:#fff;--ink:#3a3230;--navy:#26305c;--sub:#7a706a;--line:#d9d1c9;--pink:#e8457f;--soft:#faf7f5;
+--陽:#d8433d;--陰:#3b6fc6;--閃:#e9b100;--絢:#a24fd8;--繚:#24a058}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+button,input,select{font:inherit;color:inherit}
+.stt{background:#26305c;color:#fff;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 2px 7px;font-size:12px}}
+.wrap{max-width:1040px;margin:0 auto;padding:26px max(4vw,14px) 30px}
+h1{margin:0;font:800 clamp(28px,5.5vw,42px)/1.2 "Shippori Mincho B1",serif;color:var(--navy)}
+.lead{margin:6px 0 14px;color:#5a5250}
+.cond{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.cond span{font-size:12.5px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--navy)}
+.tools{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.row+.row{margin-top:8px}
+.lab{font-size:12px;font-weight:700;color:var(--sub);min-width:3.6em}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip:focus-visible{outline:3px solid #ff9cc0;outline-offset:2px}
+.count{font-size:13px;color:var(--sub);margin:14px 2px 8px}
+.list{display:grid;gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 14px;cursor:pointer}
+.rk{flex:0 0 34px;text-align:center;font:800 20px/1 "Shippori Mincho B1",serif;color:var(--sub)}
+.c.top1 .rk{color:#d4a000}.c.top2 .rk{color:#8a96a8}.c.top3 .rk{color:#b5703a}
+.av{width:52px;height:52px;flex:0 0 52px;border-radius:12px;object-fit:cover;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--sub);font-size:18px}
+.nm{font-weight:900;font-size:16px;color:var(--navy);line-height:1.35}
+.tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#f1ece8;color:#5a5250}
+.tag.r-SSR{background:linear-gradient(90deg,#ffd76a,#ff9cc0);color:#5a2a00}
+.tag.r-SR{background:#e3e6f5;color:#26305c}
+.tag.st{color:#fff}
+.tag.mg{background:#efe5fb;color:#6a3fb5}
+.tag.ph{background:#e3e6f5;color:#26305c}
+.key{margin-left:auto;text-align:right;white-space:nowrap;min-width:0}
+.key b{display:block;font-size:21px;color:var(--pink);line-height:1.15}
+.key span{font-size:11.5px;color:var(--sub);display:block;max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+.barw{height:5px;background:#f3eeea;margin:0 14px 10px;border-radius:9px;overflow:hidden}
+.barw i{display:block;height:100%;background:linear-gradient(90deg,#ff9cc0,#e8457f);border-radius:9px}
+.det{display:none;border-top:1px dashed var(--line);padding:10px 14px 14px;background:#fffdfc;font-size:13.5px}
+.c.open .det{display:block}
+.det table{border-collapse:collapse;width:100%;font-size:13px}
+.det th,.det td{border-bottom:1px solid #eee5de;padding:5px 6px;text-align:right;white-space:nowrap}
+.det th:first-child,.det td:first-child{text-align:left;white-space:normal}
+.det tr.best td{background:#ffe3ec;font-weight:900;color:#b02a5c}
+.det .f{margin:8px 0 0;color:#5a5250;line-height:1.7}
+.det .f b{color:var(--navy)}
+.det .links{margin-top:10px}
+.btn{display:inline-block;text-decoration:none;font-weight:900;font-size:13px;border-radius:12px;padding:8px 13px;background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+.msg{padding:30px;text-align:center;color:var(--sub)}
+.note{font-size:12.5px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:16px;line-height:1.8}
+footer{text-align:center;font-size:12.5px;color:var(--sub);padding:10px 16px 40px;line-height:1.8}
+footer a{font-weight:700;color:var(--ink)}
+@media(max-width:600px){.ch{padding:10px 10px;gap:8px}.rk{flex-basis:26px;font-size:17px}.av{width:44px;height:44px;flex-basis:44px}.nm{font-size:14.5px}.key b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="./" class="on" aria-current="page">ランキング</a><a href="../boss/">ボス</a></div></div>
+</nav>
+<div class="wrap">
+  <h1>一撃ダメージランキング</h1>
+  <p class="lead">1回の攻撃でいちばん大きいダメージを出せるカードの順位です。カードを押すと、技ごとのダメージと計算の中身が見られます。</p>
+  <div class="cond" id="cond"><span>敵：仮想敵オロチ（物防・術防 150）</span><span>リーダー・助っ人：いちばん高い攻撃バフ</span><span>自身の攻撃パッシブ込み</span><span>スキルLv最大</span></div>
+
+  <div class="tools" id="tools">
+    <div class="row"><span class="lab">武器</span><button class="chip" data-g="w" data-v="1" type="button">あり</button><button class="chip" data-g="w" data-v="0" type="button">なし</button></div>
+    <div class="row"><span class="lab">敵の状態</span><button class="chip" data-g="brk" data-v="1" type="button">通常</button><button class="chip" data-g="brk" data-v="2" type="button">ブレイク</button><button class="chip" data-g="brk" data-v="4" type="button">ブレイク＋弱点</button></div>
+    <div class="row"><span class="lab">会心</span><button class="chip" data-g="cr" data-v="0" type="button">なし</button><button class="chip" data-g="cr" data-v="1" type="button">あり</button></div>
+    <div class="row"><span class="lab">攻撃</span><button class="chip" data-g="kd" data-v="all" type="button">すべて</button><button class="chip" data-g="kd" data-v="ph" type="button">物理</button><button class="chip" data-g="kd" data-v="mg" type="button">術</button><span class="lab" style="min-width:auto;margin-left:6px">範囲</span><button class="chip" data-g="tg" data-v="all" type="button">すべて</button><button class="chip" data-g="tg" data-v="one" type="button">単体</button><button class="chip" data-g="tg" data-v="aoe" type="button">全体</button></div>
+    <div class="row"><span class="lab">レア</span><span id="f-rar" class="row" style="margin:0"></span></div>
+  </div>
+
+  <div class="count" id="count">読み込み中…</div>
+  <div class="list" id="list"><div class="msg">カードを読み込んでいます…</div></div>
+
+  <div class="note">
+    計算式：（攻撃力 ×（1 ＋ リーダー ＋ 助っ人のバフ）− 敵の防御）× 技倍率 × 状態 ×（1 ＋ パッシブの与ダメ）× 会心1.25。乱数は真ん中（×1.00）、連閃なしです。<br>
+    リーダー・助っ人のバフは、今いるカードのリーダースキルのうち、そのカードのスタイルと攻撃の種類（物攻・術攻）に効くいちばん高いものを2人分かけています。<br>
+    パッシブは「与える物理・術ダメージ＋〇％」を、条件（体力・スタイル2人以上など）を満たした状態で入れています。技倍率はスプレッドシートのスキルLv最大の値です。バースト中の倍率と、技の追加効果（バフ・デバフ）は入れていません。
+  </div>
+</div>
+
+<footer>
+  データは管理人のスプレッドシートから毎回読み込んでいます（Lv100・秘伝忍法書込みの数値）。実測から割り出した暫定の計算式なので、ゲームの数値とずれる場合があります。<br>
+  シノビNEXUS -閃乱カグラ-（シノネク）の非公式ファンツールです（公式とは関係ありません）<br>
+  作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
+</footer>
+
+<script>
+{
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=0&single=true&output=csv';
+const DEF=150,CRIT=1.25;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=x=>Math.round(x).toLocaleString('ja-JP');
+const STYLES=['陽','陰','閃','絢','繚'],RAR=['SSR','SR','R'],SK=['通常攻撃','忍法1','忍法2','秘伝忍法'];
+const IMG={"サラ(制服)":"sara_seifuku","サラ(忍転身)":"sara_shinobi","サラ(練習着)":"sara_renshu","久遠(制服)":"kuon_seifuku","久遠(忍転身)":"kuon_shinobi","久遠(練習着)":"kuon_renshu","凪(制服)":"nagi_seifuku","凪(忍転身)":"nagi_shinobi","凪(練習着)":"nagi_renshu","刃霧(トナカイ)":"hagiri_tonakai","刃霧(制服)":"hagiri_seifuku","刃霧(忍転身)":"hagiri_shinobi","刃霧(練習着)":"hagiri_renshu","嘉神(制服)":"kagami_seifuku","嘉神(忍転身)":"kagami_shinobi","嘉神(練習着)":"kagami_renshu","月光(制服)":"gekko_seifuku","月光(忍転身)":"gekko_shinobi","月光(練習着)":"gekko_renshu","橙華(制服)":"toka_seifuku","橙華(忍転身)":"toka_shinobi","橙華(練習着)":"toka_renshu","比良坂(制服)":"hirasaka_seifuku","比良坂(忍転身)":"hirasaka_shinobi","比良坂(練習着)":"hirasaka_renshu","煌(制服)":"kirameki_seifuku","煌(忍転身)":"kirameki_shinobi","煌(競泳水着)":"kirameki_kyoei","煌(練習着)":"kirameki_renshu","祈(制服)":"inori_seifuku","祈(忍転身)":"inori_shinobi","祈(練習着)":"inori_renshu","紅姫(制服)":"benihime_seifuku","紅姫(忍転身)":"benihime_shinobi","紅姫(練習着)":"benihime_renshu","胡桃(制服)":"kurumi_seifuku","胡桃(忍転身)":"kurumi_shinobi","胡桃(練習着)":"kurumi_renshu","藍染(制服)":"aizome_seifuku","藍染(忍転身)":"aizome_shinobi","藍染(練習着)":"aizome_renshu","閃光(制服)":"senko_seifuku","閃光(忍転身)":"senko_shinobi","閃光(練習着)":"senko_renshu","響(制服)":"hibiki_seifuku","響(忍転身)":"hibiki_shinobi","響(練習着)":"hibiki_renshu","久遠(チャイナ)":"kuon_china","久遠(水着)":"kuon_mizugi","閃光(水着)":"senko_mizugi","月光(水着)":"gekko_mizugi","比良坂(水着)":"hirasaka_mizugi","煌(チャイナ)":"kirameki_china","煌(水着)":"kirameki_mizugi","刃霧(水着)":"hagiri_mizugi","藍染(スノーサンタ)":"aizome_santa","藍染(水着)":"aizome_mizugi","サラ(スノーサンタ)":"sara_santa","サラ(水着)":"sara_mizugi","橙華(水着)":"toka_mizugi","祈(水着)":"inori_mizugi","響(水着)":"hibiki_mizugi","胡桃(水着)":"kurumi_mizugi","凪(水着)":"nagi_mizugi","嘉神(水着)":"kagami_mizugi","紅姫(水着)":"benihime_mizugi"};
+const av=c=>IMG[c.name]?`<img class="av" src="../card/img/${IMG[c.name]}.webp?v=3" alt="" width="52" height="52" loading="lazy">`:`<span class="av" aria-hidden="true">${esc(c.name.charAt(0))}</span>`;
+let cards=[],LEAD=[],st={w:'1',brk:'1',cr:'0',kd:'all',tg:'all',rar:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem('shinonek.ranking'))||{})}catch(e){}
+if(!Array.isArray(st.rar))st.rar=[];
+const save=()=>{try{localStorage.setItem('shinonek.ranking',JSON.stringify(st))}catch(e){}};
+
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function toCards(R){
+  const h=R[0].map(x=>x.trim()),ix=k=>h.indexOf(k);
+  return R.slice(1).filter(r=>(r[ix('カード名')]||'').trim()).map((r,id)=>{
+    const g=(k,w)=>{const i=ix(k);return(+r[i+w])||(+r[i])||0};
+    return{id,name:r[ix('カード名')].trim(),rar:r[ix('レアリティ')]||'',s1:r[ix('スタイルⅠ')]||'',s2:r[ix('スタイルⅡ')]||'',org:r[ix('所属')]||'',leader:(r[ix('リーダースキル')]||'').trim(),
+      pa:[g('物攻',0),g('物攻',1)],ma:[g('術攻',0),g('術攻',1)],
+      pas:['パッシブ1','パッシブ2'].map(k=>(r[ix(k)]||'').trim()).filter(x=>x&&x!=='なし'),
+      sk:SK.map(k=>{const s=(r[ix(k)]||'').split('｜'),m=ix(k+'倍率')>=0?(r[ix(k+'倍率')]||'').trim():'',v=m.split(/[～~〜-]/).map(parseFloat).filter(x=>!isNaN(x)),eff=s[3]||'';
+        return{k,name:k==='通常攻撃'?'通常攻撃':(s[0]||k),mag:/術/.test(s[1]||''),aoe:/全体/.test(eff),pct:v.length?v[v.length-1]:0,eff}}).filter(s=>s.pct>0&&/ダメージ/.test(s.eff))};
+  });
+}
+// 「陰スタイルの物攻と術攻を20％アップ」「蛇女子学園所属の体力と忍気を20%アップ」
+function parseLeaders(L){
+  const out=[];
+  for(const c of L){const m=c.leader.match(/^(.+?)(スタイル|所属)の(.+?)を(\d+(?:\.\d+)?)[%％]アップ/);if(m)out.push({who:m[1],org:m[2]==='所属',stats:m[3],v:+m[4],from:c.name})}
+  return out;
+}
+function bestLead(c,mag){
+  const k=mag?'術攻':'物攻';let b=null;
+  for(const l of LEAD){if(!l.stats.includes(k))continue;if(l.org?!c.org.includes(l.who):l.who!==c.s1)continue;if(!b||l.v>b.v)b=l}
+  return b;
+}
+// 「与える物理ダメージ+20%」「自身の与える術攻ダメージ+10%」
+function pasUp(c,mag){
+  let v=0;const used=[];
+  for(const p of c.pas){const eff=p.includes('｜')?p.split('｜')[1]:p;if(!/与える/.test(eff))continue;if(mag?!/術/.test(eff):!/(物攻|物理)/.test(eff))continue;const m=eff.match(/[+＋](\d+(?:\.\d+)?)[%％]/);if(m){v+=+m[1];used.push(p)}}
+  return{v,used};
+}
+function calc(c){
+  const w=+st.w,brk=+st.brk,cr=+st.cr?CRIT:1;
+  return c.sk.map(s=>{
+    const atk=s.mag?c.ma[w]:c.pa[w],L=bestLead(c,s.mag),lb=L?L.v*2:0,P=pasUp(c,s.mag);
+    const base=atk*(1+lb/100)-DEF;
+    const d=Math.max(1,Math.round(Math.max(0,base)*s.pct/100*brk*(1+P.v/100)*cr));
+    return Object.assign({atk,lead:L,lb,pas:P,base,dmg:d},s);
+  });
+}
+function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+function sync(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',g==='rar'?st.rar.includes(v):st[g]===v)})}
+const stCol=s=>STYLES.includes(s)?`var(--${s})`+(s==='閃'?';color:#3a2a00':''):'#888';
+function rows(){
+  const okS=s=>(st.kd==='all'||(st.kd==='mg')===s.mag)&&(st.tg==='all'||(st.tg==='aoe')===s.aoe);
+  return cards.filter(c=>!st.rar.length||st.rar.includes(c.rar)).map(c=>{const R=calc(c),use=R.filter(okS);if(!use.length)return null;const best=use.reduce((a,b)=>b.dmg>a.dmg?b:a);return{c,R,best}}).filter(Boolean).sort((a,b)=>b.best.dmg-a.best.dmg||RAR.indexOf(a.c.rar)-RAR.indexOf(b.c.rar));
+}
+function detail(x){
+  const{c,R,best}=x,w=+st.w,brk=+st.brk,cr=+st.cr;
+  const tb=`<table><tr><th>技</th><th>種類</th><th>倍率</th><th>ダメージ</th></tr>${R.map(s=>`<tr class="${s===best?'best':''}"><td>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}</td><td>${s.mag?'術':'物理'}・${s.aoe?'全体':'単体'}</td><td>${s.pct}%</td><td>${n(s.dmg)}</td></tr>`).join('')}</table>`;
+  const b=best,parts=[];
+  parts.push(`（${b.mag?'術攻':'物攻'} <b>${n(b.atk)}</b>${b.lb?` × ${(1+b.lb/100).toFixed(2)}`:''} − 防御 ${DEF}）`);
+  parts.push(`× ${b.pct}%`);if(brk>1)parts.push(`× ${brk}`);if(b.pas.v)parts.push(`× ${(1+b.pas.v/100).toFixed(2)}`);if(cr)parts.push(`× ${CRIT}`);
+  const lead=b.lead?`リーダー・助っ人：「${esc(b.lead.who)}${b.lead.org?'所属':'スタイル'}の${esc(b.lead.stats)}を${b.lead.v}％アップ」×2人（${esc(b.lead.from)}など）`:'リーダー・助っ人：このカードに効く攻撃バフなし';
+  const pas=b.pas.used.length?`パッシブ：${b.pas.used.map(esc).join(' / ')}`:'パッシブ：攻撃ダメージが上がるものなし';
+  return`${tb}<div class="f">${parts.join(' ')} ＝ <b>${n(b.dmg)}</b><br>${lead}<br>${pas}<br>武器${w?'あり':'なし'}</div><div class="links"><a class="btn" href="../card/?q=${encodeURIComponent(c.name)}">カード一覧で見る</a></div>`;
+}
+let cur=[];
+function draw(){
+  sync();save();
+  cur=rows();
+  const top=cur.length?cur[0].best.dmg:1;
+  $('count').textContent=`${cur.length}枚（武器${+st.w?'あり':'なし'}・${{1:'通常',2:'ブレイク',4:'ブレイク＋弱点'}[st.brk]}・会心${+st.cr?'あり':'なし'}）`;
+  if(!cur.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
+  let rank=0,prev=null;
+  $('list').innerHTML=cur.map((x,i)=>{const{c,best}=x;if(best.dmg!==prev){rank=i+1;prev=best.dmg}
+    return`<div class="c${rank<=3?' top'+rank:''}" data-i="${i}"><div class="ch"><div class="rk">${rank}</div>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span><span class="tag ${best.mag?'mg':'ph'}">${best.mag?'術':'物理'}・${best.aoe?'全体':'単体'}</span></div></div><div class="key"><b>${n(best.dmg)}</b><span>${esc(best.k==='通常攻撃'?'通常攻撃':best.name)}</span></div></div><div class="barw"><i style="width:${(best.dmg/top*100).toFixed(1)}%"></i></div><div class="det"></div></div>`}).join('');
+}
+$('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const el=e.target.closest('.c');if(!el)return;const o=!el.classList.contains('open');el.classList.toggle('open',o);if(o)el.querySelector('.det').innerHTML=detail(cur[+el.dataset.i])});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='rar'){const i=st.rar.indexOf(v);i>=0?st.rar.splice(i,1):st.rar.push(v)}else st[g]=v;draw()});
+function init(t){cards=toCards(parseCSV(t));LEAD=parseLeaders(cards);chips('f-rar','rar',RAR.filter(r=>cards.some(c=>c.rar===r)));draw()}
+(async()=>{
+  let cached=null;try{cached=localStorage.getItem('shinonek.cards.csv')}catch(e){}
+  if(cached)init(cached);
+  try{const t=await (await fetch(SHEET)).text();if(t.includes('カード名')){if(t!==cached)init(t);try{localStorage.setItem('shinonek.cards.csv',t)}catch(e){}}}
+  catch(e){if(!cached){$('count').textContent='';$('list').innerHTML='<div class="msg">カードを読み込めませんでした。時間をおいて開き直してください。</div>'}}
+})();
+}
+</script>
+</body>
+</html>
