@@ -96,7 +96,8 @@ footer a{font-weight:700;color:var(--ink)}
 
   <div class="tools" id="tools">
     <div class="row"><span class="lab">武器</span><button class="chip" data-g="w" data-v="1" type="button">あり</button><button class="chip" data-g="w" data-v="0" type="button">なし</button></div>
-    <div class="row"><span class="lab">敵の状態</span><button class="chip" data-g="brk" data-v="1" type="button">通常</button><button class="chip" data-g="brk" data-v="2" type="button">ブレイク</button><button class="chip" data-g="brk" data-v="4" type="button">ブレイク＋弱点</button></div>
+    <div class="row"><span class="lab">敵の状態</span><button class="chip" data-g="brk" data-v="1" type="button">通常</button><button class="chip" data-g="brk" data-v="2" type="button">ブレイク</button></div>
+    <div class="row"><span class="lab">弱点</span><span id="f-wk" class="row" style="margin:0"></span><span id="wknote" style="font-size:12px;color:var(--sub)"></span></div>
     <div class="row"><span class="lab">会心</span><button class="chip" data-g="cr" data-v="0" type="button">なし</button><button class="chip" data-g="cr" data-v="1" type="button">あり</button></div>
     <div class="row"><span class="lab">攻撃</span><button class="chip" data-g="kd" data-v="all" type="button">すべて</button><button class="chip" data-g="kd" data-v="ph" type="button">物理</button><button class="chip" data-g="kd" data-v="mg" type="button">術</button><span class="lab" style="min-width:auto;margin-left:6px">範囲</span><button class="chip" data-g="tg" data-v="all" type="button">すべて</button><button class="chip" data-g="tg" data-v="one" type="button">単体</button><button class="chip" data-g="tg" data-v="aoe" type="button">全体</button></div>
     <div class="row"><span class="lab">レア</span><span id="f-rar" class="row" style="margin:0"></span></div>
@@ -106,7 +107,7 @@ footer a{font-weight:700;color:var(--ink)}
   <div class="list" id="list"><div class="msg">カードを読み込んでいます…</div></div>
 
   <div class="note">
-    計算式：（攻撃力 ×（1 ＋ リーダー ＋ 助っ人のバフ）− 敵の防御）× 技倍率 × 状態 ×（1 ＋ パッシブの与ダメ）× 会心1.25。乱数は真ん中（×1.00）、連閃なしです。<br>
+    計算式：（攻撃力 ×（1 ＋ リーダー ＋ 助っ人のバフ）− 敵の防御）× 技倍率 × 状態（ブレイク×2、ブレイク中に弱点属性の技なら×4）×（1 ＋ パッシブの与ダメ）× 会心1.25。乱数は真ん中（×1.00）、連閃なしです。<br>
     リーダー・助っ人のバフは、今いるカードのリーダースキルのうち、そのカードのスタイルと攻撃の種類（物攻・術攻）に効くいちばん高いものを2人分かけています。<br>
     パッシブは「与える物理・術ダメージ＋〇％」を、条件（体力・スタイル2人以上など）を満たした状態で入れています。技倍率はスプレッドシートのスキルLv最大の値です。バースト中の倍率と、技の追加効果（バフ・デバフ）は入れていません。
   </div>
@@ -128,9 +129,9 @@ const n=x=>Math.round(x).toLocaleString('ja-JP');
 const STYLES=['陽','陰','閃','絢','繚'],RAR=['SSR','SR','R'],SK=['通常攻撃','忍法1','忍法2','秘伝忍法'];
 const IMG={"サラ(制服)":"sara_seifuku","サラ(忍転身)":"sara_shinobi","サラ(練習着)":"sara_renshu","久遠(制服)":"kuon_seifuku","久遠(忍転身)":"kuon_shinobi","久遠(練習着)":"kuon_renshu","凪(制服)":"nagi_seifuku","凪(忍転身)":"nagi_shinobi","凪(練習着)":"nagi_renshu","刃霧(トナカイ)":"hagiri_tonakai","刃霧(制服)":"hagiri_seifuku","刃霧(忍転身)":"hagiri_shinobi","刃霧(練習着)":"hagiri_renshu","嘉神(制服)":"kagami_seifuku","嘉神(忍転身)":"kagami_shinobi","嘉神(練習着)":"kagami_renshu","月光(制服)":"gekko_seifuku","月光(忍転身)":"gekko_shinobi","月光(練習着)":"gekko_renshu","橙華(制服)":"toka_seifuku","橙華(忍転身)":"toka_shinobi","橙華(練習着)":"toka_renshu","比良坂(制服)":"hirasaka_seifuku","比良坂(忍転身)":"hirasaka_shinobi","比良坂(練習着)":"hirasaka_renshu","煌(制服)":"kirameki_seifuku","煌(忍転身)":"kirameki_shinobi","煌(競泳水着)":"kirameki_kyoei","煌(練習着)":"kirameki_renshu","祈(制服)":"inori_seifuku","祈(忍転身)":"inori_shinobi","祈(練習着)":"inori_renshu","紅姫(制服)":"benihime_seifuku","紅姫(忍転身)":"benihime_shinobi","紅姫(練習着)":"benihime_renshu","胡桃(制服)":"kurumi_seifuku","胡桃(忍転身)":"kurumi_shinobi","胡桃(練習着)":"kurumi_renshu","藍染(制服)":"aizome_seifuku","藍染(忍転身)":"aizome_shinobi","藍染(練習着)":"aizome_renshu","閃光(制服)":"senko_seifuku","閃光(忍転身)":"senko_shinobi","閃光(練習着)":"senko_renshu","響(制服)":"hibiki_seifuku","響(忍転身)":"hibiki_shinobi","響(練習着)":"hibiki_renshu","久遠(チャイナ)":"kuon_china","久遠(水着)":"kuon_mizugi","閃光(水着)":"senko_mizugi","月光(水着)":"gekko_mizugi","比良坂(水着)":"hirasaka_mizugi","煌(チャイナ)":"kirameki_china","煌(水着)":"kirameki_mizugi","刃霧(水着)":"hagiri_mizugi","藍染(スノーサンタ)":"aizome_santa","藍染(水着)":"aizome_mizugi","サラ(スノーサンタ)":"sara_santa","サラ(水着)":"sara_mizugi","橙華(水着)":"toka_mizugi","祈(水着)":"inori_mizugi","響(水着)":"hibiki_mizugi","胡桃(水着)":"kurumi_mizugi","凪(水着)":"nagi_mizugi","嘉神(水着)":"kagami_mizugi","紅姫(水着)":"benihime_mizugi"};
 const av=c=>IMG[c.name]?`<img class="av" src="../card/img/${IMG[c.name]}.webp?v=3" alt="" width="52" height="52" loading="lazy">`:`<span class="av" aria-hidden="true">${esc(c.name.charAt(0))}</span>`;
-let cards=[],LEAD=[],st={w:'1',brk:'1',cr:'0',kd:'all',tg:'all',rar:[]};
+let cards=[],LEAD=[],st={w:'1',brk:'1',cr:'0',kd:'all',tg:'all',rar:[],wk:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem('shinonek.ranking'))||{})}catch(e){}
-if(!Array.isArray(st.rar))st.rar=[];
+if(!Array.isArray(st.rar))st.rar=[];if(!Array.isArray(st.wk))st.wk=[];if(st.brk==='4')st.brk='2';
 const save=()=>{try{localStorage.setItem('shinonek.ranking',JSON.stringify(st))}catch(e){}};
 
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
@@ -142,7 +143,7 @@ function toCards(R){
       pa:[g('物攻',0),g('物攻',1)],ma:[g('術攻',0),g('術攻',1)],
       pas:['パッシブ1','パッシブ2'].map(k=>(r[ix(k)]||'').trim()).filter(x=>x&&x!=='なし'),
       sk:SK.map(k=>{const s=(r[ix(k)]||'').split('｜'),m=ix(k+'倍率')>=0?(r[ix(k+'倍率')]||'').trim():'',v=m.split(/[～~〜-]/).map(parseFloat).filter(x=>!isNaN(x)),eff=s[3]||'';
-        return{k,name:k==='通常攻撃'?'通常攻撃':(s[0]||k),mag:/術/.test(s[1]||''),aoe:/全体/.test(eff),pct:v.length?v[v.length-1]:0,eff}}).filter(s=>s.pct>0&&/ダメージ/.test(s.eff))};
+        return{k,name:k==='通常攻撃'?'通常攻撃':(s[0]||k),attr:(s[1]||'').trim(),mag:/術/.test(s[1]||''),aoe:/全体/.test(eff),pct:v.length?v[v.length-1]:0,eff}}).filter(s=>s.pct>0&&/ダメージ/.test(s.eff))};
   });
 }
 // 「陰スタイルの物攻と術攻を20％アップ」「蛇女子学園所属の体力と忍気を20%アップ」
@@ -163,27 +164,28 @@ function pasUp(c,mag){
   return{v,used};
 }
 function calc(c){
-  const w=+st.w,brk=+st.brk,cr=+st.cr?CRIT:1;
+  const w=+st.w,cr=+st.cr?CRIT:1;
   return c.sk.map(s=>{
+    const brk=+st.brk>1?(st.wk.includes(s.attr)?4:2):1;
     const atk=s.mag?c.ma[w]:c.pa[w],L=bestLead(c,s.mag),lb=L?L.v*2:0,P=pasUp(c,s.mag);
     const base=atk*(1+lb/100)-DEF;
     const d=Math.max(1,Math.round(Math.max(0,base)*s.pct/100*brk*(1+P.v/100)*cr));
-    return Object.assign({atk,lead:L,lb,pas:P,base,dmg:d},s);
+    return Object.assign({atk,lead:L,lb,pas:P,base,brk,dmg:d},s);
   });
 }
 function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
-function sync(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',g==='rar'?st.rar.includes(v):st[g]===v)})}
+function sync(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',Array.isArray(st[g])?st[g].includes(v):st[g]===v)})}
 const stCol=s=>STYLES.includes(s)?`var(--${s})`+(s==='閃'?';color:#3a2a00':''):'#888';
 function rows(){
   const okS=s=>(st.kd==='all'||(st.kd==='mg')===s.mag)&&(st.tg==='all'||(st.tg==='aoe')===s.aoe);
   return cards.filter(c=>!st.rar.length||st.rar.includes(c.rar)).map(c=>{const R=calc(c),use=R.filter(okS);if(!use.length)return null;const best=use.reduce((a,b)=>b.dmg>a.dmg?b:a);return{c,R,best}}).filter(Boolean).sort((a,b)=>b.best.dmg-a.best.dmg||RAR.indexOf(a.c.rar)-RAR.indexOf(b.c.rar));
 }
 function detail(x){
-  const{c,R,best}=x,w=+st.w,brk=+st.brk,cr=+st.cr;
-  const tb=`<table><tr><th>技</th><th>種類</th><th>倍率</th><th>ダメージ</th></tr>${R.map(s=>`<tr class="${s===best?'best':''}"><td>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}</td><td>${s.mag?'術':'物理'}・${s.aoe?'全体':'単体'}</td><td>${s.pct}%</td><td>${n(s.dmg)}</td></tr>`).join('')}</table>`;
+  const{c,R,best}=x,w=+st.w,cr=+st.cr;
+  const tb=`<table><tr><th>技</th><th>種類</th><th>倍率</th><th>ダメージ</th></tr>${R.map(s=>`<tr class="${s===best?'best':''}"><td>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}</td><td>${esc(s.attr||(s.mag?'術':'物理'))}・${s.aoe?'全体':'単体'}${s.brk===4?'・弱点':''}</td><td>${s.pct}%</td><td>${n(s.dmg)}</td></tr>`).join('')}</table>`;
   const b=best,parts=[];
   parts.push(`（${b.mag?'術攻':'物攻'} <b>${n(b.atk)}</b>${b.lb?` × ${(1+b.lb/100).toFixed(2)}`:''} − 防御 ${DEF}）`);
-  parts.push(`× ${b.pct}%`);if(brk>1)parts.push(`× ${brk}`);if(b.pas.v)parts.push(`× ${(1+b.pas.v/100).toFixed(2)}`);if(cr)parts.push(`× ${CRIT}`);
+  parts.push(`× ${b.pct}%`);if(b.brk>1)parts.push(`× ${b.brk}${b.brk===4?'（ブレイク＋弱点）':'（ブレイク）'}`);if(b.pas.v)parts.push(`× ${(1+b.pas.v/100).toFixed(2)}`);if(cr)parts.push(`× ${CRIT}`);
   const lead=b.lead?`リーダー・助っ人：「${esc(b.lead.who)}${b.lead.org?'所属':'スタイル'}の${esc(b.lead.stats)}を${b.lead.v}％アップ」×2人（${esc(b.lead.from)}など）`:'リーダー・助っ人：このカードに効く攻撃バフなし';
   const pas=b.pas.used.length?`パッシブ：${b.pas.used.map(esc).join(' / ')}`:'パッシブ：攻撃ダメージが上がるものなし';
   return`${tb}<div class="f">${parts.join(' ')} ＝ <b>${n(b.dmg)}</b><br>${lead}<br>${pas}<br>武器${w?'あり':'なし'}</div><div class="links"><a class="btn" href="../card/?q=${encodeURIComponent(c.name)}">カード一覧で見る</a></div>`;
@@ -191,17 +193,18 @@ function detail(x){
 let cur=[];
 function draw(){
   sync();save();
+  $('wknote').textContent=+st.brk>1?'':'弱点はブレイク中だけ反映';
   cur=rows();
   const top=cur.length?cur[0].best.dmg:1;
-  $('count').textContent=`${cur.length}枚（武器${+st.w?'あり':'なし'}・${{1:'通常',2:'ブレイク',4:'ブレイク＋弱点'}[st.brk]}・会心${+st.cr?'あり':'なし'}）`;
+  $('count').textContent=`${cur.length}枚（武器${+st.w?'あり':'なし'}・${+st.brk>1?'ブレイク'+(st.wk.length?'・弱点 '+st.wk.join(''):''):'通常'}・会心${+st.cr?'あり':'なし'}）`;
   if(!cur.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
   let rank=0,prev=null;
   $('list').innerHTML=cur.map((x,i)=>{const{c,best}=x;if(best.dmg!==prev){rank=i+1;prev=best.dmg}
-    return`<div class="c${rank<=3?' top'+rank:''}" data-i="${i}"><div class="ch"><div class="rk">${rank}</div>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span><span class="tag ${best.mag?'mg':'ph'}">${best.mag?'術':'物理'}・${best.aoe?'全体':'単体'}</span></div></div><div class="key"><b>${n(best.dmg)}</b><span>${esc(best.k==='通常攻撃'?'通常攻撃':best.name)}</span></div></div><div class="barw"><i style="width:${(best.dmg/top*100).toFixed(1)}%"></i></div><div class="det"></div></div>`}).join('');
+    return`<div class="c${rank<=3?' top'+rank:''}" data-i="${i}"><div class="ch"><div class="rk">${rank}</div>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span><span class="tag ${best.mag?'mg':'ph'}">${esc(best.attr||(best.mag?'術':'物理'))}・${best.aoe?'全体':'単体'}${best.brk===4?'・弱点':''}</span></div></div><div class="key"><b>${n(best.dmg)}</b><span>${esc(best.k==='通常攻撃'?'通常攻撃':best.name)}</span></div></div><div class="barw"><i style="width:${(best.dmg/top*100).toFixed(1)}%"></i></div><div class="det"></div></div>`}).join('');
 }
 $('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const el=e.target.closest('.c');if(!el)return;const o=!el.classList.contains('open');el.classList.toggle('open',o);if(o)el.querySelector('.det').innerHTML=detail(cur[+el.dataset.i])});
-$('tools').addEventListener('click',e=>{const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='rar'){const i=st.rar.indexOf(v);i>=0?st.rar.splice(i,1):st.rar.push(v)}else st[g]=v;draw()});
-function init(t){cards=toCards(parseCSV(t));LEAD=parseLeaders(cards);chips('f-rar','rar',RAR.filter(r=>cards.some(c=>c.rar===r)));draw()}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='rar'||g==='wk'){const a=st[g],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else st[g]=v;draw()});
+function init(t){cards=toCards(parseCSV(t));LEAD=parseLeaders(cards);chips('f-rar','rar',RAR.filter(r=>cards.some(c=>c.rar===r)));const AT=['斬','突','打','裂','術','特'],al=[...new Set(cards.flatMap(c=>c.sk.map(s=>s.attr)).filter(Boolean))];chips('f-wk','wk',[...AT.filter(a=>al.includes(a)),...al.filter(a=>!AT.includes(a))]);draw()}
 (async()=>{
   let cached=null;try{cached=localStorage.getItem('shinonek.cards.csv')}catch(e){}
   if(cached)init(cached);
