@@ -41,7 +41,7 @@ a{color:inherit}
 .stt-tabs::-webkit-scrollbar{display:none}
 .stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
 .stt-tabs a:hover{background:rgba(255,255,255,.16)}
-@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 1 0;text-align:center;padding:8px 4px 7px;font-size:12.5px}}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 0 auto;text-align:center;padding:8px 7px 7px;font-size:12px}}
 .hero{position:relative;overflow:hidden;background:linear-gradient(#fbf7fb,#f3eef5);border-bottom:1px solid var(--line)}
 .hero svg{position:absolute;pointer-events:none}
 .hero .tl{left:0;top:0;width:min(640px,80vw)}
@@ -77,7 +77,7 @@ footer a{font-weight:700;color:var(--ink)}
 </head>
 <body>
 <nav class="stt" aria-label="シノネクお役立ちツール">
-  <div class="stt-in"><a class="stt-brand" href="./" aria-current="page">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="damage/">ダメージ計算</a><a href="medal/">限界突破</a><a href="card/">カード一覧</a><a href="boss/">ボス</a></div></div>
+  <div class="stt-in"><a class="stt-brand" href="./" aria-current="page">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="damage/">ダメージ計算</a><a href="medal/">限界突破</a><a href="card/">カード一覧</a><a href="ranking/">ランキング</a><a href="boss/">ボス</a></div></div>
 </nav>
 
 <section class="hero">
@@ -133,6 +133,19 @@ footer a{font-weight:700;color:var(--ink)}
           <li>そのカードの攻撃力でダメージ計算へ</li>
         </ul>
         <span class="go">カード一覧を開く</span>
+      </div>
+    </a>
+    <a class="tool" href="ranking/">
+      <div class="ph" aria-hidden="true">一撃ランキング<small>1回の攻撃で出せるダメージ順</small></div>
+      <div class="body">
+        <h3>一撃ダメージランキング</h3>
+        <p>全カードを、1回の攻撃でいちばん大きいダメージが出る技で並べています。</p>
+        <ul>
+          <li>リーダー・助っ人はいちばん高い攻撃バフで計算</li>
+          <li>自身の攻撃パッシブ込み、仮想敵オロチの防御</li>
+          <li>ブレイク・会心・物理/術・単体/全体で切り替え</li>
+        </ul>
+        <span class="go">ランキングを開く</span>
       </div>
     </a>
     <a class="tool" href="boss/">
