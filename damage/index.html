@@ -328,8 +328,11 @@ details{border-top:1px solid #d9d1c9}
           <div class="erows" id="erows" style="margin-top:8px"></div>
           <div class="chips"><button class="chip" id="eadd">＋ 行を足す</button><button class="chip" id="eclear">全部消す</button></div>
         </div>
-        <div class="field" style="max-width:260px"><label class="lab" for="eknown">技の倍率がわかっていれば</label><div class="unit"><input id="eknown" type="number" inputmode="decimal" placeholder="例：250" min="1"><span>%</span></div></div>
-        <p class="emsg">防御は、受けた時点のバフ・デバフを入れた値にしてください。受けたときに敵に攻撃バフがかかっていたら「バフ」に％で入れます（こちらが攻撃デバフをかけていたら「-30」のようにマイナスで）。会心で受けたダメージは「会心」を押すと1.25で割って計算します。倍率を入れると、防御1種類だけでも攻撃力が出せます。</p>
+        <div class="field two" style="max-width:540px">
+          <div><label class="lab" for="eknown">技の倍率がわかっていれば</label><div class="unit"><input id="eknown" type="number" inputmode="decimal" placeholder="例：250" min="1"><span>%</span></div></div>
+          <div><label class="lab" for="eknowna" id="eknownal">敵の物攻がわかっていれば</label><input id="eknowna" type="number" inputmode="numeric" placeholder="例：300" min="1"></div>
+        </div>
+        <p class="emsg">防御は、受けた時点のバフ・デバフを入れた値にしてください。受けたときに敵に攻撃バフがかかっていたら「バフ」に％で入れます（こちらが攻撃デバフをかけていたら「-30」のようにマイナスで）。会心で受けたダメージは「会心」を押すと1.25で割って計算します。倍率か攻撃力のどちらかを入れると、防御1種類だけでももう片方が出せます。</p>
       </div>
       <div class="panel" style="align-self:start">
         <div class="estat">
@@ -565,7 +568,7 @@ render();
 {
 const $=id=>document.getElementById(id);
 const KEY="shinonek-enemy-atk-v1";
-let st={kind:"物理",rows:[{},{},{}],m:"",my:""};
+let st={kind:"物理",rows:[{},{},{}],m:"",a:"",my:""};
 try{const o=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("shinonek-enemy-v1")||"null");if(o&&Array.isArray(o.rows)&&o.rows.length)st=Object.assign(st,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const num=v=>(v===""||v==null||isNaN(+v))?null:+v;
@@ -573,7 +576,7 @@ const f=(v,d=0)=>v==null||!isFinite(v)?"-":v.toLocaleString("ja-JP",{maximumFrac
 function kind(){
   $("ekind").querySelectorAll(".chip").forEach(b=>{b.classList.toggle("on",b.dataset.v===st.kind);b.onclick=()=>{st.kind=b.dataset.v;kind();rows();calc()}});
   const ak=st.kind==="物理"?"物攻":"術攻";
-  $("eatkl").textContent=`敵の${ak}（バフなし・推定）`;$("emblab").textContent=`敵の${ak}バフ`;
+  $("eatkl").textContent=`敵の${ak}（バフなし・推定）`;$("eknownal").textContent=`敵の${ak}がわかっていれば`;$("emblab").textContent=`敵の${ak}バフ`;
 }
 function rows(){
   const box=$("erows");box.innerHTML="";const dl=st.kind==="物理"?"物防":"術防",ak=st.kind==="物理"?"物攻":"術攻";
@@ -597,7 +600,12 @@ function calc(){
   const pts=st.rows.map((r,i)=>({i,d:num(r.def),b:1+(num(r.buf)||0)/100,y:num(r.dmg)==null?null:num(r.dmg)/(r.crit?1.25:1)})).filter(p=>p.d!=null&&p.y!=null&&p.y>0&&p.b>0);
   const km=num(st.m)?num(st.m)/100:null;let A=null,M=null,msg="";
   const ds=new Set(pts.map(p=>p.d));
-  if(km&&pts.length){M=km;A=pts.reduce((s,p)=>s+(p.y/M+p.d)/p.b,0)/pts.length;msg=`倍率${f(km*100)}%として、${pts.length}件から計算しました`}
+  const ka=num(st.a)>0?num(st.a):null;
+  if(km&&ka){M=km;A=ka;msg=pts.length?`倍率${f(km*100)}%・攻撃力${f(ka)}として、ずれを確認しました`:`倍率${f(km*100)}%・攻撃力${f(ka)}で予想します`}
+  else if(ka&&pts.length){const v=pts.filter(p=>ka*p.b-p.d>0);
+    if(v.length){A=ka;M=v.reduce((s,p)=>s+p.y/(ka*p.b-p.d),0)/v.length;msg=`攻撃力${f(ka)}として、${v.length}件から倍率を計算しました`}
+    else msg="攻撃力が防御より低いので計算できません。攻撃力か防御の値を確認してください"}
+  else if(km&&pts.length){M=km;A=pts.reduce((s,p)=>s+(p.y/M+p.d)/p.b,0)/pts.length;msg=`倍率${f(km*100)}%として、${pts.length}件から計算しました`}
   else if(ds.size>=2||new Set(pts.map(p=>p.b)).size>=2&&pts.length>=2){
     // 受けたダメージ = 倍率×攻撃力×(1+敵の攻撃バフ) − 倍率×防御 に最小二乗であてはめる（未知数は 倍率×攻撃力 と 倍率）
     let a11=0,a12=0,a22=0,r1=0,r2=0;
@@ -606,7 +614,7 @@ function calc(){
     if(!isFinite(P)||!isFinite(Q)||Q<=0)msg="防御が高いほうがダメージが大きくなっています。同じ技か、防御やバフの値が合っているか確認してください";
     else{M=Q;A=P/Q;const span=ds.size>=2?Math.max(...ds)-Math.min(...ds):0;const my=pts.reduce((s,p)=>s+p.y,0)/pts.length;
       msg=`${pts.length}件から計算しました`+(span?`（防御の差 ${f(span)}）`:"")+(span&&0.1*my/span/M>0.15?"。防御の差が小さいので、まだぶれが大きいです。防御のちがうキャラを足すと正確になります":"")}
-  }else if(pts.length)msg="防御のちがうキャラのダメージをもう1つ入れてください（倍率がわかっていれば、倍率の欄に入れても計算できます）";
+  }else if(pts.length)msg="防御のちがうキャラのダメージをもう1つ入れてください（倍率か攻撃力がわかっていれば、下の欄に入れても計算できます）";
   else msg="ダメージを入れてください";
   $("eatk").textContent=f(A);$("emul").textContent=M?f(M*100)+"%":"-";$("emsg").textContent=msg;
   st.rows.forEach((r,i)=>{const el=$("ediff"+i);if(el){el.textContent="";el.className="diff"}});
@@ -619,8 +627,9 @@ function calc(){
   else $("epred").textContent=A!=null?"防御を入れると、受けるダメージの予想が出ます":"-";
 }
 $("eadd").onclick=()=>{st.rows.push({});rows();calc()};
-$("eclear").onclick=()=>{st.rows=[{},{},{}];st.m="";$("eknown").value="";rows();calc()};
+$("eclear").onclick=()=>{st.rows=[{},{},{}];st.m="";st.a="";$("eknown").value="";$("eknowna").value="";rows();calc()};
 $("eknown").value=st.m;$("eknown").oninput=e=>{st.m=e.target.value;calc()};
+$("eknowna").value=st.a||"";$("eknowna").oninput=e=>{st.a=e.target.value;calc()};
 $("emy").value=st.my;$("emy").oninput=e=>{st.my=e.target.value;calc()};
 $("emb").value=st.mb||"";$("emb").oninput=e=>{st.mb=e.target.value;calc()};
 kind();rows();calc();
