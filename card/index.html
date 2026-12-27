@@ -53,6 +53,7 @@ select{border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;backg
 .list{display:grid;gap:10px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ch{display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.av{width:52px;height:52px;flex:0 0 52px;border-radius:12px;object-fit:cover;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--sub);font-size:18px}
 .ch .nm{font-weight:900;font-size:16.5px;color:var(--navy);line-height:1.35}
 .ch .tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
 .tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#f1ece8;color:#5a5250}
@@ -155,6 +156,9 @@ const kana=t=>(t||'').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCha
 const STATS=['体力','忍気','物攻','術攻','物防','術防','速度','会心'];
 const STYLES=['陽','陰','閃','絢','繚'];
 const RAR=['SSR','SR','R'];
+// キャラ画像（card/img/）。ゲーム内のカード一覧から切り出したもの
+const IMG={"久遠(チャイナ)":"kuon_china","久遠(水着)":"kuon_mizugi","閃光(水着)":"senko_mizugi","月光(水着)":"gekko_mizugi","比良坂(水着)":"hirasaka_mizugi","煌(チャイナ)":"kirameki_china","煌(水着)":"kirameki_mizugi","刃霧(水着)":"hagiri_mizugi","藍染(スノーサンタ)":"aizome_santa","藍染(水着)":"aizome_mizugi","サラ(スノーサンタ)":"sara_santa","サラ(水着)":"sara_mizugi","橙華(水着)":"toka_mizugi","祈(水着)":"inori_mizugi","響(水着)":"hibiki_mizugi","胡桃(水着)":"kurumi_mizugi","凪(水着)":"nagi_mizugi","嘉神(水着)":"kagami_mizugi","紅姫(水着)":"benihime_mizugi"};
+const av=c=>IMG[c.name]?`<img class="av" src="img/${IMG[c.name]}.webp" alt="" width="52" height="52" loading="lazy">`:`<span class="av" aria-hidden="true">${esc(c.name.charAt(0))}</span>`;
 let cards=[],st={q:'',sort:'new',w:'1',rar:[],s1:[],s2:[],org:[]},cmp=[];
 try{Object.assign(st,JSON.parse(localStorage.getItem('shinonek.cardlist'))||{});st.q=''}catch(e){}
 const save=()=>{try{localStorage.setItem('shinonek.cardlist',JSON.stringify(st))}catch(e){}};
@@ -198,7 +202,7 @@ function draw(){
   const L=filtered(),w=+st.w,key=STATS.includes(st.sort)?st.sort:null;
   $('count').textContent=`${L.length}枚 / 全${cards.length}枚（武器${w?'あり':'なし'}の数値）`;
   if(!L.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
-  $('list').innerHTML=L.map(c=>{const s=c.stat[w];return`<div class="c" data-id="${c.id}"><div class="ch"><button type="button" class="cmpbox${cmp.includes(c.id)?' on':''}" data-cmp="${c.id}" aria-label="${esc(c.name)}を比べる">${cmp.includes(c.id)?'比較中':'比べる'}</button><div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span>${c.s2?`<span class="tag">${esc(c.s2)}</span>`:''}<span class="tag">${esc(c.org)}</span></div></div>${key?`<div class="key"><b>${s[key]}</b><span>${key}</span></div>`:''}</div>
+  $('list').innerHTML=L.map(c=>{const s=c.stat[w];return`<div class="c" data-id="${c.id}"><div class="ch"><button type="button" class="cmpbox${cmp.includes(c.id)?' on':''}" data-cmp="${c.id}" aria-label="${esc(c.name)}を比べる">${cmp.includes(c.id)?'比較中':'比べる'}</button>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span>${c.s2?`<span class="tag">${esc(c.s2)}</span>`:''}<span class="tag">${esc(c.org)}</span></div></div>${key?`<div class="key"><b>${s[key]}</b><span>${key}</span></div>`:''}</div>
   <div class="mini">${STATS.map(k=>`<div class="${k===key?'hi':''}"><i>${k}</i>${s[k]}</div>`).join('')}</div><div class="det"></div></div>`}).join('');
 }
 function drawBar(){
