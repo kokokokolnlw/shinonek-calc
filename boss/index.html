@@ -44,7 +44,9 @@ h1{margin:0;font:800 clamp(28px,5.5vw,42px)/1.2 "Shippori Mincho B1",serif;color
 .mine p{grid-column:1/-1;margin:0;font-size:12px;color:var(--sub)}
 .list{display:grid;gap:16px;margin-top:18px}
 .b{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.bh{padding:14px 18px 10px;border-bottom:1px solid #eee5de;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.bh{padding:14px 18px 12px;border-bottom:1px solid #eee5de;display:flex;gap:12px;align-items:center}
+.bh .bt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-width:0}
+.bimg{width:72px;height:72px;flex:0 0 72px;border-radius:16px;object-fit:cover;border:1px solid var(--line);background:var(--soft)}
 .bh h3{margin:0;font-size:21px;color:var(--navy)}
 .bh .where{font-size:12.5px;color:var(--sub);background:#f1ece8;border-radius:999px;padding:1px 10px}
 .bb{padding:12px 18px 18px}
@@ -67,7 +69,7 @@ h4{margin:14px 0 6px;font-size:13px;color:var(--sub)}
 .msg{padding:30px;text-align:center;color:var(--sub)}
 footer{text-align:center;font-size:12.5px;color:var(--sub);padding:10px 16px 40px;line-height:1.8}
 footer a{font-weight:700;color:var(--ink)}
-@media(max-width:600px){.stats b{font-size:15px}.stats .big b{font-size:18px}}
+@media(max-width:600px){.bimg{width:60px;height:60px;flex-basis:60px}.stats b{font-size:15px}.stats .big b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
 function toBosses(rows){
   const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k),v=(r,k)=>(r[ix(k)]||'').trim(),num=(r,k)=>{const x=parseInt(v(r,k).replace(/,/g,''));return isNaN(x)?null:x};
   return rows.slice(1).filter(r=>(r[1]||'').trim()).map(r=>({name:r[1].trim(),guard:num(r,'ガード'),hp:num(r,'HP'),pa:num(r,'物攻'),ma:num(r,'術攻'),pd:num(r,'物防'),md:num(r,'術防'),spd:num(r,'速度'),
-    acts:['行動1','行動2','行動3','行動4','行動5'].map(k=>ix(k)>=0?v(r,k):'').filter(Boolean),where:v(r,'出現コンテンツ')}));
+    img:(()=>{const i=ix('image')>=0?ix('image'):2,u=(r[i]||'').trim();return /^https:\/\//.test(u)?u:''})(),acts:['行動1','行動2','行動3','行動4','行動5'].map(k=>ix(k)>=0?v(r,k):'').filter(Boolean),where:v(r,'出現コンテンツ')}));
 }
 // 行動の文章から「全体/単体・物攻/術攻・倍率・自分へのバフ」を読む
 function parseAct(t){
@@ -135,7 +137,7 @@ function draw(){
           d=`<span class="d">約 <b>${n(x)}</b>${x2?` → バフ後 <b>${n(x2)}</b>`:''}${hp?`（体力の${Math.round(x/hp*100)}%）`:''}</span>`}}
       return`<div class="act"><span class="n">行動${i+1}</span><span class="t">${esc(t)}</span>${d}</div>`}).join('');
     const link=[b.pd!=null?`<a class="btn" href="../damage/?def=${b.pd}&enemy=${encodeURIComponent(b.name+(b.md===b.pd?'の物防・術防':'の物防'))}">${b.md===b.pd?'物防・術防':'物防'} ${b.pd} でダメージ計算</a>`:'',b.md!=null&&b.md!==b.pd?`<a class="btn" href="../damage/?def=${b.md}&enemy=${encodeURIComponent(b.name+'の術防')}">術防 ${b.md} でダメージ計算</a>`:''].join('');
-    return`<section class="b"><div class="bh"><h3>${esc(b.name)}</h3>${b.where?`<span class="where">${esc(b.where)}</span>`:''}</div><div class="bb">
+    return`<section class="b"><div class="bh">${b.img?`<img class="bimg" src="${esc(b.img)}" alt="" width="72" height="72" loading="lazy">`:''}<div class="bt"><h3>${esc(b.name)}</h3>${b.where?`<span class="where">${esc(b.where)}</span>`:''}</div></div><div class="bb">
       <div class="stats">${S('HP',b.hp,1)}${S('ガード',b.guard,1)}${S('物攻',b.pa)}${S('術攻',b.ma)}${S('物防',b.pd)}${S('術防',b.md)}${S('速度',b.spd)}</div>
       ${b.acts.length?`<h4>行動</h4>${acts}`:''}<div class="links">${link}</div></div></section>`}).join('');
 }
