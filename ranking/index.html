@@ -143,7 +143,7 @@ function toCards(R){
       pa:[g('物攻',0),g('物攻',1)],ma:[g('術攻',0),g('術攻',1)],
       pas:['パッシブ1','パッシブ2'].map(k=>(r[ix(k)]||'').trim()).filter(x=>x&&x!=='なし'),
       sk:SK.map(k=>{const s=(r[ix(k)]||'').split('｜'),m=ix(k+'倍率')>=0?(r[ix(k+'倍率')]||'').trim():'',v=m.split(/[～~〜-]/).map(parseFloat).filter(x=>!isNaN(x)),eff=s[3]||'';
-        return{k,name:k==='通常攻撃'?'通常攻撃':(s[0]||k),attr:(s[1]||'').trim(),mag:/術/.test(s[1]||''),aoe:/全体/.test(eff),pct:v.length?v[v.length-1]:0,eff}}).filter(s=>s.pct>0&&/ダメージ/.test(s.eff))};
+        return{k,name:k==='通常攻撃'?'通常攻撃':(s[0]||k),attr:(s[1]||'').trim(),at:(s[1]||'').split(/[・／\/]/).map(x=>x.trim()).filter(Boolean),mag:/術/.test(s[1]||''),aoe:/全体/.test(eff),pct:v.length?v[v.length-1]:0,eff}}).filter(s=>s.pct>0&&/ダメージ/.test(s.eff))};
   });
 }
 // 「陰スタイルの物攻と術攻を20％アップ」「蛇女子学園所属の体力と忍気を20%アップ」
@@ -166,7 +166,7 @@ function pasUp(c,mag){
 function calc(c){
   const w=+st.w,cr=+st.cr?CRIT:1;
   return c.sk.map(s=>{
-    const brk=+st.brk>1?(st.wk.includes(s.attr)?4:2):1;
+    const brk=+st.brk>1?(st.wk.some(a=>s.at.includes(a))?4:2):1;
     const atk=s.mag?c.ma[w]:c.pa[w],L=bestLead(c,s.mag),lb=L?L.v*2:0,P=pasUp(c,s.mag);
     const base=atk*(1+lb/100)-DEF;
     const d=Math.max(1,Math.round(Math.max(0,base)*s.pct/100*brk*(1+P.v/100)*cr));
@@ -204,7 +204,7 @@ function draw(){
 }
 $('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const el=e.target.closest('.c');if(!el)return;const o=!el.classList.contains('open');el.classList.toggle('open',o);if(o)el.querySelector('.det').innerHTML=detail(cur[+el.dataset.i])});
 $('tools').addEventListener('click',e=>{const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='rar'||g==='wk'){const a=st[g],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else st[g]=v;draw()});
-function init(t){cards=toCards(parseCSV(t));LEAD=parseLeaders(cards);chips('f-rar','rar',RAR.filter(r=>cards.some(c=>c.rar===r)));const AT=['斬','突','打','裂','術','特'],al=[...new Set(cards.flatMap(c=>c.sk.map(s=>s.attr)).filter(Boolean))];chips('f-wk','wk',[...AT.filter(a=>al.includes(a)),...al.filter(a=>!AT.includes(a))]);draw()}
+function init(t){cards=toCards(parseCSV(t));LEAD=parseLeaders(cards);chips('f-rar','rar',RAR.filter(r=>cards.some(c=>c.rar===r)));const AT=['斬','突','打','裂','術','特'],al=[...new Set(cards.flatMap(c=>c.sk.flatMap(s=>s.at)).filter(Boolean))];chips('f-wk','wk',[...AT.filter(a=>al.includes(a)),...al.filter(a=>!AT.includes(a))]);draw()}
 (async()=>{
   let cached=null;try{cached=localStorage.getItem('shinonek.cards.csv')}catch(e){}
   if(cached)init(cached);
