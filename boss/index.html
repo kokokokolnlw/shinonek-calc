@@ -63,6 +63,14 @@ h4{margin:14px 0 6px;font-size:13px;color:var(--sub)}
 .act .d{font-size:13px;white-space:nowrap}
 .act .d b{color:#b8380f;font-size:16px}
 .act .d.na{color:var(--sub)}
+.weak{display:grid;gap:6px}
+.wrow{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px}
+.wl{font-weight:700;color:var(--navy);font-size:13px;min-width:7.5em}
+.wi{font-size:11px;font-weight:700;color:var(--sub)}
+.wk{font-size:13px;font-weight:900;background:#fff;border:1.5px solid var(--pink);color:var(--pink);border-radius:8px;padding:0 8px}
+.fc{font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.wrow .na{font-size:12px;color:var(--sub)}
+.memo{margin:8px 0 0;font-size:12px;color:var(--sub)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{display:inline-block;text-decoration:none;font-weight:900;font-size:13.5px;border-radius:12px;padding:9px 14px;background:linear-gradient(#ffc94a,#f5a623);color:#3a2a00;box-shadow:0 3px 0 #c98200}
 .note{font-size:12.5px;color:var(--sub);margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7}
@@ -114,7 +122,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
 function toBosses(rows){
   const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k),v=(r,k)=>(r[ix(k)]||'').trim(),num=(r,k)=>{const x=parseInt(v(r,k).replace(/,/g,''));return isNaN(x)?null:x};
   return rows.slice(1).filter(r=>(r[1]||'').trim()).map(r=>({name:r[1].trim(),guard:num(r,'ガード'),hp:num(r,'HP'),pa:num(r,'物攻'),ma:num(r,'術攻'),pd:num(r,'物防'),md:num(r,'術防'),spd:num(r,'速度'),
-    img:(()=>{const i=ix('image')>=0?ix('image'):2,u=(r[i]||'').trim();return /^https:\/\//.test(u)?u:''})(),acts:['行動1','行動2','行動3','行動4','行動5','秘伝忍法'].map(k=>[k==='秘伝忍法'?'秘伝':k,ix(k)>=0?v(r,k):'']).filter(x=>x[1]),where:v(r,'出現コンテンツ')}));
+    img:(()=>{const i=ix('image')>=0?ix('image'):2,u=(r[i]||'').trim();return /^https:\/\//.test(u)?u:''})(),acts:['行動1','行動2','行動3','行動4','行動5','秘伝忍法'].map(k=>[k==='秘伝忍法'?'秘伝':k,ix(k)>=0?v(r,k):'']).filter(x=>x[1]),where:v(r,'出現コンテンツ'),weak:v(r,'弱点'),fac:v(r,'使える勢力'),memo:v(r,'備考')}));
 }
 // 行動の文章から「全体/単体・物攻/術攻・倍率・自分へのバフ」を読む
 function parseAct(t){
@@ -122,6 +130,15 @@ function parseAct(t){
   const b=t.match(/(物攻|術攻)\s*(\d+)\s*[%％]\s*(バフ|アップ|up|UP)/);
   return{area:m[1]||'',kind:m[2],mult:+m[3]/100,buff:b&&b[1]===m[2]?+b[2]/100:0};
 }
+// 「試練:斬・突／試練2:打」形式も、ただの「斬・突」も読む
+function splitTag(t){return (t||'').split(/[／\/]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.+?)[:：](.+)$/);return m?[m[1].trim(),m[2].trim()]:['',x]})}
+function weakHTML(b){
+  const W=splitTag(b.weak),F=splitTag(b.fac);if(!W.length&&!F.length)return'';
+  const chips=t=>t.split(/[・、,\s]+/).filter(Boolean).map(x=>`<span class="wk">${esc(x)}</span>`).join('');
+  const keys=[...new Set([...W.map(x=>x[0]),...F.map(x=>x[0])])];
+  const rows=keys.map(k=>{const w=W.find(x=>x[0]===k),f=F.find(x=>x[0]===k);
+    return`<div class="wrow">${k?`<span class="wl">${esc(k)}</span>`:''}<span class="wi">弱点</span>${w?chips(w[1]):'<span class="na">不明</span>'}${f?`<span class="wi">勢力</span><span class="fc">${esc(f[1])}</span>`:''}</div>`}).join('');
+  return`<h4>弱点・使える勢力</h4><div class="weak">${rows}</div>`}
 function draw(){
   const g=k=>{const x=parseFloat($(k).value);return isNaN(x)?null:x};
   const pd=g('pd'),md=g('md'),hp=g('hp');
@@ -140,7 +157,7 @@ function draw(){
     const link=[b.pd!=null?`<a class="btn" href="../damage/?def=${b.pd}&enemy=${encodeURIComponent(b.name+(b.md===b.pd?'の物防・術防':'の物防'))}">${b.md===b.pd?'物防・術防':'物防'} ${b.pd} でダメージ計算</a>`:'',b.md!=null&&b.md!==b.pd?`<a class="btn" href="../damage/?def=${b.md}&enemy=${encodeURIComponent(b.name+'の術防')}">術防 ${b.md} でダメージ計算</a>`:''].join('');
     return`<section class="b"><div class="bh">${b.img?`<img class="bimg" src="${esc(b.img)}" alt="" width="72" height="72" loading="lazy">`:''}<div class="bt"><h3>${esc(b.name)}</h3>${b.where?`<span class="where">${esc(b.where)}</span>`:''}</div></div><div class="bb">
       <div class="stats">${S('HP',b.hp,1)}${S('ガード',b.guard,1)}${S('物攻',b.pa)}${S('術攻',b.ma)}${S('物防',b.pd)}${S('術防',b.md)}${S('速度',b.spd)}</div>
-      ${b.acts.length?`<h4>行動</h4>${acts}`:''}<div class="links">${link}</div></div></section>`}).join('');
+      ${weakHTML(b)}${b.acts.length?`<h4>行動</h4>${acts}`:''}${b.memo?`<p class="memo">※${esc(b.memo)}</p>`:''}<div class="links">${link}</div></div></section>`}).join('');
 }
 ['pd','md','hp'].forEach(k=>$(k).addEventListener('input',draw));
 (async()=>{
