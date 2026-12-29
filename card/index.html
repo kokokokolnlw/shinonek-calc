@@ -78,6 +78,8 @@ select{border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;backg
 .sk .t b{color:var(--navy)}
 .sk .kind{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#e3e6f5;color:#26305c}
 .sk .kind.m{background:#efe5fb;color:#6a3fb5}
+.sk .kind.ki{background:none;padding:0;display:inline-flex;align-items:center;font-size:14px}
+.ch .tags{align-items:center}.ch .tags .ico{width:24px;height:24px}
 .sk .mult{font-size:12px;font-weight:900;color:#b02a5c;background:#ffe3ec;border-radius:6px;padding:1px 7px;margin-left:auto}
 .sk .cost{font-size:11.5px;color:var(--sub)}
 .sk .t b+.kind+.cost,.sk .t b+.cost{margin-left:auto}
@@ -148,6 +150,7 @@ footer a{font-weight:700;color:var(--ink)}
   作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
 </footer>
 
+<script src="../img/icon/ico.js"></script>
 <script>
 {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=0&single=true&output=csv';
@@ -177,7 +180,7 @@ function toCards(rows){
 }
 const SORTS=[['new','実装が新しい順'],['rar','レアリティ順'],...STATS.map(k=>[k,k+'が高い順'])];
 $('sort').innerHTML=SORTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
-function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${ICO.has(v)?ICO.one(v)+' ':''}${esc(v)}</button>`).join('')}
 function syncChips(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',g==='w'?st.w===v:st[g].includes(v))});$('sort').value=st.sort}
 function stCol(s){return STYLES.includes(s)?`var(--${s})`+(s==='閃'?';color:#3a2a00':''):'#888'}
 function filtered(){
@@ -192,7 +195,7 @@ function filtered(){
 function effCls(e){return /[+＋]|アップ|回復|バリア/.test(e)&&!/敵/.test(e)&&!/-|－|ダウン/.test(e)?'buf':(/-|－|ダウン|毒|火傷|麻痺|スタン|封印/.test(e)?'deb':'')}
 function detail(c){
   const w=+st.w,s=c.stat[w];
-  const sk=c.skills.map(([k,x])=>{const m=/術/.test(x.kind);return`<div class="sk"><div class="t"><span class="tag">${k}</span><b>${esc(x.name)}</b>${x.kind?`<span class="kind${m?' m':''}">${esc(x.kind)}</span>`:''}${x.mult?`<span class="mult">倍率 ${esc(x.mult)}%</span>`:''}${x.cost?`<span class="cost">忍気 ${esc(x.cost)}</span>`:''}</div><div class="eff">${x.eff.map(e=>`<span class="${effCls(e)}">${esc(e)}</span>`).join('')}</div></div>`}).join('');
+  const sk=c.skills.map(([k,x])=>{const m=/術/.test(x.kind);return`<div class="sk"><div class="t"><span class="tag">${k}</span><b>${esc(x.name)}</b>${x.kind?`<span class="kind ki">${ICO.many(x.kind)}</span>`:''}${x.mult?`<span class="mult">倍率 ${esc(x.mult)}%</span>`:''}${x.cost?`<span class="cost">忍気 ${esc(x.cost)}</span>`:''}</div><div class="eff">${x.eff.map(e=>`<span class="${effCls(e)}">${esc(e)}</span>`).join('')}</div></div>`}).join('');
   const pas=c.pas.map(p=>{const [a,b]=p.split('｜');return`<div class="pas">${b?`<em>${esc(a)}</em>：${esc(b)}`:esc(a)}</div>`}).join('')||'<div class="pas">なし</div>';
   const tbl=`<table class="st"><tr><th></th>${STATS.map(k=>`<th style="text-align:right">${k}</th>`).join('')}</tr><tr><th>武器なし</th>${STATS.map(k=>`<td>${c.stat[0][k]}</td>`).join('')}</tr><tr><th>武器あり</th>${STATS.map(k=>`<td>${c.stat[1][k]}</td>`).join('')}</tr></table>`;
   return`<h4>リーダースキル</h4><div class="pas">${esc(c.leader||'なし')}</div><h4>スキル</h4>${sk}<h4>パッシブ</h4>${pas}<h4>ステータス（Lv100）</h4><div style="overflow-x:auto">${tbl}</div>
@@ -203,7 +206,7 @@ function draw(){
   const L=filtered(),w=+st.w,key=STATS.includes(st.sort)?st.sort:null;
   $('count').textContent=`${L.length}枚 / 全${cards.length}枚（武器${w?'あり':'なし'}の数値）`;
   if(!L.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
-  $('list').innerHTML=L.map(c=>{const s=c.stat[w];return`<div class="c" data-id="${c.id}"><div class="ch"><button type="button" class="cmpbox${cmp.includes(c.id)?' on':''}" data-cmp="${c.id}" aria-label="${esc(c.name)}を比べる">${cmp.includes(c.id)?'比較中':'比べる'}</button>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span>${c.s2?`<span class="tag">${esc(c.s2)}</span>`:''}<span class="tag">${esc(c.org)}</span></div></div>${key?`<div class="key"><b>${s[key]}</b><span>${key}</span></div>`:''}</div>
+  $('list').innerHTML=L.map(c=>{const s=c.stat[w];return`<div class="c" data-id="${c.id}"><div class="ch"><button type="button" class="cmpbox${cmp.includes(c.id)?' on':''}" data-cmp="${c.id}" aria-label="${esc(c.name)}を比べる">${cmp.includes(c.id)?'比較中':'比べる'}</button>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span>${ICO.one(c.s1)}${c.s2?ICO.one(c.s2):''}<span class="tag">${esc(c.org)}</span></div></div>${key?`<div class="key"><b>${s[key]}</b><span>${key}</span></div>`:''}</div>
   <div class="mini">${STATS.map(k=>`<div class="${k===key?'hi':''}"><i>${k}</i>${s[k]}</div>`).join('')}</div><div class="det"></div></div>`}).join('');
 }
 function drawBar(){
@@ -215,7 +218,7 @@ function showCmp(){
   const C=cmp.map(id=>cards[id]),w=+st.w;
   const row=k=>{const v=C.map(c=>c.stat[w][k]),m=Math.max(...v);return`<tr><th>${k}</th>${v.map(x=>`<td class="${x===m&&v.filter(y=>y===m).length<v.length?'best':''}">${x}</td>`).join('')}</tr>`};
   const trow=(lab,f)=>`<tr><th>${lab}</th>${C.map(c=>`<td class="txt">${f(c)}</td>`).join('')}</tr>`;
-  $('cmpt').innerHTML=`<table><thead><tr><th></th>${C.map(c=>`<th>${esc(c.name)}<br><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span> <span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span></th>`).join('')}</tr></thead><tbody>
+  $('cmpt').innerHTML=`<table><thead><tr><th></th>${C.map(c=>`<th>${esc(c.name)}<br><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span> ${ICO.one(c.s1)}${c.s2?ICO.one(c.s2):''}</th>`).join('')}</tr></thead><tbody>
   ${STATS.map(row).join('')}
   ${trow('リーダー',c=>esc(c.leader||'なし'))}
   ${['忍法1','忍法2','秘伝忍法'].map(k=>trow(k,c=>{const x=(c.skills.find(s=>s[0]===k)||[])[1];return x?`<b>${esc(x.name)}</b>${x.cost?`（忍気${esc(x.cost)}）`:''}<br>${x.eff.map(esc).join(' / ')}`:'-'})).join('')}
