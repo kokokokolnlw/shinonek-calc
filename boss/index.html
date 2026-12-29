@@ -69,6 +69,7 @@ h4{margin:14px 0 6px;font-size:13px;color:var(--sub)}
 .wi{font-size:11px;font-weight:700;color:var(--sub)}
 .wk{font-size:13px;font-weight:900;background:#fff;border:1.5px solid var(--pink);color:var(--pink);border-radius:8px;padding:0 8px}
 .fc{font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.wrow .wki{width:26px;height:26px}.wrow .icot{height:26px;min-width:26px}
 .wrow .na{font-size:12px;color:var(--sub)}
 .memo{margin:8px 0 0;font-size:12px;color:var(--sub)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -109,6 +110,7 @@ footer a{font-weight:700;color:var(--ink)}
   ゲームの画像・名称などの著作権は、株式会社マーベラス・株式会社HONEY∞PARADE GAMESに帰属します。© Marvelous Inc. © HONEY PARADE GAMES Inc.<br>
   作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
 </footer>
+<script src="../img/icon/ico.js"></script>
 <script>
 {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=833517903&single=true&output=csv';
@@ -134,10 +136,10 @@ function parseAct(t){
 function splitTag(t){return (t||'').split(/[／\/]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.+?)[:：](.+)$/);return m?[m[1].trim(),m[2].trim()]:['',x]})}
 function weakHTML(b){
   const W=splitTag(b.weak),F=splitTag(b.fac);if(!W.length&&!F.length)return'';
-  const chips=t=>t.split(/[・、,\s]+/).filter(Boolean).map(x=>`<span class="wk">${esc(x)}</span>`).join('');
+  const chips=t=>t.split(/[・、,\s]+/).filter(Boolean).map(x=>ICO.has(x)?ICO.one(x,'wki'):`<span class="wk">${esc(x)}</span>`).join('');
   const keys=[...new Set([...W.map(x=>x[0]),...F.map(x=>x[0])])];
   const rows=keys.map(k=>{const w=W.find(x=>x[0]===k),f=F.find(x=>x[0]===k);
-    return`<div class="wrow">${k?`<span class="wl">${esc(k)}</span>`:''}<span class="wi">弱点</span>${w?chips(w[1]):'<span class="na">不明</span>'}${f?`<span class="wi">勢力</span><span class="fc">${esc(f[1])}</span>`:''}</div>`}).join('');
+    return`<div class="wrow">${k?`<span class="wl">${esc(k)}</span>`:''}<span class="wi">弱点</span>${w?chips(w[1]):'<span class="na">不明</span>'}${f?`<span class="wi">勢力</span>${ICO.has(f[1])?ICO.one(f[1],'wki'):`<span class="fc">${esc(f[1])}</span>`}`:''}</div>`}).join('');
   return`<h4>弱点・使える勢力</h4><div class="weak">${rows}</div>`}
 function draw(){
   const g=k=>{const x=parseFloat($(k).value);return isNaN(x)?null:x};
