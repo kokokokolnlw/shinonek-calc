@@ -386,6 +386,7 @@ details{border-top:1px solid #d9d1c9}
 
 <footer class="band" style="position:relative;padding-bottom:110px"><div class="brush" aria-hidden="true"><svg class="br" viewBox="0 0 640 170"><path d="M0 0H640L560 50L0 150Z" fill="#ff78aa" opacity=".6"/><path d="M0 0H460L380 36L0 96Z" fill="#c8a2f2" opacity=".6"/></svg></div>シノビNEXUS -閃乱カグラ-（シノネク）の非公式ファンツールです（公式とは関係ありません）。<br>ゲームの画像・名称などの著作権は、株式会社マーベラス・株式会社HONEY∞PARADE GAMESに帰属します。© Marvelous Inc. © HONEY PARADE GAMES Inc.<br>実測から割り出した暫定の計算式です（2026年12月時点）。ゲームの数値とずれる場合があります。　#シノネク<br>作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener" style="color:inherit;font-weight:700">@kokokokolnlw（X）</a></footer>
 
+<script src="../img/icon/ico.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -514,7 +515,7 @@ function toCards(t){
 }
 function drawCList(){
   const v=$('csearch').value,q=v===cPick?'':kana(v),L=cards.filter(c=>(!q||kana(c.name).includes(q))&&['rar','s1','s2','org'].every(g=>!cf[g].length||cf[g].includes(c[g])));
-  $('clist').innerHTML=L.length?L.map((c,i)=>`<div class="erowx${c.name===cPick?' on':''}"><b>${esc(c.name)}</b><button type="button" class="chip" data-ci="${cards.indexOf(c)}">${esc(c.rar)} 選ぶ</button></div>`).join(''):`<div class="enone">${cards.length?'見つかりません':'カードを読み込み中…'}</div>`;
+  $('clist').innerHTML=L.length?L.map((c,i)=>`<div class="erowx${c.name===cPick?' on':''}"><b>${esc(c.name)}</b><span style="display:inline-flex;gap:2px;margin-left:auto">${ICO.one(c.s1)}${c.s2?ICO.one(c.s2):''}</span><button type="button" class="chip" data-ci="${cards.indexOf(c)}">${esc(c.rar)} 選ぶ</button></div>`).join(''):`<div class="enone">${cards.length?'見つかりません':'カードを読み込み中…'}</div>`;
 }
 function drawCBox(){
   if(!cur){$('cbox').hidden=true;return}
@@ -526,7 +527,7 @@ function drawCBox(){
 function drawCFlt(){
   const u=(f,ord)=>{const a=[...new Set(cards.map(f).filter(Boolean))];return ord?ord.filter(x=>a.includes(x)):a};
   const G=[['rar','レア',u(c=>c.rar,['SSR','SR','R'])],['s1','スタイル',u(c=>c.s1,['陽','陰','閃','絢','繚'])],['s2','善悪',u(c=>c.s2)],['org','所属',u(c=>c.org)]];
-  $('cflt').innerHTML=G.map(([g,l,vals])=>`<div class="fr"><span>${l}</span>${vals.map(x=>`<button type="button" class="chip${cf[g].includes(x)?' on':''}" data-g="${g}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`).join('')+(['rar','s1','s2','org'].some(g=>cf[g].length)?'<div class="fr"><button type="button" class="chip" data-clr="1">絞り込みを解除</button></div>':'');
+  $('cflt').innerHTML=G.map(([g,l,vals])=>`<div class="fr"><span>${l}</span>${vals.map(x=>`<button type="button" class="chip${cf[g].includes(x)?' on':''}" data-g="${g}" data-v="${esc(x)}">${ICO.has(x)?ICO.one(x)+' ':''}${esc(x)}</button>`).join('')}</div>`).join('')+(['rar','s1','s2','org'].some(g=>cf[g].length)?'<div class="fr"><button type="button" class="chip" data-clr="1">絞り込みを解除</button></div>':'');
   const n=['rar','s1','s2','org'].reduce((a,g)=>a+cf[g].length,0);$('ctog').textContent=($('cflt').hidden?'絞り込み ▾':'閉じる ▴')+(n?`（${n}）`:'');
 }
 $('ctog').addEventListener('click',()=>{$('cflt').hidden=!$('cflt').hidden;drawCFlt();if(!$('cflt').hidden)cOpen()});
