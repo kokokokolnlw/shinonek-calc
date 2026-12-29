@@ -55,7 +55,7 @@ h1{margin:0;font:800 clamp(28px,5.5vw,42px)/1.2 "Shippori Mincho B1",serif;color
 .c.top1 .rk{color:#d4a000}.c.top2 .rk{color:#8a96a8}.c.top3 .rk{color:#b5703a}
 .av{width:52px;height:52px;flex:0 0 52px;border-radius:12px;object-fit:cover;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--sub);font-size:18px}
 .nm{font-weight:900;font-size:16px;color:var(--navy);line-height:1.35}
-.tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.tags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;align-items:center}.tags .ico{width:24px;height:24px}
 .tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#f1ece8;color:#5a5250}
 .tag.r-SSR{background:linear-gradient(90deg,#ffd76a,#ff9cc0);color:#5a2a00}
 .tag.r-SR{background:#e3e6f5;color:#26305c}
@@ -120,6 +120,7 @@ footer a{font-weight:700;color:var(--ink)}
   作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw（X）</a>
 </footer>
 
+<script src="../img/icon/ico.js"></script>
 <script>
 {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vSTNp0eMXw-bxtBWrUzTwtCUpve9b3oSfowvuBTpqR7_SJrVXt9e_Fq4bCRQSJ2qaa-nAicRvzNuRCw/pub?gid=0&single=true&output=csv';
@@ -174,7 +175,7 @@ function calc(c){
     return Object.assign({atk,lead:L,lb,pas:P,base,brk,dmg:d},s);
   });
 }
-function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+function chips(id,g,vals){$(id).innerHTML=vals.map(v=>`<button class="chip" type="button" data-g="${g}" data-v="${esc(v)}">${g==='wk'?ICO.one(v)+' ':''}${esc(v)}</button>`).join('')}
 function sync(){document.querySelectorAll('.tools .chip[data-g]').forEach(b=>{const g=b.dataset.g,v=b.dataset.v;b.classList.toggle('on',Array.isArray(st[g])?st[g].includes(v):st[g]===v)})}
 const stCol=s=>STYLES.includes(s)?`var(--${s})`+(s==='閃'?';color:#3a2a00':''):'#888';
 function rows(){
@@ -183,7 +184,7 @@ function rows(){
 }
 function detail(x){
   const{c,R,best}=x,w=+st.w,cr=+st.cr;
-  const tb=`<table><tr><th>技</th><th>種類</th><th>倍率</th><th>ダメージ</th></tr>${R.map(s=>`<tr class="${s===best?'best':''}"><td>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}</td><td>${esc(s.attr||(s.mag?'術':'物理'))}・${s.aoe?'全体':'単体'}${s.brk===4?'・弱点':''}</td><td>${s.pct}%</td><td>${n(s.dmg)}</td></tr>`).join('')}</table>`;
+  const tb=`<table><tr><th>技</th><th>種類</th><th>倍率</th><th>ダメージ</th></tr>${R.map(s=>`<tr class="${s===best?'best':''}"><td>${esc(s.k==='通常攻撃'?'通常攻撃':s.k+'「'+s.name+'」')}</td><td>${s.attr?ICO.many(s.attr):(s.mag?'術':'物理')} ${s.aoe?'全体':'単体'}${s.brk===4?'・弱点':''}</td><td>${s.pct}%</td><td>${n(s.dmg)}</td></tr>`).join('')}</table>`;
   const b=best,parts=[];
   parts.push(`（${b.mag?'術攻':'物攻'} <b>${n(b.atk)}</b>${b.lb?` × ${(1+b.lb/100).toFixed(2)}`:''} − 防御 ${DEF}）`);
   parts.push(`× ${b.pct}%`);if(b.brk>1)parts.push(`× ${b.brk}${b.brk===4?'（ブレイク＋弱点）':'（ブレイク）'}`);if(b.pas.v)parts.push(`× ${(1+b.pas.v/100).toFixed(2)}`);if(cr)parts.push(`× ${CRIT}`);
@@ -201,7 +202,7 @@ function draw(){
   if(!cur.length){$('list').innerHTML='<div class="msg">条件に合うカードがありません</div>';return}
   let rank=0,prev=null;
   $('list').innerHTML=cur.map((x,i)=>{const{c,best}=x;if(best.dmg!==prev){rank=i+1;prev=best.dmg}
-    return`<div class="c${rank<=3?' top'+rank:''}" data-i="${i}"><div class="ch"><div class="rk">${rank}</div>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span><span class="tag st" style="background:${stCol(c.s1)}">${esc(c.s1)}</span><span class="tag ${best.mag?'mg':'ph'}">${esc(best.attr||(best.mag?'術':'物理'))}・${best.aoe?'全体':'単体'}${best.brk===4?'・弱点':''}</span></div></div><div class="key"><b>${n(best.dmg)}</b><span>${esc(best.k==='通常攻撃'?'通常攻撃':best.name)}</span></div></div><div class="barw"><i style="width:${(best.dmg/top*100).toFixed(1)}%"></i></div><div class="det"></div></div>`}).join('');
+    return`<div class="c${rank<=3?' top'+rank:''}" data-i="${i}"><div class="ch"><div class="rk">${rank}</div>${av(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="tags"><span class="tag r-${esc(c.rar)}">${esc(c.rar)}</span>${ICO.one(c.s1)}${c.s2?ICO.one(c.s2):''}<span class="tag ${best.mag?'mg':'ph'}">${best.attr?ICO.many(best.attr):(best.mag?'術':'物理')} ${best.aoe?'全体':'単体'}${best.brk===4?'・弱点':''}</span></div></div><div class="key"><b>${n(best.dmg)}</b><span>${esc(best.k==='通常攻撃'?'通常攻撃':best.name)}</span></div></div><div class="barw"><i style="width:${(best.dmg/top*100).toFixed(1)}%"></i></div><div class="det"></div></div>`}).join('');
 }
 $('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const el=e.target.closest('.c');if(!el)return;const o=!el.classList.contains('open');el.classList.toggle('open',o);if(o)el.querySelector('.det').innerHTML=detail(cur[+el.dataset.i])});
 $('tools').addEventListener('click',e=>{const b=e.target.closest('.chip[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='rar'||g==='wk'){const a=st[g],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else st[g]=v;draw()});
