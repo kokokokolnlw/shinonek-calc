@@ -1044,11 +1044,11 @@ function plSync(){const e=$('plBar');if(!e||!e.classList)return;const on=!!(B&&B
 
 // ---- ボスの行動の指定 ----
 // 過ぎたターンを直したときは、同じ手順のまま最初から計算し直す（指定していない単体攻撃の相手は、前と同じにする）
-let BPM='';
-function reBoss(){if(!B)return;const old=B,R=parseTL('【シノネクTL】x（通常・1ターン）\n'+tlText(logNow())),q=tlSteps(R),P0=old.tlp,ed=old.ed;BPM='';H=[];TLF=q.lead.slice();SIL=1;let m='';TLP.run=1;try{start(true)}finally{TLP.run=0}
+let BPM='',RB=null; // RB＝直す前の手順と狙われた相手。続けて直すときや、自動に戻したときに使う
+function reBoss(){if(!B)return;const old=B,tx=tlText(logNow()),R=RB&&RB.tx===tx?null:parseTL('【シノネクTL】x（通常・1ターン）\n'+tx),q=R?tlSteps(R):RB.q,P0=old.tlp,ed=old.ed;BPM='';H=[];TLF=q.lead.slice();RB=null;SIL=1;let m='';TLP.run=1;try{start(true)}finally{TLP.run=0}
  if(old.tgt!==undefined)B.tgt=old.tgt;if(old.stOn!==undefined)B.stOn=old.stOn;B.pi=0;B.tlp={st:q.st};try{for(let g=0;g<400&&!B.done;g++){m=plOne();if(m)break}if(!m||m==='end'){for(;;){const o=q.st[B.pi];if(!o||!o.sw||B.done)break;if(plOne())break}}}finally{SIL=0;TLF=null}
  const k=B.pi,n=q.st.length,fix=b=>{delete b.off;if(P0){b.tlp=P0;if(old.off&&b.pi>=old.pi)b.off=1}else{delete b.tlp;delete b.pi}return b};H=H.map(x=>JSON.stringify(fix(JSON.parse(x))));fix(B);FXQ=[];
- if(k<n)BPM=B.done?'直した結果、途中で戦闘が終わりました。':`直した結果、${B.t}ターン目から先は同じ手順で進めません（${m}）。ここから続けて操作してください。`;else BPM='計算し直しました。';if(ed)BPM+='途中で書き換えた数値は元に戻っています。';save();show();plSync()}
+ RB={tx:tlText(logNow()),q};if(k<n){BPM=B.done?'直した結果、途中で戦闘が終わりました。':`直した結果、${B.t}ターン目から先は同じ手順で進めません（${m.replace('TLの','元の手順の')}）。ここから続けて操作できます。`;BPM+='行動を選び直せば、元の手順の続きに戻ります。'}else BPM='計算し直しました。';if(ed)BPM+='途中で書き換えた数値は元に戻っています。';save();show();plSync()}
 function setPl(t,k,v){S.bpl=S.bpl||{};const p={...(S.bpl[t]||{})};if(v===''||v==null)delete p[k];else p[k]=k==='tg'?+v:v;if(p.a==null&&p.tg==null)delete S.bpl[t];else S.bpl[t]=p;BPM='';if(B&&(B.done||t<bossTurn()))reBoss();else{save();show()}}
 const actSh=a=>`${a.t==='全'?'全体':'単体'}${a.st}${a.pct}%`;
 function plOpts(){const o=[];B.boss.acts.forEach((a,i)=>{if(!a.txt)return;const n=i===2?'秘伝':'行動'+(i+1);if(a.alt)a.alt.forEach((x,k)=>o.push([i+':'+k,`${n}：${actSh(x)}`]));else o.push([String(i),`${n}：${actSh(a)}`])});if(/オロチ/.test((BOSS[S.boss]||{}).n||''))o.push(['h','回復：HP18,000']);o.push(['n','行動しない']);return o}
