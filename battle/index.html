@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シノネク バトルシミュレーター｜シノビNEXUS 非公式お役立ちツール</title>
+<meta name="description" content="シノビNEXUS -閃乱カグラ-（シノネク）のボス戦を1手ずつ再現できる非公式バトルシミュレーター。ダメージ・連閃・ブレイク・秘伝ゲージを確かめながら戦えます。みんなが見つけたTLをボスごとに探せます。">
+<link rel="canonical" href="https://kokokokolnlw.github.io/shinonek-calc/battle/">
+<meta name="author" content="@kokokokolnlw">
+<meta property="og:type" content="website"><meta property="og:site_name" content="シノネクお役立ちツール">
+<meta property="og:title" content="シノネク バトルシミュレーター"><meta property="og:description" content="ボス戦を1手ずつ再現。みんなのTLをボスごとに探せます。">
+<meta property="og:url" content="https://kokokokolnlw.github.io/shinonek-calc/battle/"><meta property="og:image" content="https://kokokokolnlw.github.io/shinonek-calc/ogp-top.webp">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@kokokokolnlw">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece9e6,#16151c);--card:light-dark(#fff,#211f29);--ink:light-dark(#3a3230,#ece8f2);--navy:light-dark(#26305c,#b9c3ff);--sub:light-dark(#7a706a,#a49cb0);--line:light-dark(#d9d1c9,#3a3646);--pink:#e8457f;--soft:light-dark(#faf7f5,#2a2733);--gold:#f5a623;--acc:light-dark(#26305c,#5b67d8);--panel:var(--card)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.15;color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hitn:empty{display:none}.pre{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line,#8884)}.pre .srow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pre select{flex:1 1 200px;min-width:0}
+
+.gbot .lbl.g{display:inline-block;flex:none}
+.tile,.ed{display:flex;flex-direction:column;gap:6px;min-width:0}.edh,.tnm{display:none}.rsb.hide{display:none}
+@media (max-width:760px){
+ .gm .gbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 5px repeat(2,minmax(0,1fr)) 5px minmax(0,1fr);gap:0 5px;padding:10px 8px 12px;align-items:start}
+ .gm .tm,.gm .hcol,.gm .slot{display:contents}
+ .gbody .tile{grid-row:1;gap:4px}
+ .gm .slot:nth-child(1) .tile{grid-column:1}.gm .slot:nth-child(2) .tile{grid-column:2}.gm .slot:nth-child(3) .tile{grid-column:3}.gm .slot:nth-child(4) .tile{grid-column:5}.gm .slot:nth-child(5) .tile{grid-column:6}.gm .hcol .tile{grid-column:8}
+ .gbody .ed{display:none}
+ .gbody .act>.ed{display:flex;gap:10px;grid-row:2;grid-column:1/-1;background:#fff;border-radius:14px;padding:12px;margin-top:10px}
+ .gbody .tile .cd{aspect-ratio:3/4;border-radius:9px;max-width:none}
+ .gbody .act>.tile .cd{border-color:#e8457f;box-shadow:0 0 0 2px #e8457f}
+ .gbody .tile .lv,.gbody .tile .cnm,.gbody .tile .sty,.gbody .tap{display:none}
+ .gbody .tile .noimg{font-size:24px}
+ .gbody .tile .rar{font-size:12px;left:3px;top:3px;-webkit-text-stroke-width:.5px}
+ .gbody .tile .rar{display:none}.gbody .tile .ldp{right:2px;left:auto;bottom:2px;padding:0;width:20px;height:20px;border-width:1.5px;font-size:0;display:grid;place-items:center}.gbody .tile .ldp::before{content:'★';font-size:12px;line-height:1}
+ .gbody .tile .pos2{font-size:11.5px;white-space:nowrap}
+ .gbody .tile .tnm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:11px;line-height:1.3;font-weight:700;text-align:center;overflow-wrap:anywhere;color:#3a3230}
+ .gbody .noh .tile{opacity:.4}
+ .edh{display:flex;align-items:center;justify-content:space-between;gap:10px}.edh span{display:grid;min-width:0}.edh small{font-size:12px;color:#7a706a;font-weight:700}.edh b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.edh .chip{flex:none;min-height:40px}
+ .gbody .ed .ldb{max-width:none;min-height:42px;font-size:14px;margin:0}
+ .gbody .gps{grid-template-columns:1fr 1fr;gap:8px}
+ .gbody .gp{min-height:44px;background:#f4f1ee;box-shadow:none}.gbody .gp.chg{box-shadow:0 0 0 2px #e8457f}
+ .gbody .gl{font-size:13px;padding:0 10px 0 8px;height:44px}.gbody .gv{font-size:18px;height:44px;padding:4px 14px 4px 6px}
+ .gbody .more summary{font-size:14px;min-height:42px}.gbody .amr{font-size:13px}
+}
+.stt{background:#26305c;color:#fff;position:relative;z-index:20}
+.stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
+.stt-brand{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;white-space:nowrap}
+.stt-brand b{color:#ff9cc0;margin-left:2px}
+.stt-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.stt-tabs::-webkit-scrollbar{display:none}
+.stt-tabs a{flex:0 0 auto;padding:9px 16px 8px;border-radius:10px 10px 0 0;color:#dfe3f5;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border-bottom:3px solid transparent}
+.stt-tabs a:hover{background:rgba(255,255,255,.16)}
+.stt-tabs a.on{background:#fff;color:#26305c;border-bottom-color:#e8457f}
+@media(max-width:600px){.stt-in{padding-top:6px}.stt-brand{width:100%;padding-bottom:2px;font-size:12px}.stt-tabs{gap:3px}.stt-tabs a{flex:1 0 auto;text-align:center;padding:8px 7px 7px;font-size:12px}}
+.stt a{text-decoration:none}
+.top h1{margin:0}
+#tabMain>.pn:first-child{margin-top:0}
+.fbs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:thin}
+.fb{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px}.fb img{width:26px;height:26px;border-radius:7px;object-fit:cover}
+.tls{max-width:320px;margin:6px 0 12px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px}.pcs>.emp,.pcs>.note,.pcs>.btns{grid-column:1/-1}
+.emp{padding:22px 8px;text-align:center;color:var(--sub);margin:0}
+.pc{display:grid;gap:8px;text-align:left;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;align-content:start}
+.pc:hover{border-color:var(--acc)}.pc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub)}.pb img{width:30px;height:30px;border-radius:8px;object-fit:cover}.pb time{margin-left:auto;white-space:nowrap}
+.ptt{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.pfs{display:flex;gap:4px;align-items:center}.pfs i{width:6px}.pf{width:44px;height:44px;border-radius:9px;object-fit:cover;display:inline-grid;place-items:center;font-size:10px;background:var(--line);overflow:hidden}
+.psc{display:flex;flex-wrap:wrap;gap:4px 16px}.psc span{display:grid}.psc small{font-size:11.5px;color:var(--sub)}.psc b{font-size:17px;font-variant-numeric:tabular-nums}
+.pn2{font-size:12.5px;color:var(--sub);overflow-wrap:anywhere}
+.pn .pdt{font-size:20px;line-height:1.4;margin:12px 0 2px;overflow-wrap:anywhere}.pdh{font-size:15px;color:var(--navy);margin:20px 0 6px}
+.pmemo{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}
+.pstt{overflow-x:auto}.pstt table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.pstt th,.pstt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.pstt th:first-child{text-align:left;font-weight:700}.pstt small{display:block;color:var(--sub);font-weight:400}.pnmc{display:flex;gap:8px;align-items:center}.pnmc .pf{width:34px;height:34px}
+.plb{position:sticky;top:0;z-index:15;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.plb>div:first-child{flex:1 1 180px;display:grid}.plb #plT{overflow-wrap:anywhere}.plb #plN{font-size:13px;color:var(--sub)}.plbs{display:flex;flex-wrap:wrap;gap:6px}.plb .btn{min-height:42px;padding:8px 14px}
+.pfb{overflow-y:auto;gap:10px}.pfb textarea{width:100%;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}.pfb .f:not(.hide){display:grid;gap:4px}
+.win .btn{margin-top:10px}
+.sfoot{max-width:1100px;margin:0 auto;padding:18px 16px 40px;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.8}.sfoot a{color:var(--ink);font-weight:700}
+#tlDet .sbest span{display:block}
+.pfb .hide,.pfb .f.hide{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:#26305c;color:#fff;padding:16px max(4vw,14px) 14px}
+.top h1{color:#fff}.top p{margin:4px 0 0;font-size:13px;color:#cfd5f1}
+.wrap{max-width:min(1440px,100%);margin:0 auto;padding:14px max(3vw,12px) 40px}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.pn h2{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft);min-height:44px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;min-height:38px;cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:light-dark(#fff,#16151c)}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid #ff9cc0;outline-offset:2px}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-weight:900;min-height:46px;cursor:pointer;background:linear-gradient(#ffc94a,#f5a623);color:#3a2a00;box-shadow:0 3px 0 #c98200}
+.btn.sm{min-height:32px;padding:5px 12px;font-size:12.5px;border-radius:10px}
+.btn.sub{background:var(--soft);color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mem{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px 8px;align-items:center}
+.mem .pos{font-size:12px;font-weight:900;color:var(--sub);text-align:center}
+.hitn{border-left:3px solid var(--sub);padding-left:8px}.hitw{border-left-color:#d9480f;font-weight:600}
+.note{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.7}
+/* battle */
+.boss{display:grid;gap:8px}
+.bname{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.bname b{font-size:19px;color:var(--navy)}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--soft);border:1px solid var(--line)}
+.tag.brk{background:#ffe3ec;border-color:#ff9cc0;color:#b02a5c}
+.bar{height:14px;border-radius:9px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#e8457f)}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.pips{display:flex;flex-wrap:wrap;gap:3px}
+.pips span{width:12px;height:12px;border-radius:3px;background:#5a8be0}
+.pips span.x{background:var(--soft);border:1px solid var(--line)}
+.bp span{width:14px;height:14px;border-radius:50%;background:var(--gold)}
+.bp span.x{background:var(--soft);border:1px solid var(--line)}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.u{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--soft)}
+.u .nm{font-weight:900;color:var(--navy)}
+.u .meta{font-size:12px;color:var(--sub)}
+.mini{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.4em;gap:4px 6px;align-items:center;font-size:11.5px;margin:6px 0}
+.mini .bar{height:8px}
+.mini .gg i{background:linear-gradient(90deg,#ffd76a,#f5a623)}
+.mini .nk i{background:linear-gradient(90deg,#8fd3ff,#3b6fc6)}
+.acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.acts .chip{font-size:12.5px;padding:4px 10px;min-height:36px}
+.burst{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center;font-size:12px;color:var(--sub)}
+.pre{margin-top:6px;font-size:13px}
+.pre b{color:var(--pink);font-size:16px}
+.back{display:flex;flex-wrap:wrap;gap:8px}
+.back .u{flex:1 1 220px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.log{display:grid;gap:8px}
+.lt{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lt h3{margin:0;font-size:13px;padding:6px 10px;background:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.lt ol{margin:0;padding:6px 10px 8px 28px;font-size:13px}
+.lt li.bs{color:var(--sub)}
+.lt li .d{font-weight:900;color:var(--pink)}
+.lt li .k{font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;background:#ffe3ec;color:#b02a5c}
+.win{font-size:20px;font-weight:900;color:var(--pink);text-align:center;padding:8px}
+.raidrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end}.raidrow .chips{margin:0}.raidrow .tlim{width:110px}.raidrow .meta{flex:1 1 260px}
+.rsc{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px;margin-bottom:10px}.rc1{background:linear-gradient(135deg,#2a1f4a,#1b1530);border:1px solid #6d5bd0;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;color:#fff}.rc1 .dl{font-size:12px;opacity:.8;font-weight:700}.rc1 .dv{font-size:26px;font-weight:900;letter-spacing:.02em}.rc1 .dv small{font-size:14px;opacity:.7}.rc1 .dr{font-size:11.5px;opacity:.85;line-height:1.5}.rct .btn{margin-top:4px}
+@media (max-width:760px){.rsc{grid-template-columns:1fr 1fr}.rct{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px}.rc1 .dv{font-size:21px}}
+.runs{margin-top:10px;font-size:13px}.runs summary{cursor:pointer;font-weight:700}.runs table{width:100%;border-collapse:collapse;margin:6px 0}.runs td,.runs th{border-bottom:1px solid #ffffff22;padding:4px 6px;text-align:left;vertical-align:top}.runs small{display:block;opacity:.7;font-size:11px}.runs .tp{color:#ffd25a;font-weight:900}.runs .tm{font-size:11.5px}.runs .rmemo{width:100%;min-width:90px;background:#ffffff10;border:1px solid #ffffff30;border-radius:6px;color:inherit;padding:3px 6px}
+.autoS{margin:8px 0 12px;border:1px solid var(--line);border-radius:14px;padding:8px 12px}.autoS summary{cursor:pointer;font-weight:800;font-size:15px;padding:6px 0}.aorow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}.aorow input[type=search]{flex:1 1 180px;width:auto}.aorow select{width:auto}.aochk{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.aol{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}.aoi{display:flex;gap:6px;align-items:center;font-size:13px;min-height:34px}.aoi .ico{width:18px;height:18px}.aoi .r-SSR{color:#e8b400;font-weight:800}.aoi .r-SR{color:#b06ad8;font-weight:800}.aoi .r-R{color:#5a8fd8;font-weight:800}.aopr{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.aopr i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}.aoc{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.aoc b{font-size:16px}.aob{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.aiBox{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}.aiBox[hidden]{display:none}.aiBtns{display:flex;gap:8px;flex-wrap:wrap}.aiBtns .btn{flex:1 1 160px}.aiBox textarea{width:100%;font:inherit;font-size:15px;border-radius:10px;padding:8px;background:var(--soft);color:inherit;border:1px solid var(--line)}.aiOut{white-space:pre-wrap;line-height:1.7;font-size:14.5px}.aiOut:empty{display:none}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tab{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-weight:800;font-size:15px}.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}.wrap.rosv #setup,.wrap.rosv #battle{display:none!important}.rsl{display:grid;gap:6px}.rsi{border:1px solid var(--line);border-radius:12px;padding:6px 10px;opacity:.6}.rsi.own{opacity:1}.rsi summary{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:40px;flex-wrap:wrap}.rsi summary b{font-size:14px}.rsi .ico{width:18px;height:18px}.rso input{width:22px;height:22px}.rsr{font-size:11px;background:var(--acc);color:#fff;border-radius:8px;padding:1px 6px}.rsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:8px 0}.rsi .r-SSR{color:#e8b400;font-weight:800}.rsi .r-SR{color:#b06ad8;font-weight:800}.rsi .r-R{color:#5a8fd8;font-weight:800}
+.busy{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:min(560px,calc(100% - 20px));display:flex;gap:12px;align-items:center;background:#241c44;color:#fff;border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px #0008}.busy.hide{display:none}.busy .bt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.busy b{font-size:16px}.busy span{font-size:12.5px;opacity:.9}.bbar{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden;margin-top:2px}.bbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}.bbar i.ind{width:40%!important;animation:bind 1.2s linear infinite}@keyframes bind{from{transform:translateX(-100%)}to{transform:translateX(250%)}}.spin{width:26px;height:26px;border-radius:50%;border:3px solid #ffffff33;border-top-color:var(--acc);animation:spn .8s linear infinite;flex:none}@keyframes spn{to{transform:rotate(360deg)}}.busy .btn{min-height:40px;padding:6px 12px;flex:none}@media (prefers-reduced-motion:reduce){.spin,.bbar i.ind{animation:none}}
+.tlv{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.tt{border:1px solid var(--line);border-radius:12px;overflow:hidden}.tt.br{border-color:#e0a800}.tth{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--soft)}.tth b{font-size:15px}.ttd{margin-left:auto;font-size:12.5px;opacity:.8}.tt ul{list-style:none;margin:0;padding:4px 0}
+.tt li.ra{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 10px;border-top:1px solid var(--line)}.tt li.ra:first-child{border-top:0}.no{grid-row:span 2;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.wh{font-weight:800;font-size:14px;min-width:0}.sk{grid-column:2;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.dm{grid-row:1/3;grid-column:3;text-align:right;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:flex-end}.dm i{font-style:normal;font-size:10.5px;color:#e0a800}
+.tt li.ra .tg.brk,.tt li.ra .gd{grid-column:2/4;justify-self:start}.gd{font-size:12px;opacity:.8}.tt li.rk{background:color-mix(in srgb,#e0a800 14%,transparent)}
+.tg{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--soft);border:1px solid var(--line);margin-right:4px}.tg.k3{background:#7a3ff0;color:#fff;border-color:#7a3ff0}.tg.k1,.tg.k2{background:#2d6cdf;color:#fff;border-color:#2d6cdf}.tg.bp{background:#e06b00;color:#fff;border-color:#e06b00}.tg.brk{background:#e0a800;color:#1a1300;border-color:#e0a800;font-size:12px}.tgb{background:#e0a800;color:#1a1300;border-color:#e0a800}
+.tt li.rb{padding:5px 10px;font-size:12.5px;color:#ff8a8a;font-weight:700;border-top:1px solid var(--line)}.tt li.rs{padding:5px 10px;font-size:12.5px;opacity:.85;border-top:1px solid var(--line)}.tt li.rb:first-child,.tt li.rs:first-child{border-top:0}
+.sfast{margin-top:12px;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;display:grid;gap:6px}.sfast b{font-size:16px}.sfast summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.rsocr{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.rsocr.hide{display:none}.rsocr .btn{align-self:flex-start}
+.rsrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.rsrow select{width:auto;max-width:100%}.giga{border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0}.giga summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}.gt{border-collapse:collapse;width:100%;font-size:12.5px}.gt th,.gt td{padding:2px}.gt th{white-space:nowrap;text-align:left}.gt th .ico{width:16px;height:16px;vertical-align:middle}.gt select{min-height:34px;font-size:14px;width:auto}.gt .gv{text-align:center;font-weight:700}
+.rarrow{align-items:center}.rarg{display:inline-flex;gap:4px;align-items:center;margin-right:8px}.rarg b{font-size:13px;min-width:30px}.rarg .r-SSR{color:#e8b400}.rarg .r-SR{color:#b06ad8}.rarg .r-R{color:#5a8fd8}
+.srch{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.srow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.srow select{width:auto;min-height:40px}.sbest{display:flex;flex-direction:column;gap:2px;margin:8px 0}.sbest b{font-size:17px}.stl{white-space:pre-wrap;font:inherit;font-size:13.5px;line-height:1.7;background:var(--soft);border-radius:10px;padding:8px 10px;margin:6px 0;max-height:320px;overflow:auto}
+.hide{display:none}
+.sts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.stc{font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;color:#fff;background:#7a706a;margin-left:4px}.st-火傷{background:#e8641c}.st-猛火{background:#c0280c}.st-毒{background:#8a3fc4}.st-猛毒{background:#5a1a8a}.st-麻痺{background:#c9a400}.st-凍結{background:#3a9ad9}.st-挑発{background:#d0436b}
+.stm{font-style:normal;color:#ffd84a}
+.secw{color:#fff;background:#e8243c;border-radius:6px;padding:0 8px;font-weight:900}.secn{color:#e8243c;font-weight:700}
+#fx{position:fixed;left:0;right:0;top:18%;z-index:40;pointer-events:none;display:grid;justify-items:center;gap:8px}
+.fxp{display:grid;justify-items:center;animation:fxpop 1.7s ease-out forwards}
+.fxp b,.fh b{font-family:"Arial Black","Segoe UI Black","Hiragino Sans","Noto Sans JP",Impact,system-ui,sans-serif;font-weight:900;font-style:normal;letter-spacing:-.01em;line-height:1;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px #1a0c00) drop-shadow(0 0 1px #1a0c00) drop-shadow(0 0 1.5px #1a0c00) drop-shadow(0 4px 0 #1a0c00)}
+.fxp b{font-size:72px}
+.fxp.phy b{background-image:linear-gradient(#ffffff 0%,#ffffff 45%,#dfe6f5 55%,#c9d2e8 100%)}
+.fxp.mag b{background-image:linear-gradient(#f6e8ff 0%,#e2b8ff 45%,#b97aff 55%,#8f45f0 100%)}
+.fxp.brk b{font-size:84px}
+.fxp .fs,.fxb .fs{font-size:13px;font-weight:900;color:#fff;background:#000a;border-radius:999px;padding:2px 12px}
+.ft{font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;font-weight:900;font-size:26px;line-height:1;-webkit-background-clip:text;background-clip:text;color:transparent;background-image:linear-gradient(#fff6c0,#ffd23a 50%,#f29a00);filter:drop-shadow(0 0 1px #2a1300) drop-shadow(0 0 1px #2a1300) drop-shadow(0 3px 0 #2a1300)}
+.ft.br{position:relative;font-size:64px;letter-spacing:.01em;background-image:linear-gradient(#fffbe0 0%,#ffe066 40%,#ffb400 60%,#e07800 100%);margin-bottom:4px}
+.ft.br::before{content:attr(data-t);position:absolute;left:50%;top:50%;transform:translate(-56%,-50%) scale(1.7);opacity:.3;z-index:-1;-webkit-background-clip:text;background-clip:text;color:transparent;background-image:linear-gradient(#fffbe6,#ffe07a);filter:none}
+.fxb{display:grid;justify-items:center;gap:4px;animation:fxpop 1.7s ease-out forwards}
+.fh{display:flex;align-items:baseline;gap:8px;background:#5a0c1ccc;border:1px solid #ff7a9a;border-radius:12px;padding:4px 14px;color:#fff;font-weight:900}
+.fh b{font-size:38px}.fxb.phy .fh b{background-image:linear-gradient(#ffffff 0%,#ffffff 45%,#dfe6f5 55%,#c9d2e8 100%)}.fxb.mag .fh b{background-image:linear-gradient(#f6e8ff 0%,#e2b8ff 45%,#b97aff 55%,#8f45f0 100%)}.fh em{font-style:normal;color:#ffd84a}
+@keyframes fxpop{0%{opacity:0;transform:translateY(20px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.15)}22%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.shk{animation:shk .35s}.tl.hit{animation:hitf .5s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes hitf{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #ff3b3b,0 0 24px #ff3b3b}}
+.bico{width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px #0005;align-self:center}
+.bico.s{width:44px;height:44px;flex:none}
+.bslw{display:flex;gap:8px;align-items:center;margin-top:3px}.bslw select{margin-top:0!important;flex:1}
+.bname{align-items:center!important}
+.boss{position:relative}
+.dmgt{float:right;display:grid;justify-items:end;gap:0;margin:0 0 6px 12px;padding:8px 16px;border-radius:14px;background:linear-gradient(135deg,#2a0610,#5a0c1c);color:#fff;border:1px solid #7a2232;min-width:220px}
+.dmgt .dl{font-size:12px;font-weight:700;opacity:.85;letter-spacing:.05em}
+.dmgt .dv{font:900 34px/1.1 system-ui;letter-spacing:.01em;text-shadow:0 2px 0 #000,0 0 12px #ff5f8f88}
+.dmgt .dp{font-size:12.5px;font-weight:700;color:#ffd84a}
+.dmgt .dr{font-size:11.5px;opacity:.8}
+@media (max-width:760px){.dmgt{float:none;justify-items:start;margin:0 0 8px}.dmgt .dv{font-size:28px}}
+.gm{background:#e9e6e3;color:#3a3230;border-radius:16px;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 10px #0004;margin-bottom:10px;color-scheme:light}
+.gtop,.gbot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fff;padding:8px 14px;font-weight:900;font-size:15px}
+.gtop .lbl,.gbot .lbl{background:#8a55c8;color:#fff;border-radius:999px;padding:3px 16px;font-size:13.5px}.gbot .lbl.g{background:#6cbf6c}
+.gtop em,.gbot em{font-style:normal;color:#f08a00}
+.gbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(150px,1fr);gap:0;padding:10px}
+.gm .tm{border-right:2px solid #fff;padding-right:10px}
+.hcol{padding-left:10px;display:flex;flex-direction:column;gap:6px}
+.gm .slot{background:none;border:0;padding:2px}.gm .slot.isl{box-shadow:none}
+.gm .pos2{color:#7a706a}
+.gps{display:grid;gap:5px}
+.gp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:999px;overflow:hidden;background:#fff;box-shadow:0 1px 2px #0002}
+.gl{display:flex;align-items:center;gap:4px;background:#4d4446;color:#fff;font-weight:900;font-size:13px;padding:6px 12px 6px 9px;border-radius:999px;white-space:nowrap}
+.gl i{font-style:normal;width:18px;height:18px;display:inline-flex;color:#fff}.gl i svg{width:100%;height:100%}
+.gv{border:0;background:transparent;text-align:right;font-size:17px;font-weight:700;color:#3a3230;padding:4px 12px;min-width:0;width:100%;font-family:inherit}
+.gv:focus{outline:2px solid #e8457f;border-radius:999px}
+.gp.chg{box-shadow:0 0 0 2px #e8457f}
+.gm .ldb{background:#fff;color:#3a3230;border-color:#d9d1c9}.gm .ldb.on{background:#8a55c8;border-color:#8a55c8;color:#fff}
+.gm .more summary{cursor:pointer;font-size:12px;font-weight:700;color:#5b4f8a;min-height:30px;display:flex;align-items:center}
+.gm .sti .ei{background:#fff}.gm .sti .ei span{color:#3a3230}.gm .sti .ei .ni{background:#f7f5f3;color:#3a3230;border-color:#d9d1c9}
+.gm .sth{color:#5b4f8a;border-top-color:#d9d1c9}
+.gm .amr{color:#7a706a}.gm .chip{background:#fff;color:#3a3230;border-color:#d9d1c9}.gm .chip.on{background:#26305c;border-color:#26305c;color:#fff}
+.gm .cd{margin:0 auto;width:100%;max-width:170px;padding:0}
+.hcd{display:block;position:relative}
+@media (max-width:900px){.gbody{grid-template-columns:1fr}.gm .tm{border-right:0;padding-right:0;border-bottom:2px solid #fff;padding-bottom:10px}.hcol{padding:10px 0 0;max-width:260px}}
+.myp{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.myph{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.myph b{color:var(--navy)}
+#mpn{flex:1 1 200px;max-width:320px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);font-size:16px;min-height:40px}
+.mpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mpi{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 6px}
+.mpb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:none;cursor:pointer;padding:2px;text-align:left}
+.mpf{display:flex;gap:2px;align-items:center}.mpa,.mpf .noimg{width:30px;height:30px;border-radius:6px;object-fit:cover;background:#9db8e8;display:inline-block}
+.mph{margin-left:6px;padding-left:6px;border-left:2px solid var(--line);display:flex}
+.mpt{font-size:12.5px;font-weight:700;color:var(--ink)}
+.mpo,.mpx{min-height:32px;padding:2px 10px;font-size:12px}
+.hpb{position:relative;height:16px;border-radius:9px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.hpb i{position:absolute;top:0;bottom:0;left:0}
+.hpb .cur{background:linear-gradient(90deg,#ffb347,#ff7a1a)}
+.hpb .rhi{background:#e8457f55}
+.hpb .rav{background:#e8457faa}
+.hpb .rlo{background:#e8243c;animation:gblink 1s ease-in-out infinite alternate}
+.hpp{font-size:13px}.hpp b{color:var(--pink);font-size:15px}.hpp .kill{color:#fff;background:#e8243c;border-radius:6px;padding:0 8px;font-size:12.5px}
+.lg.rlo{background:#e8243c}
+.rg2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr)!important}.rg2 b small{font-size:.65em;opacity:.7;margin:0 3px}.rg2 .cr span{color:#ffd84a!important}
+.u.big .rg2 b{font-size:20px}.u.big .rg2 div:nth-child(2) b{font-size:26px}
+.hlpb{display:grid;gap:6px;width:100%}.hlpb .chip{justify-self:start}
+@media (max-width:760px){.rg2{grid-template-columns:1fr!important}}
+.pas{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pas span{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--sub);opacity:.6}.pas span.on{opacity:1;color:#fff;background:#2fae5a;border-color:#2fae5a}
+.rg.phy div,.rg.mag div{background:#1c1a24;border-color:#3a3646}.rg.phy span,.rg.mag span{color:#a49cb0}
+.rg.phy b,.rg.phy div:nth-child(2) b{color:#fff;text-shadow:0 0 6px #ffffff55}
+.rg.mag b,.rg.mag div:nth-child(2) b{color:#c58bff;text-shadow:0 0 6px #b06cff66}
+.lt li .d.phy{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}.lt li .d.mag{color:#b779ff;text-shadow:0 0 2px #2a1040}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:start}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:10px}
+.u.big .chip.bst{width:140px;min-height:44px;border-radius:999px;font:italic 900 17px/1 system-ui;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#fff,#d9d9df);color:#3a3a48;border:2px solid #b9b9c6}
+.u.big .chip.bst.on{background:linear-gradient(#ffe27a,#f5a623);color:#5a3200;border-color:#fff;box-shadow:0 0 0 3px #f5a62366}
+.bstars{display:flex;gap:3px}.bstars i{width:11px;height:11px;transform:rotate(45deg);background:#fff;border:1.5px solid #8a8a98}.bstars i.f{background:#e8457f;border-color:#fff}.bstars i.x{opacity:.25}
+.u.big .chip.rk{position:relative;width:118px;height:118px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle at 50% 40%,#fff,#e4e2e8);border:3px solid #cfcdd6;color:#3a3230;box-shadow:0 3px 8px #0005}
+.u.big .chip.rk.on{border-color:#fff;box-shadow:0 0 0 4px #ff9cc0,0 0 18px #ff5f8f}
+.u.big .chip.rk:disabled{filter:grayscale(.9);opacity:.45}
+.rc{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900;text-shadow:0 1px 2px #0006;border:2px solid #fff}
+.rc0{background:radial-gradient(#e0414f,#a5141f)}.rc1,.rc2{background:radial-gradient(#ff8a3c,#d8481a)}.rc3{background:radial-gradient(#4fb6a8,#1d6f6a)}
+.rw{position:absolute;right:6px;top:10px;width:24px;height:24px;border-radius:5px;background:#2b2626;color:#ffd84a;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1px solid #ffd84a}
+.cp{font-size:12px;font-weight:900;background:#3a3436;color:#fff;border-radius:999px;padding:0 9px;line-height:18px}.cp.g{background:#1d6f6a}
+.rl{font-size:12.5px;font-weight:900;color:#3a3230;line-height:1}
+.rn{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--sub)}
+.sel{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);font:italic 900 13px/1 system-ui;color:#fff;background:linear-gradient(90deg,transparent,#e8457f);padding:4px 8px 4px 18px;letter-spacing:.06em;white-space:nowrap}
+.u.big .bcol .chip.rk{margin-bottom:14px}
+@media (max-width:760px){.bgrid{grid-template-columns:1fr}.bcol{flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1}.u.big .chip.rk{width:86px;height:86px}.rc{width:38px;height:38px;font-size:14px}.sel{display:none}.u.big .chip.bst{width:100%}}
+.bacts{display:grid;gap:6px}.bact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 10px}.bact .chip{min-height:34px;padding:3px 10px;font-size:12.5px}.bact .ei{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}.bact .ni{width:5.5em}
+.btg{gap:6px}.btg .chip{min-height:34px;font-size:12.5px}
+.tl li.ko{opacity:.35;filter:grayscale(1)}
+.mini .hp i{background:linear-gradient(90deg,#7be08a,#2fae5a)}
+.tl .thp{grid-column:2;height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}.tl .thp i{display:block;height:100%;background:#5fd47a}
+.tl li{grid-template-rows:auto auto auto}
+.hlp{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:10px 16px;align-items:start;margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px}
+#hedit .sth{grid-column:1/-1}
+#hedit{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}
+.sti .ei .ni{min-width:5.2em}
+.sti .ei span{white-space:nowrap}
+@media (max-width:760px){.hlp{grid-template-columns:1fr}}
+.swr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:13px;font-weight:700;color:var(--sub)}
+.swb{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px!important;min-height:40px}.swb .sf,.swb .noimg{width:32px;height:32px;border-radius:50%;object-fit:cover;font-size:9px}
+#front{grid-template-columns:1fr!important}
+.u.big{padding:16px 18px}
+.u.big .uh .uf,.u.big .uh .noimg{width:110px;height:110px;border-radius:14px}
+.u.big .uh .nm{font-size:22px}.u.big .uh .meta{font-size:13.5px}
+.u.big .row{font-size:15px}.u.big .pips.bp span{width:18px;height:18px}
+.u.big .mini{grid-template-columns:3.4em minmax(0,1fr) 5em;font-size:13.5px}.u.big .mini .bar{height:12px}
+.u.big .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.u.big .chip.ak{touch-action:manipulation;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;min-height:76px;padding:6px;font-size:15px;line-height:1.25;text-align:center}
+.u.big .chip.ak small{font-size:11px;font-weight:700;opacity:.8}
+.u.big .burst{font-size:14px;gap:8px;margin-top:10px}.u.big .burst .chip{min-height:44px;min-width:64px;font-size:14px}
+.u.big .pre{font-size:16px;margin-top:12px}.u.big .eff{font-size:14px;padding:8px 12px}
+.u.big .rg b{font-size:22px}.u.big .rg div:nth-child(2) b{font-size:28px}.u.big .rg span{font-size:12.5px}
+@media (max-width:760px){.u.big .acts{grid-template-columns:repeat(2,minmax(0,1fr))}.u.big .uh .uf,.u.big .uh .noimg{width:80px;height:80px}.u.big .uh .nm{font-size:18px}}
+.pips span.p{background:var(--pink);animation:gblink 1s ease-in-out infinite alternate}.pips span.q{background:#ff9cc0;opacity:.55}
+@keyframes gblink{from{opacity:1}to{opacity:.35}}
+.gpv{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}.gpv b{color:var(--pink);font-size:15px}
+.lg{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg.p{background:var(--pink)}.lg.q{background:#ff9cc0;opacity:.55}
+.eff{font-size:12.5px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px}
+.skl{margin-top:8px}.skl summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--navy);min-height:30px;display:flex;align-items:center}
+.skl ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.skl li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.55}
+.skl li b{color:var(--navy)}.skl .sm{display:block;font-size:11.5px;color:var(--sub)}
+.cd{aspect-ratio:1/1;width:100%;max-width:170px;margin:0 auto}
+.cd .lv{bottom:22px}.cd .lv b{font-size:19px}.cd .rar{font-size:17px}.sty i{width:21px;height:21px;font-size:11px}
+.slot .ldb{max-width:170px;margin:0 auto}
+.sti{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:4px}
+.sti .ei{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;background:light-dark(#ece8e4,#1c1a23);border-radius:999px;padding:2px 2px 2px 10px}
+.sti .ei span{font-size:12px;font-weight:900;color:var(--ink)}
+.sti .ei .ni{margin:0;min-height:32px;border-radius:999px;text-align:right;padding:2px 12px;font-size:15px;font-weight:700;border-width:1px}
+.sth{margin-top:8px!important;padding-top:6px;border-top:1px dashed var(--line)}
+.sti .lvs .ei{background:none;padding:0}
+.bpsel .chip{min-width:30px}
+
+.bl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}
+.tl{position:sticky;top:8px;background:linear-gradient(180deg,#5a0c1c,#2a0610);color:#fff;border-radius:16px;padding:10px 8px;border:1px solid #7a2232}
+.tl .th{display:flex;align-items:baseline;justify-content:center;gap:8px;font-weight:900;letter-spacing:.08em}.tl .th b{font-size:24px}
+.tl ol{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-left:2px solid #ffffff66;display:grid;gap:5px}
+.tl li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;align-items:center;background:#ffffff14;border:1.5px solid #8fb4ff88;border-radius:6px;padding:3px}
+.tl li::before{content:"";position:absolute;left:-21px;top:50%;width:10px;height:10px;transform:translateY(-50%) rotate(45deg);background:#5aa0ff;border:1.5px solid #fff}
+.tl li.now{border-color:#fff;background:#ffffff33;box-shadow:0 0 0 2px #ff9cc0}.tl li.now::before{background:#ff5f8f}
+.tl li.dn{opacity:.4}
+.tl li.dg,.tl .nxt li.dg{opacity:1;border-color:#ff4d5e;background:linear-gradient(90deg,#d0142e 0%,#ff3b4fcc 45%,#ff3b4f33 100%);box-shadow:0 0 12px #ff2a44cc,inset 0 0 8px #ffffff33;animation:dgp 1.1s ease-in-out infinite}
+.tl li.dg::before{width:14px;height:14px;left:-23px;background:#fff;border-color:#ff2a44;box-shadow:0 0 6px #fff,0 0 14px #ff2a44,0 0 22px #ff2a44}
+.tl li.dg .tf{border:1.5px solid #ffb3bd}
+.tl .dgt{font-size:15px;font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;text-shadow:0 0 4px #ff2a44,0 1px 0 #7a0010;overflow:visible}
+.tl li.dg .ts{opacity:.95;color:#ffe3e6}
+@keyframes dgp{50%{box-shadow:0 0 20px #ff2a44,inset 0 0 10px #ffffff55}}
+@media (max-width:760px){.tl .dgt{font-size:10px;letter-spacing:0}}
+.tl .tf{grid-row:1/3;width:44px;height:44px;border-radius:4px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;background:#9db8e8;color:#fff;text-align:center;line-height:1.1}
+.tl .tf.boss{background:#3a1018;border:1px solid #ff7a9a}
+.tl .tn{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl .ts{font-size:10.5px;opacity:.8}
+.tl .nx{margin-top:10px;font-size:12px;font-weight:900;letter-spacing:.3em;opacity:.85}.tl .nxt li{opacity:.75}
+.uh{display:flex;gap:8px;align-items:center}.uh .uf,.uh .noimg{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:#9db8e8;font-size:11px}
+.us{font-size:11px;font-weight:900;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--sub)}.us.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.u.cur{border:2px solid var(--pink);box-shadow:0 0 0 3px #e8457f33}.u.done{opacity:.6}
+@media (max-width:760px){.bl{grid-template-columns:1fr}.tl{position:static}.tl ol{display:flex;overflow-x:auto;border-left:0;padding:0;gap:5px}.tl li{flex:none;width:64px;grid-template-columns:1fr;grid-template-rows:auto}.tl li::before{display:none}.tl .tf{grid-row:auto;width:100%;height:auto;aspect-ratio:1}.tl .ts{display:none}.tl .tn{font-size:10px;text-align:center}}
+.ocr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}.ocr.hide{display:none}.ocrb{display:inline-flex;align-items:center;cursor:pointer}.ocr .meta{font-size:12.5px;color:var(--sub)}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:14px;font-weight:700}
+.lbar .lbl{background:#7d4bb5;color:#fff;border-radius:999px;padding:2px 12px;font-size:12.5px}
+.lbar em{font-style:normal;color:#f08a00}
+.tm{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.slot{scroll-snap-align:start;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.slot.isl{border-color:#a678d8;box-shadow:0 0 0 2px #a678d855}
+.pos2{font-size:11.5px;font-weight:900;color:var(--sub);text-align:center}
+.cd{position:relative;display:block;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#9fd0ff,#5a8be0);border:2px solid #c9d3e6;cursor:pointer}
+.cd.ssr{border-color:#f3c34a}.cd.sr{border-color:#c8ccd6}.cd.r{border-color:#d9a27a}
+.cart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.noimg{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;text-shadow:0 1px 3px #0006}
+.csel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;background:none}
+.tap{display:block;text-align:center;font-size:11.5px;color:var(--sub);margin-top:-2px}
+.hbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:3px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);padding:6px 10px;min-height:56px;cursor:pointer}
+.hbtn .hart,.hbtn .noimg{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#9db8e8;font-size:11px}
+.hbtn b{display:block;font-size:14px}.hbtn small{display:block;font-size:11.5px;color:var(--sub)}
+.pk{position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.pk.hide{display:none!important}
+.pkb{background:var(--card);width:min(760px,100%);max-height:88vh;border-radius:18px 18px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
+@media (min-width:760px){.pk{align-items:center}.pkb{border-radius:18px}}
+.pkh{display:flex;align-items:center;gap:10px}.pkh b{font-size:16px;color:var(--navy)}.pkh .btn{margin-left:auto}
+#pkq{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--soft);font-size:16px;min-height:44px}
+.pkf{display:grid;gap:6px}.pkf .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.pkf .chip{flex:none;min-height:34px;padding:3px 11px;font-size:12.5px}
+.pkg{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:2px}
+.pki{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.pim{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;border:2px solid #c9d3e6;background:#9db8e8}
+.pim.ssr{border-color:#f3c34a}.pim.r{border-color:#d9a27a}
+.pimg{width:100%;height:100%;object-fit:cover;display:block}
+.prr{position:absolute;left:3px;top:2px;font:italic 900 12px/1 system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.pst{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1px solid #fff}
+.ptg{position:absolute;left:0;right:0;bottom:0;background:#26305ccc;color:#fff;font-size:10.5px;font-weight:700;text-align:center}
+.pki.cur .pim{box-shadow:0 0 0 3px var(--pink)}
+.pnm{font-size:11px;line-height:1.3;text-align:center;color:var(--ink)}
+.pki.out .pim{display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:#9a8f8a}
+.pki:focus-visible{outline:3px solid #ff9cc0;outline-offset:2px;border-radius:10px}
+.rar{position:absolute;left:5px;top:3px;font:italic 900 20px/1 system-ui;color:#ffd84a;-webkit-text-stroke:1px #7a4a00;text-shadow:0 2px 0 #7a4a00}
+.cd.sr .rar{color:#eef1f6;-webkit-text-stroke-color:#5b6170;text-shadow:0 2px 0 #5b6170}.cd.r .rar{color:#ffcfa8;-webkit-text-stroke-color:#7a3f1a;text-shadow:0 2px 0 #7a3f1a}
+.sty{position:absolute;right:4px;top:4px;display:flex;gap:2px}
+.ic{width:1.5em;height:1.5em;vertical-align:middle;display:inline-block;flex:none;object-fit:contain}.ic.sq{border-radius:3px}.ict{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .25em;border-radius:4px;background:#7b3fc4;color:#fff;font-weight:900;font-size:.8em;vertical-align:middle}
+.sty .ic{width:26px;height:26px;filter:drop-shadow(0 1px 1px #0008)}.cd .sty .ic{width:22px;height:22px}
+.pst.pi{background:none;border:0;width:22px;height:22px}.pst.pi .ic{width:22px;height:22px;filter:drop-shadow(0 1px 1px #0008)}
+.rc{gap:1px}.rc .rci{width:46%;height:46%;font-size:11px;box-shadow:0 0 0 1px #fff8}
+.sty i{font-style:normal;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;border:1.5px solid #fff}
+.lv{position:absolute;left:5px;bottom:24px;color:#fff;font-weight:900;font-size:12px;text-shadow:0 0 3px #000,0 0 2px #000}.lv b{font-size:22px}
+.ldp{position:absolute;right:4px;bottom:26px;background:#8a55c8;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;border:1.5px solid #fff}
+.cnm{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-size:11.5px;font-weight:700;text-align:center;padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sups{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sp{position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#d8e7ff,#9db8e8);border:1.5px solid var(--line);cursor:pointer}
+.sp .sart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sp .noimg{font-size:12px}
+.sp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.spl{position:absolute;left:3px;top:2px;font:italic 900 11px/1 system-ui;color:#fff;text-shadow:0 0 3px #000}
+.ldb{width:100%;min-height:34px;font-size:12px}
+.sti{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+@media (min-width:1100px){#setup .g{grid-template-columns:repeat(6,minmax(0,1fr))}.units{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{padding:10px}.pn{padding:18px}}
+.bpsel{display:flex;flex-wrap:wrap;gap:4px}.bpsel .chip{min-height:32px;min-width:32px;padding:2px 8px;font-size:12.5px}
+.sth{grid-column:1/-1;font-size:11.5px;font-weight:900;color:var(--navy);margin-top:2px}
+.ei.chg .ni{border-color:var(--pink);background:light-dark(#fff1f6,#3a2430)}
+.lvs{grid-column:1/-1;display:grid;gap:5px}
+.lvs .ei{display:grid;grid-template-columns:3.6em minmax(0,1fr);align-items:center;gap:6px}
+.lvs .ei span{font-size:12px}
+.lvsel{display:block;width:100%;margin:0;padding:4px 8px;font-size:15px;font-weight:700;min-height:38px}
+.amr{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--sub);line-height:1.6}.amr b{color:var(--pink);font-size:13px}
+.rsb{grid-column:1/-1;min-height:32px;font-size:12px}
+@media (max-width:760px){.tm{grid-template-columns:repeat(5,minmax(156px,44vw))}}
+.rg,.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rg div,.tot div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 8px;text-align:center}
+.rg span,.tot span{display:block;font-size:11px;color:var(--sub)}
+.rg b{font-size:15px;color:var(--pink)}.tot b{font-size:17px;color:var(--navy)}
+.rg div:nth-child(2) b{font-size:17px}
+.sumu{background:light-dark(#fff4f8,#2d2230)}
+.ni{width:4.6em;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--card);min-height:36px;font-size:16px}
+.ed{margin-top:8px}.ed summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--navy);min-height:32px;display:flex;align-items:center}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-top:4px}
+.ei{display:block;font-size:11px;color:var(--sub);font-weight:700}.ei .ni{display:block;width:100%;margin-top:2px}
+.eh{grid-column:1/-1;font-size:11.5px;font-weight:900;color:var(--navy);margin-top:4px}
+.lt li .r{font-size:11.5px;color:var(--sub);margin-left:2px}
+.back .u{flex-wrap:wrap}
+
+/* ---- スマホ ---- */
+@media (max-width:760px){
+ .top{padding:12px 12px 10px}.top h1{font-size:22px}.top p{font-size:12px}
+ .wrap{padding:10px 8px 90px}
+ .pn{padding:10px;border-radius:14px;margin-bottom:10px}
+ .bname b{font-size:15px}.bico{width:40px;height:40px;border-radius:9px}.bname .tag{font-size:11px;padding:1px 8px}
+ .dmgt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 12px;min-width:0}
+ .dmgt .dv{font-size:24px}.dmgt .dl{width:100%}
+ .boss{gap:6px}.boss .row{font-size:12px;gap:4px 10px}
+ .pips span{width:9px;height:9px;border-radius:2px}.pips.bp span{width:12px;height:12px}
+ .gpv{font-size:12px;gap:2px 10px}.gpv b{font-size:13px}
+ .hpp{font-size:12px}.hpp b{font-size:13px}.hpb{height:13px}
+ .btg .chip{min-height:32px;font-size:11.5px;padding:2px 9px}
+ .tl{padding:8px;border-radius:12px}.tl .th{justify-content:flex-start}.tl .th b{font-size:20px}
+ .tl .nx,.tl .nxt{display:none}
+ .tl li{width:56px;padding:2px}.tl .thp{grid-column:auto}
+ #frH{font-size:14px;margin-bottom:6px}
+ .u.big{padding:10px}
+ .u.big .uh .uf,.u.big .uh .noimg{width:60px;height:60px;border-radius:10px}
+ .u.big .uh .nm{font-size:16px}.u.big .uh .meta{font-size:11.5px}
+ .pas span{font-size:10.5px}
+ .u.big .row{font-size:13px}.u.big .mini{grid-template-columns:3em minmax(0,1fr) 4.6em;font-size:12px;margin:4px 0}.u.big .mini .bar{height:9px}
+ .bgrid{gap:10px}
+ .bcol{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 6px;justify-items:center}
+ .u.big .chip.bst{grid-column:1/-1;width:100%;min-height:40px;font-size:15px}
+ .u.big .chip.rk{width:100%;max-width:84px;height:auto;aspect-ratio:1;margin-bottom:18px!important;border-width:2px}
+ .u.big .bcol .chip.rk{margin-bottom:18px}
+ .rc{width:58%;height:auto;aspect-ratio:1;font-size:13px}
+ .rl{font-size:10px}.cp{font-size:10px;padding:0 6px;line-height:15px}
+ .rw{width:18px;height:18px;font-size:10px;right:2px;top:4px}
+ .rn{bottom:-16px;font-size:10px;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+ .u.big .pre{font-size:13.5px;margin-top:6px}.u.big .eff{font-size:12.5px;padding:6px 10px}
+ .rg2{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+ .rg2 div{padding:3px 4px}.rg2 span{font-size:10px!important;line-height:1.3}
+ .u.big .rg2 b,.rg2 b{font-size:13px}.u.big .rg2 div:nth-child(2) b{font-size:19px}
+ .rg2 b small{display:block;height:0;overflow:hidden}
+ .swr{font-size:12px}.swb{min-height:36px}
+ #battle .btns{position:sticky;bottom:0;z-index:30;margin:10px -10px -10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);border-radius:0 0 14px 14px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+ #battle .btns .btn{min-height:48px;padding:6px 8px;font-size:14px}
+ .hlpb .chip{font-size:12px;white-space:normal;text-align:left}
+ #fx{top:22%}
+ .fxp b{font-size:48px}.fxp.brk b{font-size:56px}.ft.br{font-size:42px}.ft{font-size:20px}.fh b{font-size:28px!important}
+ .lt ol{font-size:12px;padding-left:22px}.lt h3{font-size:12px;flex-wrap:wrap}
+ .gbody{padding:6px}.gl{font-size:12px;padding:5px 10px 5px 8px}.gv{font-size:15px}
+ .gtop,.gbot{font-size:13px;padding:6px 10px}
+ .myph b{width:100%}
+}
+@media (max-width:380px){.bcol{grid-template-columns:repeat(4,minmax(0,1fr))}.rl{display:none}#battle .btns{grid-template-columns:1fr 1fr 1fr}}
+</style>
+<nav class="stt" aria-label="シノネクお役立ちツール">
+  <div class="stt-in"><a class="stt-brand" href="../">シノネク<b>お役立ちツール</b></a><div class="stt-tabs"><a href="../damage/">ダメージ計算</a><a href="../medal/">限界突破</a><a href="../card/">カード一覧</a><a href="../ranking/">ランキング</a><a href="../boss/">ボス</a><a href="./" class="on" aria-current="page">バトル</a></div></div>
+</nav>
+<header class="top"><h1>バトルシミュレーター</h1><p>ボスと編成を選び、1手ずつ技を選んで戦えます。見つけたTLはみんなと共有できます</p></header>
+<div class="wrap" id="wrap">
+<nav class="tabs" role="tablist"><button type="button" role="tab" class="tab on" data-tab="main" aria-selected="true">バトル</button><button type="button" role="tab" class="tab" data-tab="tl" aria-selected="false">みんなのTL</button></nav>
+<section id="tabTL" class="hide">
+ <div class="pn" id="tlIdx"><h2>みんなのTL</h2><div class="fbs" id="tlBoss" role="group" aria-label="ボスで絞り込む"></div>
+  <label class="f tls">並び順<select id="tlSort"><option value="new">新しい順</option><option value="tot">総ダメージ（スコア）が高い順</option><option value="one">一撃が高い順</option><option value="fast">撃破が早い順</option></select></label>
+  <div id="tlList" class="pcs" aria-live="polite"></div></div>
+ <div class="pn hide" id="tlDet"></div>
+</section>
+<div id="tabMain">
+<section class="pn" id="setup">
+  <h2>ボス</h2>
+  <div class="g">
+    <label class="f bsl">ボス<span class="bslw"><img id="bimgS" class="bico s" alt=""><select id="bsel"></select></span></label>
+    <label class="f">HP<input id="bhp" type="number" inputmode="numeric"></label>
+    <label class="f">ガード<input id="bg" type="number" inputmode="numeric"></label>
+    <label class="f">物攻<input id="bpa" type="number" inputmode="numeric"></label>
+    <label class="f">術攻<input id="bma" type="number" inputmode="numeric"></label>
+    <label class="f">物防<input id="bpd" type="number" inputmode="numeric"></label>
+    <label class="f">術防<input id="bmd" type="number" inputmode="numeric"></label>
+    <label class="f">速度<input id="bsp" type="number" inputmode="numeric"></label>
+  </div>
+  <div class="raidrow"><label class="f" style="margin-bottom:4px">バトルの種類</label><div class="chips" id="bmode"></div><label class="f tlim">ターン上限<input id="btl" type="number" inputmode="numeric" min="1" max="99"></label><span class="meta" id="bmodeN"></span></div>
+  <div style="margin-top:10px"><label class="f" style="margin-bottom:4px">弱点</label><div class="chips" id="bw"></div></div>
+  <div style="margin-top:10px"><label class="f" style="margin-bottom:4px">行動（奇数ターンは行動1、偶数ターンは行動2。<b id="bsecN">4</b>回目の行動が秘伝に変わる。ブレイクすると数え直しで、解除後の行動から数え直す。ブレイク中は動かない）</label><div class="bacts" id="bat"></div></div>
+
+  <h2 style="margin-top:16px">編成</h2>
+  <div class="gm">
+   <div class="gtop"><span class="lbl">リーダースキル</span><span id="ltext"></span></div>
+   <div class="gbody"><div class="tm" id="team"></div><div class="hcol" id="hcol"><div class="tile"><div class="pos2">助っ人</div><label class="cd hcd" id="helper"></label><span class="tnm" id="hnm"></span></div><div class="ed" id="hedit"></div></div></div>
+   <div class="gbot"><span class="lbl g">助っ人スキル</span><span id="htext"></span></div>
+  </div>
+
+  <div class="btns"><button class="btn" id="start" type="button">バトル開始</button><span id="stMsg" class="meta" role="alert"></span></div>
+  <p class="note">ステータス欄には、ゲームの編成画面の値（サポート・装備込み、リーダー・助っ人スキルなし）を見ながら入れてください。最初はLv最大・武器ありの目安の値が入っています。リーダー・助っ人スキルとお守りのパッシブは、バトル開始時に自動でかかります。入力した内容は保存されず、タブを閉じると消えます。</p>
+</section>
+
+<div class="pk hide" id="pk" role="dialog" aria-modal="true" aria-labelledby="pkt"><div class="pkb">
+  <div class="pkh"><b id="pkt">キャラを選ぶ</b><span id="pkn" class="meta"></span><button type="button" class="btn sub" id="pkx" style="min-height:40px;padding:6px 14px">閉じる</button></div>
+  <input id="pkq" type="search" placeholder="名前・衣装で探す（例：水着、サラ）" aria-label="キャラ名で探す">
+  <div id="pkf" class="pkf"></div>
+  <div id="pkg" class="pkg"></div>
+</div></div>
+<div id="fx" aria-hidden="true"></div>
+<section class="hide" id="battle">
+  <div class="plb hide" id="plBar"><div><b id="plT"></b><span id="plN" aria-live="polite"></span></div><div class="plbs"><button type="button" class="btn" id="plNext">1手進める</button><button type="button" class="btn sub" id="plAll">最後まで</button><button type="button" class="btn sub" id="plEnd">自分で操作する</button></div></div>
+  <div class="pn boss" id="bossP"></div>
+  <div class="bl"><aside class="tl" id="tl" aria-label="行動順"></aside><div class="pn" style="margin:0"><h2 id="frH">前衛</h2><div class="units" id="front"></div>
+    <div class="row" style="margin-top:10px" id="helpRow"></div>
+    <div class="btns"><button class="btn" id="go" type="button">行動する</button><button class="btn sub" id="undo" type="button">1手戻す</button><button class="btn sub" id="reset" type="button">編成に戻る</button></div>
+  </div></div>
+  <div class="pn"><h2>後衛（行動中のキャラ・戦闘不能のキャラと入れ替えられます。1ターンに3回まで）</h2><div class="back" id="backP"></div><p class="note" id="swapNote"></p></div>
+  <div class="pn"><h2>ログ</h2><div class="log" id="log"></div></div>
+</section>
+</div>
+</div>
+<footer class="sfoot">シノビNEXUS -閃乱カグラ- の非公式ツールです。計算結果は目安で、実際のゲームと異なる場合があります。<br>作者：<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw</a></footer>
+<div class="pk hide" id="pf" role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="pkb pfb"><div class="pkh"><b id="pfH">TLを投稿する</b><button type="button" class="btn sub" id="pfX">閉じる</button></div>
+ <p class="sbest" id="pfS"></p>
+ <label class="f">タイトル（40文字まで）<input id="pfTitle" maxlength="40" placeholder="例：響リーダー 総ダメージ狙い"></label>
+ <label class="f">投稿者名（20文字まで）<input id="pfName" maxlength="20" autocomplete="nickname"></label>
+ <label class="f">メモ（400文字まで・なくてもOK）<textarea id="pfMemo" maxlength="400" rows="4" placeholder="立ち回りのコツ、代わりのキャラなど"></textarea></label>
+ <label class="f" id="pfC">合言葉（はじめの1回だけ）<input id="pfCode" maxlength="40" autocomplete="off"></label>
+ <p class="note">編成・ステータス・手順と、上の内容がだれでも見られる形で公開されます。</p>
+ <div class="btns"><button type="button" class="btn" id="pfGo">投稿する</button><span class="meta" id="pfMsg" role="status"></span></div></div></div>
+<script>
+{
+const RAW=[["紅姫(忍転身)","SR","陽","悪","秘立蛇女子学園","陽スタイルの物攻を15％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["蛇腹舞","斬",20,"単体ダメージ/盾ダメージ+1"],["蛇閃穿","斬",30,"全体ダメージ"],["陰の型・篠蛇","斬",0,"全体ダメージ/盾ダメージ+2"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[442,73,383,307,99,74,54,9],[477,73,408,307,99,74,54,9],[[50],[100,110,120,130],[85,90,100,110],[145,160,175,185]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["嘉神(忍転身)","SR","閃","悪","秘立蛇女子学園","閃スタイルの物攻と術攻を10％アップ",[["通常攻撃","突",0,"単体ダメージ"],["根音「雀蜂」","突",20,"単体ダメージ/物防-20%(2T)"],["根音「鈴鳴」","突",30,"全体ダメージ/物防-20%(2T)"],["和音「啄木鳥」","突",0,"全体ダメージ/中確率で毒(3T)"]],["体力が最大の時｜自身が受ける物攻ダメージ-10%"],[504,93,301,279,103,103,67,9],[539,103,301,279,103,103,67,9],[[50],[105,115,125,135],[80,90,95,105],[175,190,210,225]],[[80,110,150],[[120,135,185],[130,150,200],[145,165,220],[155,180,240]],[[95,110,135],[105,120,150],[115,135,165],[125,145,175]]]],["凪(忍転身)","SR","絢","悪","秘立蛇女子学園","絢スタイルの忍気を15％アップ",[["通常攻撃","打",0,"単体ダメージ"],["Blau Schlag","打",20,"単体ダメージ/自身の物防+20%(2T)"],["Weiss Wand","打",30,"全体ダメージ/挑発(2T)"],["verprügeln","打",0,"単体ダメージ/物攻-20%(2T)"]],["体力が最大の時｜自身が受ける術攻ダメージ-10%"],[742,82,286,280,154,99,54,7],[792,82,286,280,161,99,54,7],[[50],[85,95,105,115],[60,65,70,80],[415,460,500,540]],[[80,110,150],[[100,115,150],[110,125,165],[120,135,180],[125,145,195]],[[75,90,115],[80,100,130],[90,110,140],[95,120,150]]]],["胡桃(忍転身)","SR","繚","悪","秘立蛇女子学園","繚スタイルの物攻を15％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["砕けちまえ！","裂",20,"単体ダメージ/盾ダメージ+1"],["潰してやんよ！","裂",30,"全体ダメージ"],["ブチ抜くぜ！！！","裂",0,"単体ダメージ/盾ダメージ+3"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[446,73,379,303,99,74,41,10],[481,73,404,303,99,74,41,10],[[50],[100,110,120,130],[85,90,100,110],[235,260,280,305]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["響(忍転身)","SR","閃","悪","秘立蛇女子学園","閃スタイルの物攻を15％アップ",[["通常攻撃","突",0,"単体ダメージ"],["ラピッドショット","突",20,"単体ダメージ/自身の物攻+20%(2T)"],["ワインドショット","突",30,"全体ダメージ/味方前列の物攻+10%(2T)"],["バウンサーバレット","突",0,"全体ダメージ/味方前列の物攻+20%(2T)"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[507,90,297,275,103,103,81,11],[542,100,297,275,103,103,81,11],[[50],[85,95,105,115],[55,65,70,75],[125,140,150,165]],[[80,110,150],[[100,115,150],[110,125,165],[120,135,180],[125,145,195]],[[65,80,95],[75,85,105],[80,95,115],[85,105,125]]]],["祈(忍転身)","SR","陽","無","輝立天翔学院","陽スタイルの物攻を15％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["翠翔","斬",20,"単体ダメージ"],["翠閃","斬",30,"全体ダメージ"],["天華一閃","斬",0,"全体ダメージ"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[503,81,351,275,99,74,54,8],[538,81,376,275,99,74,54,8],[[50],[110,120,130,140],[85,90,100,110],[210,230,250,275]],[[80,110,150],[[125,140,190],[135,155,205],[145,170,225],[160,185,245]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["橙華(忍転身)","SR","陽","無","輝立天翔学院","陽スタイルの物攻と術攻を10％アップ",[["通常攻撃","斬・術",0,"単体ダメージ"],["火華","斬・術",20,"単体ダメージ/術防-20%(2T)"],["燕落","斬・術",30,"全体ダメージ/術防-20%(2T)"],["火離流・火燕返","斬・術",0,"全体ダメージ/中確率で火傷(3T)"]],["体力が最大の時｜自身が受ける物攻ダメージ-10%"],[530,85,288,305,99,103,68,8],[565,95,288,305,99,103,68,8],[[50],[105,115,125,135],[80,90,95,105],[175,190,210,225]],[[80,110,150],[[120,135,185],[130,150,200],[145,165,220],[155,180,240]],[[95,110,135],[105,120,150],[115,135,165],[125,145,175]]]],["サラ(忍転身)","SR","繚","無","輝立天翔学院","繚スタイルの術攻を15％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["桜舞","裂・術",20,"単体ダメージ/盾ダメージ+1"],["光蝶乱","裂・術",30,"全体ダメージ"],["天之川","裂・術",0,"単体ダメージ/盾ダメージ+3"]],["自身が状態異常の時｜自身の与える術攻ダメージ+10%"],[446,73,303,379,74,99,47,10],[481,73,303,404,74,99,47,10],[[50],[100,110,120,130],[85,90,100,110],[235,260,280,305]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["藍染(忍転身)","SR","繚","無","輝立天翔学院","繚スタイルの物攻を15％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["旋風刃","裂",20,"単体ダメージ"],["疾風車","裂",30,"全体ダメージ"],["暗刃・双輪","裂",0,"全体ダメージ"]],["体力が最大の時｜自身の与える物攻ダメージ+10%"],[500,82,355,279,99,74,41,12],[535,82,380,279,99,74,41,12],[[50],[110,120,130,140],[85,90,100,110],[210,230,250,275]],[[80,110,150],[[125,140,190],[135,155,205],[145,170,225],[160,185,245]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["刃霧(忍転身)","SR","絢","無","輝立天翔学院","絢スタイルの物攻を15％アップ",[["通常攻撃","打",0,"単体ダメージ"],["お邪魔しま～す！","打",20,"単体ダメージ/盾ダメージ+1"],["柿爆弾！","打",30,"全体ダメージ"],["いくぜホームラン！","打",0,"単体ダメージ/盾ダメージ+3"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[434,73,385,308,99,73,51,9],[469,73,410,308,99,73,51,9],[[50],[100,110,120,130],[85,90,100,110],[235,260,280,305]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["煌(忍転身)","SR","閃","善","死塾月閃女学館","閃スタイルの体力を15％アップ",[["通常攻撃","突",0,"単体ダメージ"],["テンペスタ","突",20,"単体ダメージ/自身の物防+20%(2T)"],["ラーフィカ","突",30,"単体ダメージ/味方前列の体力+10%"],["トレンツィアーレ","突",0,"全体ダメージ/味方前列の体力+20%"]],["体力が最大の時｜自身が受ける物攻ダメージ-10%"],[618,105,284,262,99,99,63,7],[668,112,284,262,99,99,63,7],[[50],[85,95,105,115],[80,90,95,105],[90,100,105,115]],[[80,110,150],[[100,115,150],[110,125,165],[120,135,180],[125,145,195]],[[90,105,140],[100,115,155],[110,125,165],[115,135,180]]]],["比良坂(忍転身)","SR","陰","善","死塾月閃女学館","陰スタイルの術攻を15％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["ソンブル","特・術",20,"単体ダメージ"],["オブスキュラ","特・術",30,"全体ダメージ"],["ティレノワール","特・術",0,"全体ダメージ"]],["体力が最大の時｜自身の与える術攻ダメージ+10%"],[489,82,280,356,73,99,44,11],[524,82,280,381,73,99,44,11],[[50],[110,120,130,140],[85,90,100,110],[210,230,250,275]],[[80,110,150],[[125,140,190],[135,155,205],[145,170,225],[160,185,245]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["月光(忍転身)","SR","陰","善","死塾月閃女学館","陰スタイルの体力を15％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["爪闇舞","特・術",20,"単体ダメージ/自身の術防+20%(2T)"],["リフレクションバースト","特・術",30,"単体ダメージ/味方前列の体力+10%"],["サンライズバースト","特・術",0,"全体ダメージ/味方前列の体力+20%"]],["体力が最大の時｜自身が受ける術攻ダメージ-10%"],[606,105,263,288,98,95,64,7],[656,112,263,288,98,95,64,7],[[50],[85,95,105,115],[80,90,95,105],[90,100,105,115]],[[80,110,150],[[100,115,150],[110,125,165],[120,135,180],[125,145,195]],[[90,105,140],[100,115,155],[110,125,165],[115,135,180]]]],["閃光(忍転身)","SR","絢","善","死塾月閃女学館","絢スタイルの物攻を15％アップ",[["通常攻撃","打",0,"単体ダメージ"],["旋滅","打",20,"単体ダメージ"],["百烈翔","打",30,"全体ダメージ"],["破邪閃巧砲","打",0,"全体ダメージ"]],["体力20%以下の時｜自身の与える物攻ダメージ+10%"],[489,82,356,280,99,73,48,11],[524,82,381,280,99,73,48,11],[[50],[110,120,130,140],[85,90,100,110],[210,230,250,275]],[[80,110,150],[[125,140,190],[135,155,205],[145,170,225],[160,185,245]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["久遠(忍転身)","SR","繚","善","死塾月閃女学館","繚スタイルの術攻を15％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["アクロキャット","裂・術",20,"単体ダメージ/自身の術攻+20%(2T)"],["キャットスクラッチ","裂・術",30,"全体ダメージ/味方前列の術攻+10%(2T)"],["ニャルティメットスクランブル","裂・術",0,"全体ダメージ/味方前列の術攻+20%(2T)"]],["体力20%以下の時｜自身の与える術攻ダメージ+10%"],[493,93,280,302,103,103,85,9],[528,103,280,302,103,103,85,9],[[50],[85,95,105,115],[55,65,70,75],[125,140,150,165]],[[80,110,150],[[100,115,150],[110,125,165],[120,135,180],[125,145,195]],[[65,80,95],[75,85,105],[80,95,115],[85,105,125]]]],["久遠(練習着)","R","繚","善","死塾月閃女学館","繚スタイルの術攻を5％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["アクロキャット","裂・術",20,"単体ダメージ/術防-20%(2T)"],["キャットスクラッチ","裂・術",25,"全体ダメージ"],["キャットチェーンコンボ","裂・術",0,"全体ダメージ"]],["なし｜会心+10"],[310,38,176,188,64,59,44,5],[330,43,176,188,64,59,44,5],[[50],[90,100,110],[60,65,70],[185,200,220]],[[80,110,150],[[105,120,160],[115,130,175],[125,145,190]],[[70,85,100],[80,90,110],[85,100,120]]]],["久遠(制服)","R","陰","善","死塾月閃女学館","陰スタイルの術攻を5％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["アクロキャット","裂・術",20,"単体ダメージ/術防-20%(2T)"],["キャットスクラッチ","裂・術",25,"全体ダメージ"],["キャットチェーンコンボ","裂・術",0,"全体ダメージ"]],["なし｜体力+10%"],[310,38,176,188,63,63,45,5],[330,43,176,188,63,63,45,5],[[50],[90,100,110],[60,65,70],[185,200,220]],[[80,110,150],[[105,120,160],[115,130,175],[125,145,190]],[[70,85,100],[80,90,110],[85,100,120]]]],["閃光(練習着)","R","陽","善","死塾月閃女学館","陽スタイルの物攻を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["旋滅","打",20,"単体ダメージ"],["百烈翔","打",25,"全体ダメージ"],["撃烈天打","打",0,"単体ダメージ"]],["なし｜速度+10"],[288,38,225,176,59,44,31,6],[303,38,235,176,59,44,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["閃光(制服)","R","繚","善","死塾月閃女学館","繚スタイルの物攻を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["旋滅","打",20,"単体ダメージ"],["百烈翔","打",25,"全体ダメージ"],["撃烈天打","打",0,"単体ダメージ"]],["なし｜体力+10%"],[303,38,218,176,63,46,32,6],[318,38,228,176,63,46,32,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["月光(練習着)","R","陰","善","死塾月閃女学館","陰スタイルの体力を5％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["爪闇舞","特・術",20,"単体ダメージ/自身の術防+20%(2T)"],["リフレクションバースト","特・術",25,"全体ダメージ"],["サイレントクロー","特・術",0,"全体ダメージ"]],["なし｜体力+10%"],[411,51,157,181,64,95,34,3],[441,51,157,181,64,95,34,3],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["月光(制服)","R","陽","善","死塾月閃女学館","陽スタイルの体力を5％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["爪闇舞","特・術",20,"単体ダメージ/自身の術防+20%(2T)"],["リフレクションバースト","特・術",25,"全体ダメージ"],["サイレントクロー","特・術",0,"全体ダメージ"]],["なし｜体力+10%"],[394,51,166,188,63,95,31,4],[424,51,166,188,63,95,31,4],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["比良坂(練習着)","R","陰","善","死塾月閃女学館","陰スタイルの術攻を5％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["ソンブル","特・術",20,"単体ダメージ"],["オブスキュラ","特・術",25,"全体ダメージ"],["エリュプシヨン","特・術",0,"単体ダメージ"]],["なし｜会心+10"],[303,38,183,225,42,59,28,6],[318,38,183,235,42,59,28,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["比良坂(制服)","R","陽","善","死塾月閃女学館","陽スタイルの術攻を5％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["ソンブル","特・術",20,"単体ダメージ"],["オブスキュラ","特・術",25,"全体ダメージ"],["エリュプシヨン","特・術",0,"単体ダメージ"]],[],[303,38,176,218,46,63,31,6],[318,38,176,228,46,63,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["煌(練習着)","R","繚","善","死塾月閃女学館","繚スタイルの体力を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["テンペスタ","突",20,"単体ダメージ/自身の物防+20%(2T)"],["ラーフィカ","突",25,"全体ダメージ"],["ピオッジェッラ","突",0,"全体ダメージ"]],["なし｜速度+10"],[466,38,188,166,92,59,32,4],[496,38,188,166,97,59,32,4],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["煌(制服)","R","絢","善","死塾月閃女学館","絢スタイルの体力を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["テンペスタ","突",20,"単体ダメージ/自身の物防+20%(2T)"],["ラーフィカ","突",25,"全体ダメージ"],["ピオッジェッラ","突",0,"全体ダメージ"]],["なし｜体力+10%"],[466,38,188,166,90,63,31,4],[496,38,188,166,95,63,31,4],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["刃霧(練習着)","R","陰","無","輝立天翔学院","陰スタイルの物攻を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["お邪魔しま～す！","打",20,"単体ダメージ"],["柿爆弾！","打",25,"全体ダメージ"],["三段落ちだぜ～","打",0,"単体ダメージ"]],["なし｜体力+10%"],[254,38,245,194,59,44,31,6],[269,38,255,194,59,44,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["刃霧(制服)","R","繚","無","輝立天翔学院","繚スタイルの物攻を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["お邪魔しま～す！","打",20,"単体ダメージ"],["柿爆弾！","打",25,"全体ダメージ"],["三段落ちだぜ～","打",0,"単体ダメージ"]],["なし｜体力+10%"],[267,38,237,194,63,46,29,6],[282,38,247,194,63,46,29,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["藍染(練習着)","R","閃","無","輝立天翔学院","閃スタイルの物攻を5％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["旋風刃","裂",20,"単体ダメージ"],["疾風車","裂",25,"全体ダメージ"],["斬迅・朧断","裂",0,"単体ダメージ"]],["なし｜会心+10"],[325,38,207,169,64,48,26,6],[340,38,217,169,64,48,26,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["藍染(制服)","R","陰","無","輝立天翔学院","陰スタイルの物攻を5％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["旋風刃","裂",20,"単体ダメージ"],["疾風車","裂",25,"全体ダメージ"],["斬迅・朧断","裂",0,"単体ダメージ"]],["なし｜体力+10%"],[310,38,217,176,63,48,28,6],[325,38,227,176,63,48,28,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["サラ(練習着)","R","閃","無","輝立天翔学院","閃スタイルの術攻を5％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["桜舞","裂・術",20,"単体ダメージ"],["光蝶乱","裂・術",25,"全体ダメージ"],["華閃","裂・術",0,"単体ダメージ"]],["なし｜速度+10"],[274,38,198,239,44,59,29,6],[289,38,198,249,44,59,29,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["サラ(制服)","R","陰","無","輝立天翔学院","陰スタイルの術攻を5％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["桜舞","裂・術",20,"単体ダメージ"],["光蝶乱","裂・術",25,"全体ダメージ"],["華閃","裂・術",0,"単体ダメージ"]],["なし｜会心+10"],[274,38,191,232,48,63,31,6],[289,38,191,242,48,63,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["橙華(練習着)","R","絢","無","輝立天翔学院","絢スタイルの術攻を5％アップ",[["通常攻撃","斬・術",0,"単体ダメージ"],["火華","斬・術",20,"単体ダメージ/自身の術攻+20%(2T)"],["燕落","斬・術",25,"全体ダメージ"],["火離流・旭薙","斬・術",0,"全体ダメージ"]],["なし｜体力+10%"],[348,38,169,181,61,63,53,5],[368,43,169,181,61,63,53,5],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["橙華(制服)","R","閃","無","輝立天翔学院","閃スタイルの術攻を5％アップ",[["通常攻撃","斬・術",0,"単体ダメージ"],["火華","斬・術",20,"単体ダメージ/自身の術攻+20%(2T)"],["燕落","斬・術",25,"全体ダメージ"],["火離流・旭薙","斬・術",0,"全体ダメージ"]],["なし｜速度+10"],[333,38,181,190,59,63,54,4],[353,43,181,190,59,63,54,4],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["祈(練習着)","R","絢","無","輝立天翔学院","絢スタイルの物攻を5％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["翠翔","斬",20,"単体ダメージ"],["翠閃","斬",25,"全体ダメージ"],["殘凶","斬",0,"単体ダメージ"]],["なし｜会心+10"],[295,38,222,173,59,46,35,5],[310,38,232,173,59,46,35,5],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["祈(制服)","R","閃","無","輝立天翔学院","閃スタイルの物攻を5％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["翠翔","斬",20,"単体ダメージ"],["翠閃","斬",25,"全体ダメージ"],["殘凶","斬",0,"単体ダメージ"]],["なし｜会心+10"],[311,38,215,173,63,48,31,6],[326,38,225,173,63,48,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["響(練習着)","R","繚","悪","秘立蛇女子学園","繚スタイルの物攻を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["ラピッドショット","突",20,"単体ダメージ/物防-20%(2T)"],["ワインドショット","突",25,"全体ダメージ"],["クイックバレット","突",0,"単体ダメージ"]],["なし｜速度+10"],[333,38,174,166,64,63,45,5],[353,43,174,166,64,63,45,5],[[50],[90,100,110],[60,65,70],[375,415,450]],[[80,110,150],[[105,120,160],[115,130,175],[125,145,190]],[[70,85,100],[80,90,110],[85,100,120]]]],["響(制服)","R","絢","悪","秘立蛇女子学園","絢スタイルの物攻を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["ラピッドショット","突",20,"単体ダメージ/物防-20%(2T)"],["ワインドショット","突",25,"全体ダメージ"],["クイックバレット","突",0,"単体ダメージ"]],["なし｜速度+10"],[318,38,185,173,63,63,44,6],[338,43,185,173,63,63,44,6],[[50],[90,100,110],[60,65,70],[375,415,450]],[[80,110,150],[[105,120,160],[115,130,175],[125,145,190]],[[70,85,100],[80,90,110],[85,100,120]]]],["胡桃(練習着)","R","閃","悪","秘立蛇女子学園","閃スタイルの物攻を5％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["砕けちまえ！","裂",20,"単体ダメージ"],["潰してやんよ！","裂",25,"全体ダメージ"],["刻んでやるよ！！！","裂",0,"単体ダメージ"]],["なし｜体力+10%"],[274,38,239,198,59,44,26,6],[289,38,249,198,59,44,26,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["胡桃(制服)","R","陰","悪","秘立蛇女子学園","陰スタイルの物攻を5％アップ",[["通常攻撃","裂",0,"単体ダメージ"],["砕けちまえ！","裂",20,"単体ダメージ"],["潰してやんよ！","裂",25,"全体ダメージ"],["刻んでやるよ！！！","裂",0,"単体ダメージ"]],["なし｜体力+10%"],[274,38,232,191,63,48,31,6],[289,38,242,191,63,48,31,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["凪(練習着)","R","陽","悪","秘立蛇女子学園","陽スタイルの忍気を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["Blau Schlag","打",20,"単体ダメージ/味方前列の体力10%回復"],["Weiss Wand","打・術",25,"全体ダメージ"],["Zermalmen","打・術",0,"全体ダメージ"]],["なし｜会心+10"],[392,53,170,170,64,59,45,4],[417,58,170,170,64,59,45,4],[[50],[45,50,55],[60,65,70],[185,200,220]],[[80,110,150],[[50,60,80],[55,65,90],[65,70,95]],[[70,85,100],[80,90,110],[85,100,120]]]],["凪(制服)","R","繚","悪","秘立蛇女子学園","繚スタイルの忍気を5％アップ",[["通常攻撃","打",0,"単体ダメージ"],["Blau Schlag","打",20,"単体ダメージ/味方前列の体力10%回復"],["Weiss Wand","打・術",25,"全体ダメージ"],["Zermalmen","打・術",0,"全体ダメージ"]],["なし｜体力+10%"],[392,53,170,170,63,63,44,4],[417,58,170,170,63,63,44,4],[[50],[45,50,55],[60,65,70],[185,200,220]],[[80,110,150],[[50,60,80],[55,65,90],[65,70,95]],[[70,85,100],[80,90,110],[85,100,120]]]],["嘉神(練習着)","R","陰","悪","秘立蛇女子学園","陰スタイルの物攻を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["根音「雀蜂」","突",20,"単体ダメージ/自身の物攻+20%(2T)"],["根音「鈴鳴」","突",25,"全体ダメージ"],["和音「葉突」","突",0,"全体ダメージ"]],["なし｜会心+10"],[301,38,195,176,59,59,47,5],[321,43,195,176,59,59,47,5],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["嘉神(制服)","R","絢","悪","秘立蛇女子学園","絢スタイルの物攻を5％アップ",[["通常攻撃","突",0,"単体ダメージ"],["根音「雀蜂」","突",20,"単体ダメージ/自身の物攻+20%(2T)"],["根音「鈴鳴」","突",25,"全体ダメージ"],["和音「葉突」","突",0,"全体ダメージ"]],["なし｜体力+10%"],[317,38,188,176,63,63,53,5],[337,43,188,176,63,63,53,5],[[50],[75,85,90],[60,65,70],[185,200,220]],[[80,110,150],[[85,100,130],[95,110,145],[105,120,160]],[[70,85,100],[80,90,110],[85,100,120]]]],["紅姫(練習着)","R","繚","悪","秘立蛇女子学園","繚スタイルの物攻を5％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["蛇腹舞","斬",20,"単体ダメージ"],["蛇閃穿","斬",25,"全体ダメージ"],["陽の型・散臥蛇","斬",0,"単体ダメージ"]],["なし｜体力+10%"],[285,38,223,186,64,48,31,7],[300,38,233,186,64,48,31,7],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["紅姫(制服)","R","閃","悪","秘立蛇女子学園","閃スタイルの物攻を5％アップ",[["通常攻撃","斬",0,"単体ダメージ"],["蛇腹舞","斬",20,"単体ダメージ"],["蛇閃穿","斬",25,"全体ダメージ"],["陽の型・散臥蛇","斬",0,"単体ダメージ"]],["なし｜会心+10"],[273,38,235,193,63,46,34,6],[288,38,245,193,63,46,34,6],[[50],[95,105,115],[60,65,70],[375,415,450]],[[80,110,150],[[105,125,165],[120,135,180],[130,150,200]],[[70,85,100],[80,90,110],[85,100,120]]]],["紅姫(水着)","SSR","陰","悪","秘立蛇女子学園","陰スタイルの物攻を30％アップ",[["通常攻撃","斬",0,"単体・物理ダメージ"],["蛇腹舞","斬",20,"単体・物理ダメージ"],["蛇閃穿","斬",30,"全体・物理ダメージ"],["陽の型・牙蛇天塞","斬",0,"単体・物理ダメージ"]],["陰スタイル2人以上｜与える物理ダメージ+20%","自身HP30%以下｜与える物理ダメージ+20%"],[592,102,548,385,133,100,70,18],[642,102,588,385,133,100,70,18],[[50],[135,150,165,175,190],[105,115,125,135,145],[535,590,645,695,750]],[[80,110,150],[[155,175,235],[170,195,260],[185,210,285],[200,230,305],[215,250,330]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["嘉神(水着)","SSR","陽","悪","秘立蛇女子学園","陽スタイルの物攻と術攻を20％アップ",[["通常攻撃","突",0,"単体・物理ダメージ"],["根音「雀蜂」","突",25,"単体ダメージ/味方前列の物攻+30%(2ターン)"],["根音「鈴鳴」","突・術",25,"単体ダメージ/味方前列の術攻+30%(2ターン)"],["和音「捻縛」","突",0,"単体ダメージ/味方前列の速度+30(2ターン)"]],["陽スタイル2人以上｜受ける術ダメージ-20%","WAVE開始時｜与える物理ダメージ+30%(1ターン)"],[679,126,392,392,149,149,120,14],[729,141,392,392,149,149,120,14],[[50],[80,90,100,105,115],[80,90,100,105,115],[310,340,370,400,430]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]]]],["凪(水着)","SSR","閃","悪","秘立蛇女子学園","閃スタイルの忍気を30％アップ",[["通常攻撃","打",0,"単体・物理ダメージ"],["Blau Schlag","打",25,"単体ダメージ/味方前列の物防+30%(2ターン)"],["Weiss Wand","打・術",30,"単体ダメージ/味方前列のHP20%回復"],["Windhose","打・術",0,"単体ダメージ/味方前列のHP40%回復"]],["閃スタイル2人以上｜受ける術ダメージ-20%","自身HP最大時｜受ける術ダメージ-20%"],[819,146,371,371,133,133,100,11],[889,156,371,371,133,133,100,11],[[50],[80,90,100,105,115],[85,95,105,115,120],[170,190,205,225,240]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[100,115,150],[110,125,165],[120,135,180],[130,145,195],[140,160,210]]]],["胡桃(水着)","SSR","絢","悪","秘立蛇女子学園","絢スタイルの物攻を30％アップ",[["通常攻撃","裂",0,"単体・物理ダメージ"],["砕けちまえ！","裂",20,"単体ダメージ"],["潰してやんよ！","裂",30,"全体ダメージ"],["爆ぜやがれ！！！","裂",0,"単体ダメージ"]],["絢スタイル2人以上｜与える物理ダメージ+20%","自身が状態異常時｜受ける物理ダメージ-20%"],[596,100,543,381,133,100,63,20],[646,100,583,381,133,100,63,20],[[50],[135,150,165,175,190],[105,115,125,135,145],[535,590,645,695,750]],[[80,110,150],[[155,175,235],[170,195,260],[185,210,285],[200,230,305],[215,250,330]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["響(水着)","SSR","陽","悪","秘立蛇女子学園","蛇女子学園所属の体力と忍気を20%アップ",[["通常攻撃","突",0,"単体・物理ダメージ"],["ラピッドショット","突",20,"単体ダメージ/物防-30%(2ターン)"],["ワインドショット","突",30,"全体ダメージ/物防-30%(2ターン)"],["シューティングアサルト","突",0,"単体ダメージ/物防-40%(2ターン)"]],["陽スタイル2人以上｜受ける物理ダメージ-20%","ターン開始時にHP30%以下｜受ける物理ダメージ-50%(忍務中1回)"],[684,123,402,346,149,149,101,13],[734,138,402,346,149,149,101,13],[[50],[120,130,140,155,165],[90,100,110,120,125],[420,465,505,550,590]],[[80,110,150],[[135,155,205],[145,170,225],[160,185,245],[175,200,270],[190,215,290]],[[105,125,155],[115,135,170],[125,150,185],[140,160,200],[150,175,215]]]],["祈(水着)","SSR","陰","無","輝立天翔学院","陰スタイルの体力と物攻を20％アップ",[["通常攻撃","斬",0,"単体・物理ダメージ"],["翠翔","斬",20,"単体ダメージ/盾ダメージ+2"],["翠閃","斬",30,"全体ダメージ"],["晴靄鷹閃","斬",0,"単体ダメージ/盾ダメージ+5"]],["陰スタイル2人以上｜与える物理ダメージ+20%","自身HP最大時｜与える物理ダメージ+20%"],[667,111,509,346,133,100,80,13],[717,111,549,346,133,100,80,13],[[50],[100,110,120,130,140],[105,115,125,135,145],[190,205,225,245,265]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210],[155,180,225]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["橙華(水着)","SSR","陰","無","輝立天翔学院","陰スタイルの物攻と術攻を20％アップ",[["通常攻撃","斬・術",0,"単体ダメージ"],["火華","斬・術",25,"単体ダメージ/味方前列の術攻+30%(2ターン)"],["燕落","斬",25,"単体ダメージ/味方前列の物攻+30%(2ターン)"],["火離流・朱獄","斬・術",0,"単体ダメージ/味方前列の会心+50(2ターン)"]],["陰スタイル2人以上｜受ける物理ダメージ-20%","自身の攻撃で会心発生時｜与える物理ダメージ+20%"],[712,117,405,398,145,149,122,13],[762,132,405,398,145,149,122,13],[[50],[80,90,100,105,115],[80,90,100,105,115],[220,245,265,290,310]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]]]],["サラ(水着)","SSR","絢","無","輝立天翔学院","絢スタイルの術攻を30％アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["桜舞","裂・術",20,"単体ダメージ"],["光蝶乱","裂・術",30,"全体ダメージ"],["桜光の舞","裂・術",0,"単体ダメージ"]],["絢スタイル2人以上｜与える術ダメージ+20%","自身HP最大時｜受ける物理ダメージ-20%"],[596,100,381,543,100,133,71,19],[646,100,381,583,100,133,71,19],[[50],[135,150,165,175,190],[105,115,125,135,145],[535,590,645,695,750]],[[80,110,150],[[155,175,235],[170,195,260],[185,210,285],[200,230,305],[215,250,330]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["藍染(水着)","SSR","絢","無","輝立天翔学院","絢スタイルの体力と物攻を20％アップ",[["通常攻撃","裂",0,"単体・物理ダメージ"],["旋風刃","裂",20,"単体ダメージ/盾ダメージ+2"],["疾風車","裂",30,"全体ダメージ"],["闇陣・鎌鼬","裂",0,"単体ダメージ/盾ダメージ+5"]],["絢スタイル2人以上｜与える物理ダメージ+20%","忍務開始時｜秘伝忍法ゲージ+30%"],[662,114,513,350,133,100,76,16],[712,114,553,350,133,100,76,16],[[50],[100,110,120,130,140],[105,115,125,135,145],[190,205,225,245,265]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210],[155,180,225]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["刃霧(水着)","SSR","閃","無","輝立天翔学院","天翔学院所属の体力と忍気を20%アップ",[["通常攻撃","打",0,"単体・物理ダメージ"],["お邪魔しま～す！","打",30,"単体ダメージ/自身の忍気20%回復"],["柿爆弾！","打",30,"全体ダメージ"],["いっちょやりますか！","打",0,"全体ダメージ"]],["閃スタイル2人以上｜与える物理ダメージ+20%","自身HP最大時｜与える物理ダメージ+20%"],[582,102,552,388,132,98,68,18],[632,102,592,388,132,98,68,18],[[50],[125,135,150,160,175],[105,115,125,135,145],[265,290,315,340,370]],[[80,110,150],[[145,170,245],[160,190,270],[175,205,295],[185,225,320],[200,240,345]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["煌(水着)","SSR","陽","善","死塾月閃女学館","陽スタイルの体力を30％アップ",[["通常攻撃","突",0,"単体・物理ダメージ"],["テンペスタ","突",25,"単体ダメージ/自身のHP40%回復"],["ラーフィカ","突",25,"全体ダメージ/挑発(2ターン)"],["アルヴィオーネ","突",0,"全体ダメージ/物攻-30%(2ターン)"]],["陽スタイル2人以上｜受ける術ダメージ-20%","WAVE開始時｜受ける術ダメージ-30%(1ターン)"],[993,114,409,332,229,132,75,11],[1073,114,409,332,244,132,75,11],[[50],[110,120,130,140,155],[60,70,75,80,85],[230,255,275,300,320]],[[80,110,150],[[125,140,190],[135,155,210],[150,170,230],[160,185,245],[175,200,265]],[[75,95,120],[85,105,135],[90,115,145],[100,125,155],[105,130,170]]]],["比良坂(水着)","SSR","繚","善","死塾月閃女学館","繚スタイルの体力と術攻を20％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["ソンブル","特・術",20,"単体ダメージ/盾ダメージ+2"],["オブスキュラ","特・術",30,"全体ダメージ"],["セジュルデモル","特・術",0,"単体ダメージ/盾ダメージ+5"]],["繚スタイル2人以上｜与える術ダメージ+20%","（条件なし）｜被攻撃確率が小さく低下"],[650,114,353,516,98,132,76,15],[700,114,353,556,98,132,76,15],[[50],[100,110,120,130,140],[105,115,125,135,145],[190,205,225,245,265]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210],[155,180,225]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["月光(水着)","SSR","繚","善","死塾月閃女学館","繚スタイルの体力を30％アップ",[["通常攻撃","特・術",0,"単体ダメージ"],["爪闇舞","特・術",25,"単体ダメージ/自身のHP40%回復"],["リフレクションバースト","特・術",25,"全体ダメージ/挑発(2ターン)"],["審判の隻眼","特・術",0,"全体ダメージ/術攻-30%(2ターン)"]],["繚スタイル2人以上｜受ける物理ダメージ-20%","忍務開始時｜秘伝忍法ゲージ+30%"],[984,116,322,413,122,240,80,11],[1064,116,322,413,122,240,80,11],[[50],[110,120,130,140,155],[60,70,75,80,85],[230,255,275,300,320]],[[80,110,150],[[125,140,190],[135,155,210],[150,170,230],[160,185,245],[175,200,265]],[[75,95,120],[85,105,135],[90,115,145],[100,125,155],[105,130,170]]]],["閃光(水着)","SSR","閃","善","死塾月閃女学館","閃スタイルの体力と物攻を20％アップ",[["通常攻撃","打",0,"単体・物理ダメージ"],["旋滅","打",20,"単体ダメージ/盾ダメージ+2"],["百烈翔","打",30,"全体ダメージ"],["砕牙改・螺旋吼","打",0,"単体ダメージ/盾ダメージ+5"]],["閃スタイル2人以上｜与える物理ダメージ+20%","自身の攻撃で会心発生時｜与える物理ダメージ+20%"],[650,114,516,353,132,98,84,15],[700,114,556,353,132,98,84,15],[[50],[100,110,120,130,140],[105,115,125,135,145],[190,205,225,245,265]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210],[155,180,225]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["久遠(水着)","SSR","繚","善","死塾月閃女学館","月閃女学館所属の体力と忍気を20%アップ",[["通常攻撃","裂・術",0,"単体ダメージ"],["アクロキャット","裂・術",20,"単体ダメージ/術防-30%(2ターン)"],["キャットスクラッチ","裂・術",30,"全体ダメージ/術防-30%(2ターン)"],["ワイルドキャットブレイジング","裂・術",0,"単体ダメージ/術防-40%(2ターン)"]],["繚スタイル2人以上｜与える術ダメージ+20%","自身が状態異常時｜与える術ダメージ+20%"],[667,126,353,409,148,148,106,14],[717,141,353,409,148,148,106,14],[[50],[120,130,140,155,165],[90,100,110,120,125],[420,465,505,550,590]],[[80,110,150],[[135,155,205],[145,170,225],[160,185,245],[175,200,270],[190,215,290]],[[105,125,155],[115,135,170],[125,150,185],[140,160,200],[150,175,215]]]],["煌(競泳水着)","SR","陰","善","死塾月閃女学館","陰スタイルの物攻と術攻を10％アップ",[["通常攻撃","突",0,"単体ダメージ"],["テンペスタ","突",20,"単体ダメージ/物防-20%(2T)"],["ラーフィカ","突",30,"全体ダメージ/物防-20%(2T)"],["トレンツィアーレ","突",0,"単体ダメージ/物防-30%(2T)"]],["体力が最大の時｜自身の与える物攻ダメージ+10%"],[465,68,273,251,81,81,57,8],[500,78,273,251,81,81,57,8],[[50],[105,115,125,135],[80,90,95,105],[375,410,450,485]],[[80,110,150],[[120,135,185],[130,150,200],[145,165,220],[155,180,240]],[[95,110,135],[105,120,150],[115,135,165],[125,145,175]]]],["煌(チャイナ)","SSR","閃","善","死塾月閃女学館","閃スタイルの物攻を30%アップ",[["通常攻撃","突",0,"単体・物理ダメージ"],["テンペスタ","突",20,"単体ダメージ"],["ラーフィカ","突",30,"全体ダメージ"],["イル・テンポラーレ","突",0,"単体ダメージ"]],["閃スタイル2人以上｜与える物理ダメージ+20%","ターン開始時にHP30%以下｜与える物理ダメージ+50%(忍務中1回)"],[567,103,556,377,120,91,69,18],[617,103,596,377,120,91,69,18],[[50],[135,150,165,175,190],[105,115,125,135,145],[535,590,645,695,750]],[[80,110,150],[[155,175,235],[170,195,260],[185,210,285],[200,230,305],[215,250,330]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["久遠(チャイナ)","SSR","閃","善","死塾月閃女学館","月閃女学館所属の体力と忍気を20%アップ",[["通常攻撃","裂",0,"単体・物理ダメージ"],["アクロキャット","裂",25,"単体ダメージ/味方前列の物攻+30%(2ターン)"],["キャットスクラッチ","裂・術",25,"単体ダメージ/味方前列の術攻+30%(2ターン)"],["ニャンブルエクスプロージョン","裂",0,"単体ダメージ/味方前列の速度+30(2ターン)"]],["閃スタイル2人以上｜受ける物理ダメージ-20%","自身が状態異常時｜受ける術ダメージ-20%"],[690,116,399,392,137,139,120,13],[740,131,399,392,137,139,120,13],[[50],[80,90,100,105,115],[80,90,100,105,115],[310,340,370,400,430]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]]]],["サラ(スノーサンタ)","SSR","陰","無","輝立天翔学院","陰スタイルの忍気を30%アップ",[["通常攻撃","裂",0,"単体・物理ダメージ"],["桜舞","裂",25,"単体ダメージ/味方前列の術防+30%(2ターン)"],["光蝶乱","裂・術",30,"単体ダメージ/味方前列のHP20%回復"],["冠雪の砕","裂・術",0,"単体ダメージ/味方前列のHP40%回復"]],["陰スタイル2人以上｜受ける術ダメージ-20%","自身HP最大時｜受ける術ダメージ-20%"],[840,136,374,374,125,125,102,10],[910,146,374,374,125,125,102,10],[[50],[80,90,100,105,115],[85,95,105,115,120],[170,190,205,225,240]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[100,115,150],[110,125,165],[120,135,180],[130,145,195],[140,160,210]]]],["藍染(スノーサンタ)","SSR","陰","無","輝立天翔学院","陰スタイルの物攻を30%アップ",[["通常攻撃","裂",0,"単体・物理ダメージ"],["旋風刃","裂",30,"単体ダメージ/自身の忍気20%回復"],["疾風車","裂",30,"全体ダメージ"],["夜刃・雪廻","裂",0,"全体ダメージ"]],["陰スタイル2人以上｜与える物理ダメージ+20%","WAVE開始時｜与える物理ダメージ+30%(1ターン)"],[606,96,556,361,128,93,66,18],[656,96,596,361,128,93,66,18],[[50],[125,135,150,160,175],[105,115,125,135,145],[265,290,315,340,370]],[[80,110,150],[[145,170,245],[160,190,270],[175,205,295],[185,225,320],[200,240,345]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]],["刃霧(トナカイ)","SR","陰","無","輝立天翔学院","陰スタイルの物攻を15％アップ",[["通常攻撃","打",0,"単体・物理ダメージ"],["お邪魔しま～す！","打",20,"単体ダメージ/盾ダメージ+1"],["柿爆弾！","打",30,"全体ダメージ"],["いくぜホームラン！","打",0,"単体ダメージ"]],["体力が最大の時｜自身の与える物攻ダメージ+10%"],[431,69,344,251,91,66,53,9],[466,69,369,251,91,66,53,9],[[50],[100,110,120,130],[85,90,100,110],[430,470,515,555]],[[80,110,150],[[110,130,160],[120,140,180],[135,155,195],[145,165,210]],[[95,115,140],[105,125,155],[115,135,170],[125,150,180]]]],["紅姫(新春2027)","SSR","繚","悪","秘立蛇女子学園","繚スタイルの物攻と術攻を20%アップ",[["通常攻撃","斬・術",0,"単体ダメージ"],["蛇腹舞","斬・術",25,"単体ダメージ/味方前列の術攻+30%(2T)"],["蛇閃穿","斬・術",30,"単体ダメージ/味方前列の会心+30(2T)"],["陽の型・大勁巳極","斬・術",0,"単体ダメージ/味方前列のBP+1"]],["繚スタイル2人以上｜与える術ダメージ+20%","忍務開始時｜秘伝忍法ゲージ+30%"],[723,135,329,416,138,146,122,14],[723,135,329,416,138,146,122,14],[[50],[80,90,100,105,115],[130,145,160,170,185],[245,270,290,320,340]],[[80,110,150],[[90,105,140],[100,115,155],[110,130,170],[120,140,185],[130,150,200]],[[150,170,230],[165,190,255],[180,205,280],[195,225,300],[210,245,325]]]],["響(新春2027)","SSR","繚","悪","秘立蛇女子学園","繚スタイルの術攻を30%アップ",[["通常攻撃","突・術",0,"単体ダメージ"],["ラピッドショット","突・術",20,"単体ダメージ"],["ワインドショット","突・術",30,"全体ダメージ"],["エクスプロージョンバレット","突・術",0,"単体ダメージ"]],["繚スタイル2人以上｜与える術ダメージ+20%","自身が状態異常時｜与える術ダメージ+20%"],[637,104,361,600,89,130,71,18],[637,104,361,600,89,130,71,18],[[50],[135,150,165,175,190],[105,115,125,135,145],[535,590,645,695,750]],[[80,110,150],[[155,175,235],[170,195,260],[185,210,285],[200,230,305],[215,250,330]],[[120,145,175],[135,155,195],[145,170,210],[160,185,230],[170,200,245]]]]];
+const IMGD={"サラ(制服)": "../card/img2/sara_seifuku.webp", "サラ(忍転身)": "../card/img2/sara_shinobi.webp", "サラ(練習着)": "../card/img2/sara_renshu.webp", "久遠(制服)": "../card/img2/kuon_seifuku.webp", "久遠(忍転身)": "../card/img2/kuon_shinobi.webp", "久遠(練習着)": "../card/img2/kuon_renshu.webp", "凪(制服)": "../card/img2/nagi_seifuku.webp", "凪(忍転身)": "../card/img2/nagi_shinobi.webp", "凪(練習着)": "../card/img2/nagi_renshu.webp", "刃霧(トナカイ)": "../card/img2/hagiri_tonakai.webp", "刃霧(制服)": "../card/img2/hagiri_seifuku.webp", "刃霧(忍転身)": "../card/img2/hagiri_shinobi.webp", "刃霧(練習着)": "../card/img2/hagiri_renshu.webp", "嘉神(制服)": "../card/img2/kagami_seifuku.webp", "嘉神(忍転身)": "../card/img2/kagami_shinobi.webp", "嘉神(練習着)": "../card/img2/kagami_renshu.webp", "月光(制服)": "../card/img2/gekko_seifuku.webp", "月光(忍転身)": "../card/img2/gekko_shinobi.webp", "月光(練習着)": "../card/img2/gekko_renshu.webp", "橙華(制服)": "../card/img2/toka_seifuku.webp", "橙華(忍転身)": "../card/img2/toka_shinobi.webp", "橙華(練習着)": "../card/img2/toka_renshu.webp", "比良坂(制服)": "../card/img2/hirasaka_seifuku.webp", "比良坂(忍転身)": "../card/img2/hirasaka_shinobi.webp", "比良坂(練習着)": "../card/img2/hirasaka_renshu.webp", "煌(制服)": "../card/img2/kirameki_seifuku.webp", "煌(忍転身)": "../card/img2/kirameki_shinobi.webp", "煌(競泳水着)": "../card/img2/kirameki_kyoei.webp", "煌(練習着)": "../card/img2/kirameki_renshu.webp", "祈(制服)": "../card/img2/inori_seifuku.webp", "祈(忍転身)": "../card/img2/inori_shinobi.webp", "祈(練習着)": "../card/img2/inori_renshu.webp", "紅姫(制服)": "../card/img2/benihime_seifuku.webp", "紅姫(忍転身)": "../card/img2/benihime_shinobi.webp", "紅姫(練習着)": "../card/img2/benihime_renshu.webp", "胡桃(制服)": "../card/img2/kurumi_seifuku.webp", "胡桃(忍転身)": "../card/img2/kurumi_shinobi.webp", "胡桃(練習着)": "../card/img2/kurumi_renshu.webp", "藍染(制服)": "../card/img2/aizome_seifuku.webp", "藍染(忍転身)": "../card/img2/aizome_shinobi.webp", "藍染(練習着)": "../card/img2/aizome_renshu.webp", "閃光(制服)": "../card/img2/senko_seifuku.webp", "閃光(忍転身)": "../card/img2/senko_shinobi.webp", "閃光(練習着)": "../card/img2/senko_renshu.webp", "響(制服)": "../card/img2/hibiki_seifuku.webp", "響(忍転身)": "../card/img2/hibiki_shinobi.webp", "響(練習着)": "../card/img2/hibiki_renshu.webp", "久遠(チャイナ)": "../card/img2/kuon_china.webp", "久遠(水着)": "../card/img2/kuon_mizugi.webp", "閃光(水着)": "../card/img2/senko_mizugi.webp", "月光(水着)": "../card/img2/gekko_mizugi.webp", "比良坂(水着)": "../card/img2/hirasaka_mizugi.webp", "煌(チャイナ)": "../card/img2/kirameki_china.webp", "煌(水着)": "../card/img2/kirameki_mizugi.webp", "刃霧(水着)": "../card/img2/hagiri_mizugi.webp", "藍染(スノーサンタ)": "../card/img2/aizome_santa.webp", "藍染(水着)": "../card/img2/aizome_mizugi.webp", "サラ(スノーサンタ)": "../card/img2/sara_santa.webp", "サラ(水着)": "../card/img2/sara_mizugi.webp", "橙華(水着)": "../card/img2/toka_mizugi.webp", "祈(水着)": "../card/img2/inori_mizugi.webp", "響(水着)": "../card/img2/hibiki_mizugi.webp", "胡桃(水着)": "../card/img2/kurumi_mizugi.webp", "凪(水着)": "../card/img2/nagi_mizugi.webp", "嘉神(水着)": "../card/img2/kagami_mizugi.webp", "紅姫(水着)": "../card/img2/benihime_mizugi.webp", "紅姫(新春2027)": "../card/img2/benihime_shinshun.webp", "響(新春2027)": "../card/img2/hibiki_shinshun.webp"};
+const C=RAW.map((a,i)=>({i,n:a[0],r:a[1],s1:a[2],s2:a[3],f:a[4],ld:a[5],sk:a[6].map(s=>({name:s[0],attr:s[1],cost:s[2],eff:s[3]})),pas:a[7],st0:a[8],st1:a[9],mult:a[10],bur:a[11]}));
+const ATTR=['斬','突','打','裂','術','特'];
+const ICOD={"陰": "../img/icon/in.webp", "陽": "../img/icon/you.webp", "閃": "../img/icon/sen.webp", "絢": "../img/icon/ken.webp", "繚": "../img/icon/ryou.webp", "善": "../img/icon/zen.webp", "悪": "../img/icon/aku.webp", "無": "../img/icon/mu.webp", "斬": "../img/icon/zan.webp", "突": "../img/icon/totsu.webp", "打": "../img/icon/da.webp", "裂": "../img/icon/retsu.webp", "特": "../img/icon/toku.webp", "術": "../img/icon/jutsu.webp"};
+const IC=(k,c='')=>{k=String(k||'').trim();if(!k)return'';return ICOD[k]?`<img class="ic${'斬突打裂特術'.includes(k)?' sq':''}${c?' '+c:''}" src="${ICOD[k]}" alt="${k}" title="${k}">`:`<span class="ict${c?' '+c:''}" title="${esc(k)}">${esc(k)}</span>`};
+// スプシ enemy_date（2026-12-28時点）＋ オロチの試練
+const BOSS=[
+ {n:'怨桜血（オロチ）忍の試練',g:20,hp:120000,pa:400,ma:450,pd:150,md:150,sp:115,w:['斬','突','裂','術'],acts:["全体術攻100%ダメージ（火傷付与3T）", "単体物攻250%ダメージ", "全体術攻200%ダメージ（猛火付与5T）"]},
+ {n:'怨桜血（オロチ）悪忍の試練',g:20,hp:120000,pa:400,ma:450,pd:150,md:150,sp:115,w:['斬','突','打','裂'],acts:["全体術攻100%ダメージ（火傷付与3T）", "単体物攻250%ダメージ", "全体術攻200%ダメージ（猛火付与5T）"]},
+ {n:'怨桜血（オロチ）無勢力の試練',g:20,hp:120000,pa:400,ma:450,pd:150,md:150,sp:115,w:['斬','打','裂','術'],acts:["全体術攻100%ダメージ（火傷付与3T）", "単体物攻250%ダメージ", "全体術攻200%ダメージ（猛火付与5T）"]},
+ {n:'怨桜血（オロチ）善忍の試練',g:20,hp:120000,pa:400,ma:450,pd:150,md:150,sp:115,w:['突','打','特','術'],acts:["全体術攻100%ダメージ（火傷付与3T）", "単体物攻250%ダメージ", "全体術攻200%ダメージ（猛火付与5T）"]},
+ {n:'鵺（絶）',ld:['閃スタイルの物攻と術攻を30%アップ'],g:8,hp:80000,pa:400,ma:400,pd:200,md:200,sp:120,w:['突','打','裂'],sec:3,acts:["単体物攻100%ダメージ（物攻30％バフ）", "", "全体物攻80%ダメージ（物攻50%バフ）"]},
+ {n:'機巧衆・壱式 MB-90',ld:['陰スタイルの体力を20%アップ'],g:10,hp:90000,pa:300,ma:300,pd:240,md:240,sp:130,w:['斬','裂','術'],acts:["単体物攻100%ダメージ", "全体術攻150%ダメージ（2T物攻・術攻・物防・術防30%バフ+火傷3T）", "単体物攻450%ダメージ"]},
+ {n:'機巧衆・弐式 M-105',ld:['絢スタイルの体力を20%アップ'],g:10,hp:90000,pa:300,ma:300,pd:240,md:240,sp:130,w:['突','打','裂'],acts:["単体物攻100%ダメージ", "全体術攻150%ダメージ（2T物攻・術攻・物防・術防30%バフ+毒3T）", "単体物攻450%ダメージ"]},
+ {n:'機巧衆・参式 IM-88',ld:['繚スタイルの体力を20%アップ'],g:10,hp:90000,pa:300,ma:300,pd:240,md:240,sp:130,w:['打','裂','術'],acts:["全体術攻70%ダメージ", "単体物攻200％ダメージ（2T物攻・術攻・物防・術防30%バフ+麻痺3T）", "単体物攻450%ダメージ"]},
+ {n:'機巧衆・肆式 RB-69',ld:['陽スタイルの体力を20%アップ'],g:10,hp:90000,pa:300,ma:300,pd:240,md:240,sp:130,w:['斬','突','術'],acts:["単体物攻100%ダメージ", "全体術攻150%ダメージ（2T物攻・術攻・物防・術防30%バフ+防御デバフ3T）", "単体物攻450%ダメージ"]},
+ {n:'機巧衆・伍式 RN-98',ld:['閃スタイルの体力を20%アップ'],g:10,hp:90000,pa:300,ma:300,pd:240,md:240,sp:130,w:['斬','突','打'],acts:["全体物攻70%ダメージ", "単体術攻200%ダメージ（2T物攻・術攻・物防・術防30%バフ+凍結2T1回）", "単体物攻450%ダメージ"]},
+ {n:'傀儡ウォーカーMK-Ⅱ（襲来バトル・術攻は不明）',ld:['繚スタイルの物攻と術攻を30%アップ','全スタイルの術攻を20%アップ'],noh:1,gate:1,sec:3,tl:10,g:12,hp:90000,pa:300,ma:300,pd:180,md:180,sp:100,w:['突','打','裂','術'],raid:1,acts:["単体物攻100%ダメージ", "全体物攻90%ダメージ", "全体物攻225%ダメージ"]},
+ {n:'犬の仮面（術攻は不明）',g:15,hp:70000,pa:300,ma:300,pd:140,md:140,sp:176,w:['斬','突','打'],acts:["単体物攻150%ダメージ", "単体物攻225%ダメージ（3T物攻・術攻30%バフ）／全体物攻150%ダメージ（3T物攻・術攻30%バフ）（どちらかがランダム）", "単体物攻300%ダメージ"]}];
+const BIMG={"kugutsu": "../boss/img/kugutsu.webp", "m105": "../boss/img/m105.webp", "rn98": "../boss/img/rn98.webp", "im88": "../boss/img/im88.webp", "rb69": "../boss/img/rb69.webp", "mb90": "../boss/img/mb90.webp", "nue": "../boss/img/nue.webp", "enouketsu": "../boss/img/enouketsu.webp", "inu": "../boss/img/inu.webp"};const bimg=()=>{const n=BOSS[S.boss].n;const k=/怨桜血/.test(n)?'enouketsu':/鵺/.test(n)?'nue':/MB-90/.test(n)?'mb90':/M-105/.test(n)?'m105':/IM-88/.test(n)?'im88':/RB-69/.test(n)?'rb69':/RN-98/.test(n)?'rn98':/犬/.test(n)?'inu':/傀儡/.test(n)?'kugutsu':'';return BIMG[k]||''};
+function parseAct(txt){const parts=String(txt).split('／').map(x=>x.replace(/（どちらかが?ランダム）|（ランダム）/g,'').trim()).filter(Boolean);if(parts.length>1){const alt=parts.map(parseAct);return{...alt[0],txt,alt}}
+ const t=/全体/.test(txt)?'全':'単';const st=/術攻\d|術攻[0-9０-９]|全体術攻|単体術攻/.test(txt)?'術攻':'物攻';const m=txt.match(/(\d+)\s*[%％]\s*ダメージ/);const pct=m?+m[1]:200;
+ const buf=[];const bm=txt.match(/(?:(\d)T)?((?:物攻|術攻|物防|術防)(?:・(?:物攻|術攻|物防|術防))*)\s*(\d+)\s*[%％]\s*バフ/);if(bm)for(const x of bm[2].split('・'))buf.push([x,+bm[3]/100,bm[1]?+bm[1]:99]);
+ return{txt,t,st,pct,guess:!m,buf}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const SN=['体力','忍気','物攻','術攻','物防','術防','速度','会心'];
+
+/* ---- 解析（編成シミュレーターと同じ） ---- */
+const FXC=new Map();
+function FX(e){if(FXC.has(e))return FXC.get(e);const o={sh:0,deb:[],self:[],front:[],crit:0,nk:0,phys:null};let m;
+ if(m=e.match(/盾ダメージ\+(\d+)/))o.sh=+m[1];
+ for(m of e.matchAll(/(?:^|\/)(物防|術防)-(\d+)%\((\d)/g))o.deb.push([m[1],+m[2]/100,+m[3]]);
+ for(m of e.matchAll(/自身の(物攻|術攻|物防|術防)\+(\d+)%\((\d)/g))o.self.push([m[1],+m[2]/100,+m[3]]);
+ for(m of e.matchAll(/味方前列の(物攻|術攻|物防|術防)\+(\d+)%\((\d)/g))o.front.push([m[1],+m[2]/100,+m[3]]);
+ if(m=e.match(/味方前列の(?:体力|HP)\+?(\d+)%/))o.heal=+m[1]/100;if(m=e.match(/自身のHP(\d+)%回復/))o.sheal=+m[1]/100;if(m=e.match(/味方前列のBP\+(\d)/))o.fbp=+m[1];
+ o.bdeb=[];for(m of e.matchAll(/(?:^|\/)(物攻|術攻)-(\d+)%\((\d)/g))o.bdeb.push([m[1],-m[2]/100,+m[3]]);
+ if(m=e.match(/味方前列の会心\+(\d+)/))o.crit=+m[1];
+ if(m=e.match(/自身の忍気(\d+)%回復/))o.nk=+m[1]/100;
+ if(/物理ダメージ/.test(e))o.phys=true;else if(/術ダメージ/.test(e))o.phys=false;
+ FXC.set(e,o);return o}
+function leaderOf(c){if(!c)return null;const t=c.ld;let m=t.match(/^(.)スタイルの(.+?)を(\d+)[％%]/);
+ if(m)return{style:m[1],stats:m[2].split('と'),v:+m[3]/100};
+ m=t.match(/^(.+?)所属の(.+?)を(\d+)[％%]/);if(m)return{fac:m[1],stats:m[2].split('と'),v:+m[3]/100};return null}
+function stats(c,sups,leads,wp){const s=(wp?c.st1:c.st0).slice();
+ for(const sc of sups){if(!sc)continue;const st=sc.s1===c.s1,fa=sc.f===c.f;const r=st&&fa?.25:st?.2:fa?.15:.1;const ss=wp?sc.st1:sc.st0;for(let k=0;k<8;k++)s[k]+=Math.floor(ss[k]*r)}
+ const add=Array(8).fill(0);
+ for(const L of leads){if(!L)continue;if(L.style?(L.style==='全'||L.style===c.s1):c.f.includes(L.fac))for(const n of L.stats){const k=SN.indexOf(n);if(k>=0)add[k]+=L.v}}
+ for(let k=0;k<8;k++)if(add[k])s[k]=Math.floor(s[k]*(1+add[k]));return s}
+function leadAdd(c,leads){const add=Array(8).fill(0);for(const L of leads){if(!L)continue;if(L.style?(L.style==='全'||L.style===c.s1):c.f.includes(L.fac))for(const n of L.stats){const k=SN.indexOf(n);if(k>=0)add[k]+=L.v}}return add}
+function addOf(c,leads,am){const add=leadAdd(c,leads);if(am)for(const k in am)add[k]+=am[k]/100;const fl=Array(8).fill(0);for(const p of c.pas){if(p==='なし｜体力+10%')add[0]+=.1;else if(p==='なし｜会心+10')fl[7]+=10;else if(p==='なし｜速度+10')fl[6]+=10}return{add,fl}}
+function finalStats(c,raw,leads,am){const{add,fl}=addOf(c,leads,am);return raw.map((v,k)=>(add[k]?Math.floor(v*(1+add[k])):v)+fl[k])}
+function passUp(c,team){const u={p:0,m:0,wp:0,wm:0,g:0};
+ for(const p of c.pas){const [cond,eff]=p.split('｜');if(!eff)continue;
+  if(/秘伝忍法ゲージ\+(\d+)/.test(eff)&&/忍務開始/.test(cond)){u.g+=+eff.match(/\+(\d+)/)[1];continue}
+  const m=eff.match(/与える(物理|物攻|術|術攻)ダメージ\+(\d+)%/);if(!m)continue;
+  const ph=m[1][0]==='物',v=+m[2]/100;let ok=false,wave=false,m2;
+  if(/HP最大|体力が最大/.test(cond))ok=true;
+  else if(m2=cond.match(/^(.)スタイル2人以上/))ok=team.filter(x=>x.s1===m2[1]).length>=2;
+  else if(/WAVE開始時/.test(cond)){ok=true;wave=true}
+  if(!ok)continue;if(wave){ph?u.wp+=v:u.wm+=v}else{ph?u.p+=v:u.m+=v}}
+ return u}
+function passList(c,team){const L=[];
+ for(const p of c.pas){const [q,e0]=p.includes('｜')?p.split('｜'):['',p];const e=e0||'';let m;
+  const kind=/与える/.test(e)?'deal':/受ける/.test(e)?'take':null;if(!kind)continue;
+  m=e.match(/(物理|物攻|術攻|術)ダメージ([+-])(\d+)%/);if(!m)continue;const phys=m[1][0]==='物',v=+m[3]/100;
+  let cond='always',arg=null;
+  if(/HP最大|体力が最大/.test(q))cond='hpmax';
+  else if(m=q.match(/ターン開始時にHP(\d+)%以下/)){cond='ts';arg=+m[1]}
+  else if(m=q.match(/(?:HP|体力)(\d+)%以下/)){cond='hple';arg=+m[1]}
+  else if(m=q.match(/^(.)スタイル2人以上/)){if(team.filter(x=>x.s1===m[1]).length<2)continue}
+  else if(/WAVE開始時/.test(q))cond='wave';
+  else if(/状態異常/.test(q))cond='abn';
+  else if(/会心発生/.test(q))cond='crit';
+  L.push({kind,phys,v,cond,arg,txt:p})}
+ return L}
+function pasOn(un,x){const r=hpOf(un)/un.s[0];switch(x.cond){case'always':return true;case'hpmax':return hpOf(un)>=un.s[0];case'hple':return r<=x.arg/100;case'ts':return un.ts===B.t;case'wave':return B.t===1;case'abn':return hasSt(un);default:return false}}
+function pasSum(un,kind,phys,crit){let t=0;for(const x of (un.pl||[]))if(x.kind===kind&&x.phys===phys&&(crit?x.cond==='crit':pasOn(un,x)))t+=x.v;return t}
+
+function makeUnit(c,sups,leads,team,o,ov,om,am){const r=stats(c,sups,[],o.wp);if(ov)for(const k in ov)r[k]=ov[k];const s=finalStats(c,r,leads,am);const AD=addOf(c,leads,am).add;const u=passUp(c,team);
+ const lv=o.lv||{},LV=k=>Math.max(1,Math.min(+(typeof lv==='object'?lv[k]:lv)||99,c.mult[k].length));
+ const acts=[{k:0,pct:c.mult[0][0],bur:c.bur[0]||null,cost:0}];
+ for(const k of [1,2])acts.push({k,pct:c.mult[k][LV(k)-1],bur:(c.bur[k]||[])[LV(k)-1]||null,cost:c.sk[k].cost});
+ acts.push({k:3,pct:c.mult[3][LV(3)-1],bur:null,cost:0});
+ if(om)for(const key in om){const[k,b]=key.split('_');const a=acts[+k];if(!a)continue;if(b==null)a.pct=om[key];else if(a.bur){a.bur=a.bur.slice();a.bur[+b]=om[key]}}
+ for(const a of acts){const sk=c.sk[a.k];a.tk=sk.attr.split('・');a.fx=FX(sk.eff);a.mag=a.fx.phys===null?a.tk.includes('術'):!a.fx.phys;a.dual=a.fx.phys===null&&a.tk.includes('術')&&a.tk.length>1;a.name=a.k===0?'通常攻撃':sk.name;a.eff=sk.eff}
+ return{ci:c.i,s,r,ad:AD,u,pl:passList(c,team),acts,hp:s[0],nk:Math.floor(s[1]),g:Math.min(100,u.g),buf:[],cb:[]}}
+
+/* ---- 状態 ---- */
+const DEF={boss:0,bc:null,team:[-1,-1,-1,-1,-1],sup:[[-1,-1],[-1,-1],[-1,-1],[-1,-1],[-1,-1]],ov:[{},{},{},{},{}],om:[{},{},{},{},{}],lead:0,helper:-1,o:{wp:1,lv:5,rd:0,bp:1,rs:0}};
+let S=JSON.parse(JSON.stringify(DEF));let B=null,H=[];// B=バトル状態, H=履歴
+// 入力した内容は保存しない（読み込み直しで消えないよう、タブを閉じるまでだけ覚える）
+const SKEY='nx-battle-v1';try{const v=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(v&&v.S&&v.S.team)S=Object.assign(S,v.S),B=v.B||null,H=v.H||[]}catch(e){}
+const save=()=>{try{sessionStorage.setItem(SKEY,JSON.stringify({S,B,H:H.slice(-12)}))}catch(e){}};
+if(B&&(!B.q||!B.su)){B=null;H=[]}
+
+/* ---- 準備画面 ---- */
+$('bsel').innerHTML=BOSS.map((b,i)=>`<option value="${i}">${esc(b.n)}</option>`).join('');
+const sorted=C.slice().sort((a,b)=>['SSR','SR','R'].indexOf(a.r)-['SSR','SR','R'].indexOf(b.r)||a.n.localeCompare(b.n,'ja'));
+const opts=sel=>'<option value="-1">（なし）</option>'+sorted.map(c=>`<option value="${c.i}"${c.i===sel?' selected':''}>${esc(c.r+' '+c.n+'（'+c.s1+'）')}</option>`).join('');
+function bossCfg(){const bsig=BOSS[S.boss].acts.join('|')+'#'+(BOSS[S.boss].sec||4);if(S.bc&&S.bc.sig!==bsig)S.bc=null;if(!S.bc||!S.bc.acts){const b=BOSS[S.boss];S.bc={sig:bsig,g:b.g,hp:b.hp,pa:b.pa,ma:b.ma,pd:b.pd,md:b.md,sp:b.sp,w:b.w.slice(),sec:b.sec||4,acts:b.acts.map(parseAct)}}return S.bc}
+const supsOf=j=>[];
+// 地脈（ボスごとのスタイルバフ）。リーダースキルと同じように足し算で乗る
+const chimyaku=()=>((BOSS[S.boss]||{}).ld||[]).map(t=>leaderOf({ld:t})).filter(Boolean);
+// 助っ人が使えないボス（襲来バトルなど）
+// 襲来バトルのようにターン上限が決まっているボス
+const tlNow=()=>{const b=BOSS[S.boss]||{};return(b.tl&&S.raid?b.tl:S.tlim)||20};
+const hOK=()=>S.helper>=0&&!(BOSS[S.boss]||{}).noh;
+function leadsNow(){return[S.team[S.lead]>=0?leaderOf(C[S.team[S.lead]]):null,hOK()?leaderOf(C[S.helper]):null,...chimyaku()]}
+function baseStats(j){const c=C[S.team[j]];return c?stats(c,supsOf(j),[],1):[]}
+const bp0=j=>{S.bp0=S.bp0||[3,3,3,3,3];return S.bp0[j]??3};
+const amOf=j=>{S.am=S.am||[{},{},{},{},{}];return S.am[j]||(S.am[j]={})};
+const lvOf=j=>{S.lv=S.lv||[{},{},{},{},{}];const c=C[S.team[j]];const r={};for(const k of [1,2,3])r[k]=Math.min(S.lv[j]?.[k]||99,c?c.mult[k].length:5);return r};
+function baseMult(j,key){const c=C[S.team[j]];if(!c)return 0;const u=makeUnit(c,[],[],[c],{wp:1,lv:lvOf(j)});const[k,b]=key.split('_');const a=u.acts[+k];return b==null?a.pct:(a.bur||[])[+b]}
+const STC={'陰':'#3a3f8f','陽':'#d9531e','閃':'#2f7fd1','絢':'#1f9a5a','繚':'#9c3fc4'},FAC={'善':'#e0e0e0','悪':'#3a3a3a','無':'#f4f4f4'};
+const art=(c,cls)=>c&&IMGD[c.n]?`<img class="${cls}" src="${IMGD[c.n]}" alt="">`:`<span class="${cls} noimg">${c?esc(c.n.replace(/\(.*$/,'')):'＋'}</span>`;
+const PI={0:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.3 3 4.5 6.7 4.5c2.1 0 3.5 1.2 4.3 2.5h2c.8-1.3 2.2-2.5 4.3-2.5 3.7 0 5.9 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>',1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 8.8 8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 7.4a4.6 4.6 0 1 0 4.6 4.6c0-1.6-1.3-2.9-2.9-2.9s-2.7 1.2-2.7 2.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',2:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5l-1.4 5.6-9.4 9.4-4.2-4.2 9.4-9.4z" fill="currentColor"/><path d="M5.2 13.9l4.9 4.9-1.4 1.4-1.6-1.2-2.9 2.9-1.9-1.9 2.9-2.9-1.2-1.6z" fill="currentColor"/></svg>',3:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17.8 5.2l1 1-8.6 8.6-2.3 1.3 1.3-2.3z" fill="currentColor"/><path d="M6 18h7.5" stroke="currentColor" stroke-width="1.8"/></svg>',4:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.3l8.2 3v6.2c0 5.1-3.5 8.6-8.2 10.2C7.3 20.1 3.8 16.6 3.8 11.5V5.3z" fill="currentColor"/><path d="M12 5.2v13.9" stroke="#4d4446" stroke-width="1.6"/></svg>',5:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.8" y="1.8" width="20.4" height="20.4" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5.2l5.6 2v4.2c0 3.5-2.4 5.9-5.6 7-3.2-1.1-5.6-3.5-5.6-7V7.2z" fill="currentColor"/></svg>',6:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2.5c1.9 0 3.2.7 3.2 2.3 0 1.4-.9 2.4-1.2 3.8-.4 1.7.5 3.4 2.4 4.7 2.3 1.6 5.4 2.3 7.6 2.4v4.8H7.4c-1.4 0-2.4-.9-2.4-2.2 0-2.3 1.6-3.4 1.6-6.2 0-3.6-.9-5.1-.9-6.6C5.7 3.9 7.6 2.5 9.5 2.5z" fill="currentColor"/><path d="M1.5 9.5h3M1 13h3.2M1.8 16.5h2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></svg>',7:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2 5 4.6-2.6-1.4 5.1 5.3.9-4.4 3 3.5 4.1-5.3-.4.2 5.4L12 18.3 9.5 22l.2-5.4-5.3.4 3.5-4.1-4.4-3 5.3-.9-1.4-5.1L12 6.5z" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="#4d4446"/></svg>'};
+const cardHtml=(c,j,isL,pick)=>`${art(c,'cart')}${c?`<span class="rar">${c.r}</span><span class="sty">${IC(c.s2)}${IC(c.s1)}</span><span class="lv">Lv<b>100</b></span>${isL?'<span class="ldp">リーダー</span>':''}<span class="cnm">${esc(c.n)}</span>`:''}<button type="button" class="csel" data-pick="${pick}" aria-label="キャラを選ぶ"></button>`;
+const pill=(k,val,attr,chg)=>`<label class="gp${chg?' chg':''}"><span class="gl"><i>${PI[k]}</i>${SN[k]}</span><input class="gv" type="number" inputmode="numeric" ${attr} value="${val}"></label>`;
+function startLine(c,j,bs){const raw=SN.map((_,k)=>S.ov[j][k]!=null?S.ov[j][k]:bs[k]);const fs=finalStats(c,raw,leadsNow(),amOf(j));const add=leadAdd(c,leadsNow());const ks=SN.map((_,k)=>k).filter(k=>fs[k]!==raw[k]);if(!ks.length)return'<div class="amr">バトル開始時の上乗せなし</div>';return`<div class="amr">バトル開始時 ${ks.map(k=>esc(SN[k])+' <b>'+fs[k]+'</b>（'+[add[k]+(amOf(j)[k]||0)/100+(k===0&&c.pas.includes('なし｜体力+10%')?.1:0)].filter(x=>x).map(x=>'+'+Math.round(x*1000)/10+'%').concat(c.pas.includes('なし｜'+SN[k]+'+10')?['+10']:[]).join('・')+'）').join(' ')}</div>`}
+/* スマホでは6枠を1列に並べ、選んだ1人だけ下で編集する */
+let ACT=null;
+const MOB=()=>{try{return matchMedia('(max-width:760px)').matches}catch(e){return false}};
+const edHead=(pos,c,k)=>`<div class="edh"><span><small>${pos}</small><b>${esc(c.n)}</b></span><button type="button" class="chip" data-chg="${k}">キャラを変更</button></div>`;
+function drawTeam(){const has=k=>k==='h'?S.helper>=0&&!(BOSS[S.boss]||{}).noh:k!=null&&S.team[k]>=0;if(!has(ACT)){const f=S.team.findIndex(x=>x>=0);ACT=f>=0?f:null}
+ const hc=$('hcol');if(hc)hc.className='hcol'+(ACT==='h'?' act':'')+((BOSS[S.boss]||{}).noh?' noh':'');
+ const L=S.team[S.lead]>=0?C[S.team[S.lead]]:null;$('ltext').innerHTML=L?esc(L.ld).replace(/(\d+[％%])/,'<em>$1</em>'):'（リーダー未設定）';
+ $('team').innerHTML=S.team.map((t,j)=>{const c=t>=0?C[t]:null;const pos=j<3?'前衛'+(j+1):'後衛'+(j-2);
+  let h=`<div class="slot${j===S.lead?' isl':''}${ACT===j?' act':''}"><div class="tile"><div class="pos2">${pos}</div>
+  <label class="cd ${c?c.r.toLowerCase():''}">${cardHtml(c,j,j===S.lead,j)}</label>${c?`<span class="tnm">${esc(c.n)}</span>`:'<span class="tap">タップで選ぶ</span>'}</div><div class="ed">
+`;
+  if(c){const bs=baseStats(j);
+   h+=`${edHead(pos,c,j)}<button type="button" class="chip ldb${j===S.lead?' on':''}" data-ld="${j}">${j===S.lead?'★ リーダー':'リーダーにする'}</button>
+   <div class="gps">${SN.map((n,k)=>pill(k,S.ov[j][k]!=null?S.ov[j][k]:bs[k],`data-j="${j}" data-st="${k}"`,S.ov[j][k]!=null)).join('')}</div>
+   <details class="more"${S.showMore?' open':''} data-mo="${j}"><summary>お守り・BP・スキルLv・倍率</summary><div class="sti">
+   <div class="sth">お守りパッシブ（バトル開始時・%アップ）</div>${SN.map((n,k)=>{const v=amOf(j)[k];return`<label class="ei${v?' chg':''}"><span>${n}</span><input class="ni" type="number" inputmode="decimal" step="0.5" data-j="${j}" data-am="${k}" value="${v||''}" placeholder="0"></label>`}).join('')}
+   <div class="sth">初期BP</div><div class="bpsel" style="grid-column:1/-1">${[0,1,2,3,4,5].map(v=>`<button type="button" class="chip${bp0(j)===v?' on':''}" data-bp0="${j}" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="sth">スキルLv</div><div class="lvs">${[['1','忍法1'],['2','忍法2'],['3','秘伝']].map(([k,l])=>{const mx=c.mult[k].length,cur=lvOf(j)[k];return`<label class="ei"><span>${l}</span><select class="ni lvsel" data-j="${j}" data-lv="${k}">${Array.from({length:mx},(_,i)=>`<option value="${i+1}"${i+1===cur?' selected':''}>Lv${i+1}${i+1===mx?' 最大':''}</option>`).join('')}</select></label>`}).join('')}</div>
+   <div class="sth">倍率（%）</div>${[['1','忍法1'],['2','忍法2'],['3','秘伝']].map(([k,l])=>{const key=k;const ov=S.om[j][key]!=null;let r=`<label class="ei${ov?' chg':''}"><span>${l}</span><input class="ni" type="number" inputmode="decimal" data-j="${j}" data-m="${key}" value="${ov?S.om[j][key]:baseMult(j,key)}"></label>`;
+     if(k!=='3')for(let b=0;b<3;b++){const kk=k+'_'+b,d=baseMult(j,kk);if(d==null)continue;const o2=S.om[j][kk]!=null;r+=`<label class="ei${o2?' chg':''}"><span>${l} BP${b+1}</span><input class="ni" type="number" inputmode="decimal" data-j="${j}" data-m="${kk}" value="${o2?S.om[j][kk]:d}"></label>`}return r}).join('')}
+   <button type="button" class="chip rsb${Object.keys(S.ov[j]).length||Object.keys(S.om[j]).length||Object.keys(amOf(j)).length?'':' hide'}" data-rs="${j}">入力を元に戻す</button></div></details>${startLine(c,j,bs)}`}
+  return h+'</div></div>'}).join('')}
+const hlv=()=>{const c=C[S.helper];return Math.min(S.hlv||99,c?c.mult[3].length:5)};
+function hBase(){const c=C[S.helper];return c?stats(c,[],[],1):[]}
+function hMult(){const c=C[S.helper];if(!c)return 0;return makeUnit(c,[],[],[c],{wp:1,lv:{3:hlv()}}).acts[3].pct}
+function drawHelp(){const c=S.helper>=0?C[S.helper]:null;S.hov=S.hov||{};S.hom=S.hom||{};if(!c){$('hedit').innerHTML='';return}
+ const bs=hBase();const mx=c.mult[3].length;
+ $('hedit').innerHTML=`${edHead('助っ人',c,'h')}<div class="gps">${SN.map((n,k)=>pill(k,S.hov[k]!=null?S.hov[k]:bs[k],`data-hst="${k}"`,S.hov[k]!=null)).join('')}</div><details class="more"><summary>秘伝のLv・倍率</summary><div class="sti">
+ <div class="sth">秘伝「${esc(c.sk[3].name)}」</div><label class="ei"><span>スキルLv</span><select class="ni lvsel" data-hlv="1">${Array.from({length:mx},(_,i)=>`<option value="${i+1}"${i+1===hlv()?' selected':''}>Lv${i+1}${i+1===mx?' 最大':''}</option>`).join('')}</select></label>
+ <label class="ei${S.hom[3]!=null?' chg':''}"><span>倍率（%）</span><input class="ni" type="number" inputmode="decimal" data-hm="3" value="${S.hom[3]!=null?S.hom[3]:hMult()}"></label>
+ ${Object.keys(S.hov).length||S.hom[3]!=null?'<button type="button" class="chip rsb" data-hrs="1">入力を元に戻す</button>':''}</div></details>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#hedit'))return;S.hov=S.hov||{};S.hom=S.hom||{};const v=+t.value;
+ if(t.dataset.hst!=null){const k=t.dataset.hst;if(t.value===''||v===hBase()[k])delete S.hov[k];else S.hov[k]=Math.max(0,v)}
+ else if(t.dataset.hlv){S.hlv=v;delete S.hom[3]}
+ else if(t.dataset.hm){if(t.value===''||v===hMult())delete S.hom[3];else S.hom[3]=Math.max(0,v)}
+ setTimeout(()=>{const a=document.activeElement,h=a&&a.dataset?a.dataset.hst:null;drawSetup();if(h!=null){const n=$('hedit').querySelector('[data-hst="'+h+'"]');if(n){n.focus();try{n.select()}catch(_){}}}},0);save()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-hrs]')){S.hov={};S.hom={};drawSetup();save()}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.mo!=null&&!!S.showMore!==d.open){S.showMore=d.open;save();setTimeout(drawSetup,0)}},true);
+function drawSetup(){
+ $('bmode').innerHTML=[['n','通常（撃破まで）'],['raid','襲来バトル（スコア）']].map(([k,l])=>`<button type="button" class="chip${(k==='raid')===!!S.raid?' on':''}" data-md="${k}">${l}</button>`).join('');$('btl').value=tlNow();$('bmodeN').textContent=S.raid?'ボスは倒れない扱いで、ターン上限まで戦って「総ダメージ」と「一撃の最大ダメージ」を記録します（HPは状態異常のスリップダメージの計算にだけ使います）':'ボスを倒すか、ターン上限で終わります';
+ $('bsel').value=S.boss;{const u=bimg();const im=$('bimgS');im.src=u||'';im.style.display=u?'':'none'}const bc=bossCfg();
+ for(const[k,id]of[['hp','bhp'],['g','bg'],['pa','bpa'],['ma','bma'],['pd','bpd'],['md','bmd'],['sp','bsp']])$(id).value=bc[k];
+ $('bw').innerHTML=ATTR.map(a=>`<button type="button" class="chip${bc.w.includes(a)?' on':''}" data-w="${a}" title="${a}">${IC(a)}</button>`).join('');
+ $('bat').innerHTML=bc.acts.map((a,i)=>!a.txt?`<div class="bact"><b>${i===2?'秘伝':'行動'+(i+1)}</b><span class="meta">なし（${i===1?'毎ターン行動1':'秘伝なし'}）</span></div>`:a.alt?`<div class="bact"><b>${i===2?'秘伝':'行動'+(i+1)}</b><span class="meta">ランダムでどちらか：${a.alt.map(x=>esc(x.txt)+(x.buf.length?'（バフ：'+x.buf.map(y=>y[0]+'+'+Math.round(y[1]*100)+'%').join('・')+'）':'')).join(' ／ ')}</span></div>`:`<div class="bact"><b>${i===2?'秘伝':'行動'+(i+1)}</b><div class="chips">${['単','全'].map(t=>`<button type="button" class="chip${a.t===t?' on':''}" data-ai="${i}" data-at="${t}">${t==='単'?'単体':'全体'}</button>`).join('')}${['物攻','術攻'].map(t=>`<button type="button" class="chip${a.st===t?' on':''}" data-ai="${i}" data-as="${t}">${t}</button>`).join('')}</div><label class="ei"><span>倍率%</span><input class="ni" type="number" inputmode="numeric" data-ai="${i}" data-ap="1" value="${a.pct}"></label><span class="meta">${esc(a.txt)}${a.guess?'（倍率不明のため仮の値）':''}${a.buf.length?'　バフ：'+a.buf.map(x=>x[0]+'+'+Math.round(x[1]*100)+'%'+(x[2]<99?'('+x[2]+'T)':'')).join('・'):''}</span></div>`).join('');
+ {const e=$('bsecN');if(e)e.textContent=bc.sec||4}
+ drawTeam();
+ drawHelp();
+ {const h=S.helper>=0?C[S.helper]:null;$('helper').className='cd hcd '+(h?h.r.toLowerCase():'');$('helper').innerHTML=cardHtml(h,-1,false,'h');{const n=$('hnm');if(n)n.textContent=h?h.n:''}$('htext').innerHTML=(BOSS[S.boss]||{}).noh?'（このボスでは助っ人は使えません）':h?esc(h.ld).replace(/(\d+[％%])/,'<em>$1</em>'):'（助っ人未設定）'}
+}
+$('bsel').addEventListener('change',e=>{S.boss=+e.target.value;S.bc=null;if(BOSS[S.boss].raid){S.raid=true;if(BOSS[S.boss].tl)S.tlim=BOSS[S.boss].tl}drawSetup();save()});
+$('bmode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;S.raid=b.dataset.md==='raid';drawSetup();save()});
+$('btl').addEventListener('change',e=>{S.tlim=Math.max(1,Math.min(99,+e.target.value||20));drawSetup();save()});
+for(const[k,id]of[['hp','bhp'],['g','bg'],['pa','bpa'],['ma','bma'],['pd','bpd'],['md','bmd'],['sp','bsp']])$(id).addEventListener('input',e=>{bossCfg()[k]=+e.target.value||0;save()});
+$('bw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=bossCfg().w,a=b.dataset.w,i=w.indexOf(a);i>=0?w.splice(i,1):w.push(a);drawSetup();save()});
+$('bat').addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b||b.tagName==='INPUT')return;const a=bossCfg().acts[+b.dataset.ai];if(b.dataset.at)a.t=b.dataset.at;if(b.dataset.as)a.st=b.dataset.as;drawSetup();save()});
+$('bat').addEventListener('change',e=>{const t=e.target;if(t.dataset.ap==null)return;const a=bossCfg().acts[+t.dataset.ai];a.pct=Math.max(0,+t.value||0);a.guess=false;drawSetup();save()});
+$('team').addEventListener('change',e=>{const t=e.target,j=+t.dataset.j;if(isNaN(j))return;
+ if(t.dataset.f==='c'){S.team[j]=+t.value;S.ov[j]={};S.om[j]={};S.am&&(S.am[j]={})}
+ else if(t.dataset.f==='s'){S.sup[j][+t.dataset.n]=+t.value;S.ov[j]={}}
+ else if(t.dataset.st!=null){const v=+t.value;const base=baseStats(j);if(t.value===''||v===base[+t.dataset.st])delete S.ov[j][t.dataset.st];else S.ov[j][t.dataset.st]=Math.max(0,v)}
+ else if(t.dataset.am!=null){const v=+t.value,a=amOf(j);if(!v||!isFinite(v))delete a[t.dataset.am];else a[t.dataset.am]=v}
+ else if(t.dataset.lv!=null){S.lv=S.lv||[{},{},{},{},{}];S.lv[j]=S.lv[j]||{};const k=t.dataset.lv;S.lv[j][k]=+t.value;for(const key of Object.keys(S.om[j]))if(key.split('_')[0]===k)delete S.om[j][key]}
+ else if(t.dataset.m!=null){const v=+t.value;const def=baseMult(j,t.dataset.m);if(t.value===''||v===def)delete S.om[j][t.dataset.m];else S.om[j][t.dataset.m]=Math.max(0,v)}
+ if(t.dataset.f!=='c'&&t.dataset.f!=='s')
+ if((t.dataset.st!=null||t.dataset.am!=null)&&t.closest('.slot')){const k=t.dataset.st!=null?S.ov[j][t.dataset.st]:amOf(j)[t.dataset.am],el=t.closest('.slot');
+  t.value=t.dataset.st!=null?(k!=null?k:baseStats(j)[+t.dataset.st]):(k||'');t.closest('label').classList.toggle('chg',t.dataset.st!=null?k!=null:!!k);
+  const am=el.querySelector('.amr');if(am)am.outerHTML=startLine(C[S.team[j]],j,baseStats(j));const rs=el.querySelector('.rsb');if(rs)rs.classList.toggle('hide',!(Object.keys(S.ov[j]).length||Object.keys(S.om[j]).length||Object.keys(amOf(j)).length));save();return}
+ drawSetup();save()});
+for(const bx of ['team','hedit'])$(bx).addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input.gv'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+for(const bx of ['team','hedit'])$(bx).addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('input.gv'))return;const L=[...e.target.closest('.gps').querySelectorAll('input.gv')],n=L[L.indexOf(e.target)+1];if(n){e.preventDefault();n.focus()}else e.target.blur()});
+$('team').addEventListener('click',e=>{const q=e.target.closest('[data-bp0]');if(q){bp0(0);S.bp0[+q.dataset.bp0]=+q.dataset.v;drawSetup();save();return}
+ const b=e.target.closest('[data-ld]');if(b){S.lead=+b.dataset.ld;leadLeft();drawSetup();save();return}
+ const r=e.target.closest('[data-rs]');if(r){const j=+r.dataset.rs;S.ov[j]={};S.om[j]={};amOf(j);S.am[j]={};drawSetup();save()}});
+const PK={slot:null,q:'',r:'',st:'',ch:''};
+const baseN=n=>n.replace(/\(.*$/,'');const CHS=[...new Set(sorted.map(c=>baseN(c.n)))];
+const YM={'水着':'みずぎ','忍転身':'しのびてんしん','制服':'せいふく','練習着':'れんしゅうぎ','競泳':'きょうえい','スノーサンタ':'さんた','トナカイ':'となかい'};const YOMI=n=>Object.keys(YM).filter(k=>n.includes(k)).map(k=>YM[k]).join('');
+const kana=t=>t.normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+function openPick(slot){PK.slot=slot;$('pk').classList.remove('hide');document.body.style.overflow='hidden';
+ $('pkt').textContent=slot==='h'?'助っ人を選ぶ':(slot<3?'前衛'+(slot+1):'後衛'+(slot-2))+'のキャラを選ぶ';drawPick();if(!MOB())setTimeout(()=>$('pkq').focus({preventScroll:true}),50)}
+function closePick(){$('pk').classList.add('hide');document.body.style.overflow='';PK.slot=null}
+function drawPick(){
+ const chip=(k,v,l)=>`<button type="button" class="chip${PK[k]===v?' on':''}" data-pf="${k}" data-v="${esc(v)}">${k==='st'&&v?IC(v)+' ':''}${esc(l)}</button>`;
+ $('pkf').innerHTML=`<div class="chips">${chip('r','','すべて')}${['SSR','SR','R'].map(r=>chip('r',r,r)).join('')}</div>
+  <div class="chips">${chip('st','','全スタイル')}${['陰','陽','閃','絢','繚'].map(x=>chip('st',x,x)).join('')}</div>
+  <div class="chips">${chip('ch','','全キャラ')}${CHS.map(x=>chip('ch',x,x)).join('')}</div>`;
+ const q=kana(PK.q.trim());
+ const list=sorted.filter(c=>(!PK.r||c.r===PK.r)&&(!PK.st||c.s1===PK.st)&&(!PK.ch||baseN(c.n)===PK.ch)&&(!q||kana(c.n+c.s1+c.f+c.ld+YOMI(c.n)).includes(q)));
+ const cur=PK.slot==='h'?S.helper:S.team[PK.slot];
+ $('pkn').textContent=list.length+'件';
+ $('pkg').innerHTML=(cur>=0?`<button type="button" class="pki out" data-ci="-1"><span class="pim noimg">×</span><span class="pnm">外す</span></button>`:'')+list.map(c=>{const at=S.team.indexOf(c.i);const tag=c.i===cur?'選択中':at>=0?(at<3?'前衛'+(at+1):'後衛'+(at-2)):'';
+  return`<button type="button" class="pki${c.i===cur?' cur':''}" data-ci="${c.i}"><span class="pim ${c.r.toLowerCase()}">${art(c,'pimg')}<span class="prr">${c.r}</span><span class="pst pi">${IC(c.s1)}</span>${tag?`<span class="ptg">${tag}</span>`:''}</span><span class="pnm">${esc(c.n)}</span></button>`}).join('')||'<p class="note">見つかりません</p>'}
+function pickCard(ci){const sl=PK.slot;if(ci>=0)ACT=sl;
+ if(sl==='h'){S.helper=ci;S.hov={};S.hom={};S.hlv=null}
+ else{const prev=S.team[sl];const at=ci>=0?S.team.indexOf(ci):-1;
+  S.lv=S.lv||[{},{},{},{},{}];
+  if(at>=0&&at!==sl){S.team[at]=prev;[S.ov[at],S.ov[sl]]=[S.ov[sl],S.ov[at]];[S.om[at],S.om[sl]]=[S.om[sl],S.om[at]];[S.lv[at],S.lv[sl]]=[S.lv[sl],S.lv[at]];amOf(at);amOf(sl);[S.am[at],S.am[sl]]=[S.am[sl],S.am[at]];bp0(0);[S.bp0[at],S.bp0[sl]]=[S.bp0[sl],S.bp0[at]]}
+  else{S.ov[sl]={};S.om[sl]={};S.lv[sl]={};amOf(sl);S.am[sl]={}}
+  S.team[sl]=ci;if(!(at>=0&&at!==sl)){bp0(0);S.bp0[sl]=3}}
+ closePick();drawSetup();save()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-chg]');if(g){openPick(g.dataset.chg==='h'?'h':+g.dataset.chg);return}
+ const p=e.target.closest('[data-pick]');if(p&&!p.closest('#pk')){const k=p.dataset.pick==='h'?'h':+p.dataset.pick;if(MOB()&&k!==ACT&&(k==='h'?S.helper:S.team[k])>=0&&!(k==='h'&&(BOSS[S.boss]||{}).noh)){ACT=k;drawTeam();return}
+ openPick(p.dataset.pick==='h'?'h':+p.dataset.pick);return}});
+$('pkg').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(b)pickCard(+b.dataset.ci)});
+$('pkf').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PK[b.dataset.pf]=b.dataset.v;drawPick()});
+$('pkq').addEventListener('input',e=>{PK.q=e.target.value;drawPick()});
+$('pkx').addEventListener('click',closePick);
+$('pk').addEventListener('click',e=>{if(e.target.id==='pk')closePick()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PK.slot!==null)closePick()});
+
+/* ---- バトル ---- */
+// 乱数（ボスの狙う相手・ランダム行動）は、戦闘ごとの種から決める。同じ種と同じ手順なら必ず同じ結果になる
+let NSEED=null;const hr=z=>{let x=(B.seed^(B.t*374761393)^((B.bn||0)*668265263)^((B.na||0)*1274126177)^(z*2246822519))>>>0;x=Math.imul(x^(x>>>15),2246822519);x=Math.imul(x^(x>>>13),3266489917);return((x^(x>>>16))>>>0)/4294967296};
+function start(quiet){
+ const ids=S.team.filter(x=>x>=0);if(ids.length<1){$('stMsg').textContent='キャラを1人以上選んでください';return}$('stMsg').textContent='';if(NSEED==null)NSEED=Math.floor(Math.random()*1e9);const su=quiet===true?1:packSetup();
+ const bc=bossCfg();const cards=S.team.map(i=>i>=0?C[i]:null);const team=cards.filter(Boolean);
+ const leads=[leaderOf(cards[S.lead]),hOK()?leaderOf(C[S.helper]):null,...chimyaku()];
+ const U=S.team.map((i,j)=>i>=0?makeUnit(C[i],supsOf(j),leads,team,{wp:1,lv:lvOf(j)},S.ov[j],S.om[j],amOf(j)):null);
+ const HU=hOK()?makeUnit(C[S.helper],[],leads,team,{wp:1,lv:{1:99,2:99,3:hlv()}},S.hov,S.hom):null;
+ if(HU){HU.pl=[];HU.u={p:0,m:0,wp:0,wm:0,g:0}} // 助っ人のパッシブは発動しない（動画で確認）
+ U.forEach((u,j)=>{if(u)u.bp=bp0(j)});
+ B={su,seed:NSEED,ops:[],t:1,hp:bc.hp,hpMax:bc.hp,gd:bc.g,brU:0,rec:0,bp:1,debs:[],chain:0,oc:0,hc:0,U,HU,hUsed:!HU,useHelp:false,
+   front:[0,1,2].filter(j=>U[j]),back:[3,4].filter(j=>U[j]),plan:{},log:[],done:false,raid:!!S.raid,tlim:tlNow(),best:null,boss:JSON.parse(JSON.stringify(bc)),swapped:false};
+ if(B.front.length<3){while(B.front.length<3&&B.back.length)B.front.push(B.back.shift())}
+ if(B.raid)B.hp=Number.MAX_SAFE_INTEGER;if(SPD)for(const u of B.U)if(u&&u.s[6]<B.boss.sp)u.s[6]=B.boss.sp;H=[];defaultPlan();buildQ();NSEED=null;if(quiet!==true){save();show()}}
+function alert2(t){$('swapNote').textContent=t}
+const sum=(arr,ty)=>arr.reduce((a,b)=>b[0]===ty?a+b[1]:a,0);
+const weakOf=a=>a.tk.some(x=>B.boss.w.includes(x));
+const broken=()=>B.t<=B.brU;
+// 「突・術」のように術を含む技は術攻で計算する（襲来バトルの動画で確認：久遠のキャットスクラッチが術攻計算で一致）
+const hpv=h=>B.raid?Math.max(0,B.hpMax-(Number.MAX_SAFE_INTEGER-h)):h;
+function dmg(un,a,s,broke,chain){const AT=k=>{const bf=sum(un.buf,k===3?'術攻':'物攻');return un.r&&un.ad?Math.floor(un.r[k]*(1+un.ad[k]+bf)):un.s[k]*(1+bf)};let mg=a.mag;const k=mg?3:2;const atk=AT(k);
+ const def=(mg?B.boss.md:B.boss.pd)*Math.max(0,1+sum(B.bb||[],mg?'術防':'物防')-Math.min(1,sum(B.debs,mg?'術防':'物防')));const base=Math.max(atk-def,1);
+ const pct=s>0&&a.bur?a.bur[s-1]:a.pct;const up=1+(un.pl?pasSum(un,'deal',!mg):(mg?un.u.m:un.u.p)+(B.t===1?(mg?un.u.wm:un.u.wp):0));const upc=un.pl?pasSum(un,'deal',!mg,1):0;
+ const w=weakOf(a);const st=(broke?(w?4:2):1)*(1+RPC*chain);
+ const cr=Math.min(100,un.s[7]+sum(un.cb,'c'))/100;const v=base*pct/100*up*st,f=x=>Math.max(1,Math.round(x));
+ const vc=v*(up+upc)/up;return{lo:f(v*RMIN),nhi:f(v*RMAX),clo:f(vc*RMIN*CM),hi:f(vc*RMAX*CM),av:f(v*(1-cr)+vc*CM*cr),cr}}
+const RMIN=.95,RMAX=1.05,CM=1.25,RPC=.01;
+function canUse(un,a){if(a.k===3)return un.g>=100;return a.cost<=un.nk}
+function defaultPlan(){for(const j of B.front){const un=B.U[j];let p=B.plan[j];if(!p||!canUse(un,un.acts[p.k]))B.plan[j]={k:un.g>=100?3:[2,1,0].find(k=>canUse(un,un.acts[k])),s:0};if(B.plan[j].s>Math.min(3,un.bp||0))B.plan[j].s=0}}
+function bpLeft(j){return B.U[j].bp||0}
+function actIdx(){const A=B.boss.acts||[];if(!A.length)return -1;const n=(B.bn||0)+1;if(n>=(B.boss.sec||4)&&A.length>=3&&A[2].txt)return 2;return A.length>=2&&A[1].txt?((B.na||0)%2===0?0:1):0}
+function nextAct(){const i=actIdx();if(i<0)return null;const a=B.boss.acts[i];if(!a.alt)return a;if(!B.alt||B.alt.t!==B.t||B.alt.i!==i)B.alt={t:B.t,i,k:Math.floor(hr(1)*a.alt.length)};return a.alt[B.alt.k]}
+const altOf=()=>{const i=actIdx();return i>=0&&B.boss.acts[i].alt?B.boss.acts[i]:null};
+const secLeft=()=>{const A=B.boss.acts||[];if(A.length<3||!A[2].txt)return null;return Math.max(1,(B.boss.sec||4)-(B.bn||0))}
+function bossType(){const a=nextAct();return a?(a.t==='全'?'全体':'単体')+a.st+a.pct+'%':'なし'}
+const alive=j=>B.U[j]&&hpOf(B.U[j])>0;
+
+/* ---- 状態異常 ---- */
+const STD={'防御デバフ':{def:.3},'火傷':{slip:3,inc:1},'猛火':{slip:6,inc:2},'毒':{slip:5},'猛毒':{slip:10},'麻痺':{stop:1},'凍結':{frz:1}};
+function stParse(txt){const r=[];const re=/(防御デバフ|猛火|火傷|猛毒|毒|麻痺|凍結)[^0-9（）()]*?[（(]?(\d)\s*(?:T|ターン)/g;let m;const seen={};while(m=re.exec(txt||'')){if(seen[m[1]])continue;seen[m[1]]=1;r.push({k:m[1],t:+m[2]})}
+ // 「毒3T」「火傷付与3T」形式
+ if(!r.length){const re2=/(猛火|火傷|猛毒|毒|麻痺|凍結)/g;while(m=re2.exec(txt||'')){if(seen[m[1]])continue;seen[m[1]]=1;const tm=(txt.slice(m.index).match(/(\d)\s*T/)||[])[1];r.push({k:m[1],t:tm?+tm:2})}}
+ return r}
+function stAdd(o,list){o.st=o.st||[];for(const x of list){const e=o.st.find(y=>y.k===x.k);if(e){e.t=x.t;e.n=0}else o.st.push({k:x.k,t:x.t,n:0})}}
+const hasSt=o=>(o.st||[]).some(x=>STD[x.k]);
+const stOf=(o,k)=>(o.st||[]).find(x=>x.k===k);
+function slipPct(o){let p=0;for(const x of o.st||[]){const d=STD[x.k];if(d&&d.slip)p+=d.slip+(d.inc||0)*x.n}return p}
+function stTick(o){if(!o.st)return;for(const x of o.st){x.t--;x.n++}o.st=o.st.filter(x=>x.t>0)}
+const stChips=o=>(o.st||[]).map(x=>`<span class="stc st-${esc(x.k)}">${esc(x.k)}${STD[x.k]&&STD[x.k].slip?' '+(STD[x.k].slip+(STD[x.k].inc||0)*x.n)+'%':''}・${x.t}T</span>`).join('')+((o.tau||0)>0?`<span class="stc st-挑発">挑発・${o.tau}T</span>`:'');
+function bossTarget(pick){const fr=B.front.filter(alive);if(!fr.length)return null;const tz=fr.filter(j=>(B.U[j].tau||0)>0);if(tz.length)return tz[0];if(typeof B.tgt==='number'&&fr.includes(B.tgt))return B.tgt;if(!pick)return null;const w=fr.map(j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1);let r=hr(2)*w.reduce((a,b)=>a+b,0);for(let k=0;k<fr.length;k++){r-=w[k];if(r<0)return fr[k]}return fr[fr.length-1]}
+function bossHit(a,j){if(S.noBD)return 0;const un=B.U[j];const atk=(a.st==='術攻'?B.boss.ma:B.boss.pa)*Math.max(0,1+sum(B.bb||[],a.st));const def=un.s[a.st==='術攻'?5:4]*(1+sum(un.buf,a.st==='術攻'?'術防':'物防'))*(stOf(un,'防御デバフ')?1-STD['防御デバフ'].def:1);const red=Math.min(.9,pasSum(un,'take',a.st!=='術攻'));return Math.max(1,Math.round((atk-def)*a.pct/100*(1-red)*(stOf(un,'凍結')?1.5:1)))}
+
+/* ---- 速度順に1人ずつ ---- */
+function orderSeq(){const fr=B.front.filter(j=>hpOf(B.U[j])>0).sort((a,b)=>B.U[b].s[6]-B.U[a].s[6]||a-b);const seq=fr.slice();let bi=seq.findIndex(j=>B.boss.sp>B.U[j].s[6]);if(bi<0)bi=seq.length;if(B.t===B.rec&&!B.depl)bi=0;seq.splice(bi,0,-1);return seq}
+function buildQ(){B.U.forEach(u=>{if(!u||u.tsUsed)return;const x=(u.pl||[]).find(p=>p.cond==='ts');if(x&&hpOf(u)>0&&hpOf(u)/u.s[0]<=x.arg/100){u.ts=B.t;u.tsUsed=1}});B.q=orderSeq();B.qi=0;B.cur={ev:[],td:0,tl:0,th:0};if(B.t===B.rec)B.gd=B.boss.g;autoBoss()}
+const curJ=()=>B&&B.q?B.q[B.qi]:undefined;
+let FXQ=[];let SIL=0,SPD=0;
+function applyAllyFx(un,a){const fx=a.fx;const hl=(u,r)=>{const h=hpOf(u);if(h<=0||!r)return 0;const v=Math.min(u.s[0]-h,Math.floor(u.s[0]*r));u.hp=h+v;return v};let tot=0;
+ if(fx.heal)for(const f of B.front){const u=B.U[f];if(u)tot+=hl(u,fx.heal)}
+ if(fx.sheal)tot+=hl(un,fx.sheal);if(fx.fbp)for(const f of B.front){const u=B.U[f];if(u&&hpOf(u)>0)u.bp=Math.min(5,(u.bp||0)+fx.fbp)}if(tot>0&&B.cur)B.cur.ev.push({heal:1,who:C[un.ci].n,d:tot});
+ if(fx.bdeb&&fx.bdeb.length&&B.hp>0){B.bb=B.bb||[];for(const x of fx.bdeb)B.bb.push([x[0],x[1],x[2]])}}
+function hit(un,a,s,label){const broke=broken();const w=weakOf(a);let brk=false,loss=0;
+ if(!broke&&w){loss=1+s+a.fx.sh;B.gd-=loss;if(B.gd<=0){B.gd=0;B.brU=B.t+1;B.rec=B.t+2;brk=true;B.bn=0;B.bkc=(B.bkc||0)+1}}
+ const D=dmg(un,a,s,broke||brk,B.chain),d=D.av;B.hp-=d;if(B.raid&&(BOSS[S.boss]||{}).gate&&!B.depl&&Number.MAX_SAFE_INTEGER-B.hp>=B.hpMax){B.depl=true;B.deplT=B.t;if(!(B.t<=B.brU))B.gd=B.boss.g;if(B.cur)B.cur.ev.push({note:'ボスのHPを削り切った（このあとボスは行動しない。ブレイク中ならブレイクはそのまま続き、明けたらシールドは回復）'})}if(!B.best||D.av>B.best.av)B.best={av:D.av,lo:D.lo,hi:D.hi,nhi:D.nhi,who:label,sk:a.name,t:B.t,s,brk:broke||brk,ch:B.chain};if(!B.bestHi||D.hi>B.bestHi.hi)B.bestHi={hi:D.hi,who:label,sk:a.name,t:B.t};{const cv=Math.round((D.clo+D.hi)/2);if(!B.bestC||cv>B.bestC.av)B.bestC={av:cv,who:label,sk:a.name,t:B.t,s,brk:broke||brk,ch:B.chain}}const c=B.cur;c.td+=d;c.tl+=D.lo;c.th+=D.hi;
+ for(const x of a.fx.deb)B.debs.push([x[0],x[1],x[2]]);
+ let SLb=null;{const SL=stParse(a.eff);if(SL.length&&B.stOn!==false){SLb=SL}if(/挑発/.test(a.eff||'')){const m=(a.eff.match(/挑発[（(](\d)/)||[])[1];un.tau=Math.max(un.tau||0,m?+m:2)}}
+ const ch0=B.chain;B.chain+=a.k===0?1:a.k===3?10:3;FXQ.push({p:1,d,mag:a.mag,w,brk,broke,sk:a.name,who:label});c.ev.push({who:label,mag:a.mag,sk:a.name,k:a.k,s,d,lo:D.lo,hi:D.hi,w,broke,brk,loss,gd:B.gd,ch:ch0,ch1:B.chain});
+ if(SLb&&B.hp>0){stAdd(B,SLb);c.ev.push({stb:1,k:SLb.map(x=>x.k).join('・')})}
+ if(B.hp<=0){B.hp=0;finishLog();B.done=true}}
+// ---- 襲来バトル：スコア表示と記録 ----
+function raidScore(TT){const b=B.best,h=B.bestHi;const L=['通常','忍法1','忍法2','秘伝'];
+ return`<div class="rsc" aria-live="polite"><div class="rc1"><span class="dl">総ダメージ</span><b class="dv">${fmt(TT.av)}</b><span class="dr">${fmt(TT.lo)} 〜 ${fmt(TT.hi)}${TT.turn?`　このターン +${fmt(TT.turn)}`:''}</span></div>
+ <div class="rc1"><span class="dl">一撃の最大</span><b class="dv">${b?fmt(b.av):'—'}</b><span class="dr">${b?`${esc(b.who)}「${esc(b.sk)}」${b.s?'BP'+b.s:''}・${b.t}ターン目${b.brk?'・ブレイク中':''}・連閃${b.ch}<br>会心が出たとき ${fmt(B.bestC?B.bestC.av:0)}・乱数も最大なら ${fmt(h?h.hi:0)}`:'まだ攻撃していません'}</span></div>
+ ${raidBonus()}
+ <div class="rc1 rct"><span class="dl">ターン</span><b class="dv">${Math.min(B.t,B.tlim)}<small> / ${B.tlim}</small></b></div></div>`}
+// 襲来バトルのスコア倍率（動画の結果画面で確認）：難易度＋ブレイク回数×0.1＋ボス撃破ターンのボーナス。足し算
+const RAID_DIFF=6.0;           // 上級
+const RAID_KILL={3:2.0,4:2.0,6:1.9};  // ボス撃破ターン → ボーナス（動画・結果画面で確認したもの）
+const RAID_KILL_EST={5:1.95};   // 4と6のあいだから推定
+function raidBonus(){if(!(BOSS[S.boss]||{}).gate)return'';const bk=B.bkc||0,kt=B.deplT,kb=kt?(RAID_KILL[kt]??RAID_KILL_EST[kt]):0,est=kt&&RAID_KILL[kt]==null&&RAID_KILL_EST[kt]!=null;const known=!kt||kb!=null;const tot=RAID_DIFF+bk*.1+(kb||0);const TT=B.tot||{av:0};const cur=(B.cur&&!B.done)?B.cur.td:0;const dmgv=(TT.av||0)+cur,best=B.best?B.best.av:0;
+ return`<div class="rc1"><span class="dl">スコア倍率</span><b class="dv">×${known?tot.toFixed(1):'?'}</b><span class="dr">上級${RAID_DIFF.toFixed(1)}＋ブレイク${bk}回×0.1＋撃破${kt?kt+'ターン':'まだ'}${kt?(kb!=null?'='+(est?kb.toFixed(2)+'（推定）':kb.toFixed(1)):'=未確認'):''}${known?`<br>スコア見込み：バトル ${fmt(Math.round(dmgv*tot))}・一撃 ${fmt(Math.round(best*tot))}`:''}</span></div>`}
+function finishLog(){const c=B.cur;if(c.fin)return;c.fin=1;B.log.unshift({t:B.t,ev:c.ev,td:c.td,tl:c.tl,th:c.th,hp:B.hp,brk:B.t<=B.brU});B.tot=B.tot||{lo:0,av:0,hi:0};B.tot.lo+=c.tl;B.tot.av+=c.td;B.tot.hi+=c.th}
+// ボスの状態異常（毒・火傷）は、ボスの行動の番に毎ターン入る。ブレイク中で動けないターンも入る（動画で確認）
+function bossSlip(){const p=slipPct(B);if(p>0&&B.hp>0){const d=Math.floor(B.hpMax*p/100);B.hp=Math.max(0,B.hp-d);B.cur.td+=d;B.cur.tl+=d;B.cur.th+=d;B.cur.ev.push({slip:1,who:'ボス',d,p});FXQ.push({sl:1,who:'ボス',d});if(B.hp<=0){finishLog();B.done=true;return true}}return false}
+function bossAct(){const ev=B.cur.ev;if(bossSlip())return;if(B.depl){ev.push({boss:1,ty:'なし',txt:'HPを削り切ったので行動しない',hits:[]});return}if(broken()){ev.push({boss:1,skip:1});return}
+ // オロチの回復：7ターン目以降でHPが半分以下なら行動1・2の代わりに18,000回復。そのあとは3ターンおきに条件を満たせば使う。攻撃ではないので連閃は途切れない
+ const HEAL=/オロチ/.test((BOSS[S.boss]||{}).n||'')?18000:0;
+ if(HEAL&&!B.raid&&B.t>=7&&B.hp<=B.hpMax/2&&actIdx()!==2&&(B.healT==null||B.t-B.healT>=3)){B.healT=B.t;B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;const h=Math.min(HEAL,B.hpMax-B.hp);B.hp+=h;ev.push({boss:1,ty:'回復',txt:`HPを${fmt(h)}回復`,hits:[],heal:h});return}
+ const a=nextAct();B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;if(a&&B.boss.acts.indexOf(a)===2){B.bn=0;B.secT=B.t}else if(a)B.na=(B.na||0)+1;if(a&&B.boss.acts.indexOf(a)===2)FXQ.push({sec:1});if(!a){ev.push({boss:1,ty:'なし',hits:[]});return}
+ const tg=a.t==='全'?B.front.filter(alive):[bossTarget(1)].filter(x=>x!=null);const hits=[];
+ // 被弾前提のTL（null）：最初の単体攻撃だけ、秘伝ゲージがいちばんたまっている前衛が受けたことにして +10 する
+ let asm=null;if(null&&!B.hk&&a.t!=='全'&&typeof B.tgt!=='number'){const fr=B.front.filter(alive);if(fr.length>1&&!fr.some(j=>(B.U[j].tau||0)>0)){const w=j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1;const v=j=>B.U[j].g<100?B.U[j].g:-1;const j=fr.reduce((x,y)=>v(y)>v(x)?y:x);B.hk={j,p:w(j)/fr.reduce((m,x)=>m+w(x),0),t:B.t};tg[0]=j;asm=C[B.U[j].ci].n}}
+ // 単体攻撃はだれが狙われるか分からないので、TLの探索中は「被弾ゲージ+10」を当てにしない（全体攻撃・挑発・狙われるキャラを指定したとき・前衛が1人のときは確実なので足す）
+ const fr0=B.front.filter(alive),sure=SIL!==2||asm||a.t==='全'||fr0.length===1||fr0.some(j=>(B.U[j].tau||0)>0)||(typeof B.tgt==='number'&&fr0.includes(B.tgt));
+ const SL=stParse(a.txt);for(const j of tg){const un=B.U[j];const d=bossHit(a,j);un.hp=Math.max(0,hpOf(un)-d);if(sure){const g0=un.g;un.g=Math.min(100,un.g+10);if(a.t!=='全'&&SIL!==2&&B.t===1&&!B.cur.ev.some(e=>e.sk))B.hg={j,add:un.g-g0}}if(stOf(un,'凍結'))un.st=un.st.filter(x=>x.k!=='凍結');if(un.hp>0&&SL.length)stAdd(un,SL);hits.push({n:C[un.ci].n,d,hp:un.hp,ko:un.hp<=0,st:SL.map(x=>x.k)})}
+ FXQ.push({b:1,mag:a.st==='術攻',hits:hits.map(h=>({...h})),txt:a.txt,j:tg});
+ for(const x of a.buf){B.bb=B.bb||[];B.bb.push([x[0],x[1],x[2]])}
+ B.chain=0;ev.push({boss:1,ty:a.t,txt:a.txt,hits,rs:1,mag:a.st==='術攻',asm,any:a.t!=='全'&&!sure?1:0});
+ for(const f of B.front.slice()){if(alive(f))continue;const b=B.back.find(alive);if(b==null)break;
+  B.front[B.front.indexOf(f)]=b;B.back[B.back.indexOf(b)]=f;delete B.plan[f];const qi=B.q.indexOf(f,B.qi+1);if(qi>=0)B.q[qi]=b;
+  ev.push({sw:1,auto:1,a:C[B.U[f].ci].n,b:C[B.U[b].ci].n})}
+ defaultPlan();
+ if(!B.front.some(alive)&&!B.back.some(alive)){finishLog();B.done=true;B.lost=true}}
+function autoBoss(){while(!B.done&&B.qi<B.q.length&&(B.q[B.qi]===-1||!alive(B.q[B.qi])||stOf(B.U[B.q[B.qi]],'麻痺'))){const j=B.q[B.qi];if(j===-1)bossAct();else if(alive(j)&&stOf(B.U[j],'麻痺')){B.cur.ev.push({para:1,who:C[B.U[j].ci].n})}B.qi++}if(!B.done&&B.qi>=B.q.length)endTurn()}
+function endTurn(){finishLog();
+ B.U.forEach((un,j)=>{if(!un)return;const fr=B.front.includes(j);un.g=Math.min(100,un.g+10);if(!fr){un.nk=Math.min(un.s[1],un.nk+Math.ceil(un.s[1]*.1-1e-9));const h=hpOf(un);if(h>0&&h<un.s[0])un.hp=Math.min(un.s[0],h+Math.round(un.s[0]*.0701))}
+  un.buf=un.buf.map(b=>[b[0],b[1],b[2]-1]).filter(b=>b[2]>0);un.cb=un.cb.map(b=>[b[0],b[1],b[2]-1]).filter(b=>b[2]>0);if(!un.ub)un.bp=Math.min(5,(un.bp||0)+1);un.ub=false});
+ B.U.forEach(u=>{if(!u)return;stTick(u);if(u.tau)u.tau--});stTick(B);
+ B.debs=B.debs.map(b=>[b[0],b[1],b[2]-1]).filter(b=>b[2]>0);B.bb=(B.bb||[]).map(b=>[b[0],b[1],b[2]-1]).filter(b=>b[2]>0);
+ if(B.t>=(B.tlim||99)){B.done=true;B.end='limit';return}
+ B.t++;defaultPlan();buildQ()}
+function actUnit(){if(!B||B.done)return;const j=curJ();if(j==null||j<0)return;if(SIL<2)H.push(JSON.stringify(B));
+ const un=B.U[j],p=B.plan[j]||{k:0,s:0};const a=un.acts[p.k];if(!canUse(un,a))return;const s=a.k<3&&a.bur?Math.min(p.s,un.bp||0):0;opx(0,p.k,s);
+ hit(un,a,s,C[un.ci].n);
+ for(const b of a.fx.self)un.buf.push([b[0],b[1],b[2]]);
+ for(const b of a.fx.front)for(const f of B.front)B.U[f].buf.push([b[0],b[1],b[2]]);
+ applyAllyFx(un,a);
+ if(a.fx.crit)for(const f of B.front)B.U[f].cb.push(['c',a.fx.crit,2]);
+ un.nk=Math.min(un.s[1],un.nk-a.cost+Math.floor(un.s[1]*a.fx.nk));
+ if(a.k===0)un.g+=10;else if(a.k<3)un.g+=20;else un.g=0;un.g=Math.min(100,un.g);
+ if(s>0){un.bp-=s;un.ub=true}
+ if(!B.done)unitSlip(un);
+ if(!B.done){B.qi++;autoBoss()}if(!SIL){save();show()}}
+const KN=['通常','忍法1','忍法2','秘伝'];
+// 襲来バトルのスコア倍率（難易度＋ブレイク回数×0.1＋撃破ターン）。3ターン・4ターン撃破はどちらも2.0（結果画面で確認）。7ターン以降は4〜6ターンの傾向で推定
+function raidMult(){if(!B||!B.raid||!(BOSS[S.boss]||{}).gate)return 1;const kt=B.deplT;let kb=0;if(kt){kb=RAID_KILL[kt]??RAID_KILL_EST[kt];if(kb==null)kb=kt<4?2.0:Math.max(0,1.9-.05*(kt-6))}return RAID_DIFF+(B.bkc||0)*.1+kb}
+function tlRows(L){const out=[];for(const lg of L.slice().reverse()){const ev=lg.ev.filter(e=>e.who&&e.sk||e.sw||e.boss);if(!ev.some(e=>!e.boss))continue;
+  const h0=ev.find(e=>e.who&&e.sk);let n=0;const rows=ev.map(e=>{if(e.boss)return{ty:'boss',t:e.skip?'ボスは行動不能':e.ty==='なし'?'ボスは何もしない':e.ty==='回復'?`ボス：HPを${fmt(e.heal)}回復`:`ボス：${e.ty==='全'?'全体':'単体'}攻撃${e.ty==='全'?'':e.asm?` → ${e.asm} が被弾（前提）`:e.any?'（だれが被弾してもOK）':e.hits&&e.hits[0]?` → ${e.hits[0].n} が被弾`:''}`};
+   if(e.sw)return{ty:'sw',t:`${e.a}${e.ko||e.auto?'（戦闘不能）':''} → ${e.b} に交代${e.auto?'（自動）':''}`};
+   const hp=String(e.who).startsWith('助っ人');return{ty:'act',n:++n,who:String(e.who).replace(/^助っ人 /,''),hp,sk:e.sk,k:e.k,s:e.s,d:e.d||0,w:e.w,brk:e.brk,gd:!e.broke&&e.w&&!e.brk?e.gd:null}});
+  out.push({t:lg.t,from:!!(h0&&h0.broke),td:lg.td||0,rows})}return out}
+const KL=['通常','忍法1','忍法2','秘伝'];
+function tlText(L){const NO='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';return tlRows(L).map(T=>{const hd=`■${T.t}ターン目${T.from?'【ブレイク中】':''}　計${fmt(T.td)}`;
+ const rs=T.rows.map(r=>{if(r.ty==='boss')return`　└ ${r.t}`;if(r.ty==='sw')return`　⇄ ${r.t}`;
+  const a=[`${NO[r.n-1]||r.n+'.'} ${r.hp?'[助っ人]':''}${r.who}`,KL[r.k]+(r.s?` BP${r.s}`:'')];if(r.d)a.push(fmt(r.d));if(r.brk)a.push('★ブレイク');else if(r.gd!=null)a.push(`盾残${r.gd}`);return a.join(' ／ ')});
+ return[hd,...rs].join('\n')}).join('\n\n')}
+function tlHTML(L){return'<ol class="tlv">'+tlRows(L).map(T=>`<li class="tt${T.from?' br':''}"><div class="tth"><b>${T.t}ターン目</b>${T.from?'<span class="tg tgb">ブレイク中</span>':''}<span class="ttd">${fmt(T.td)}</span></div><ul>`+T.rows.map(r=>r.ty==='boss'?`<li class="rb">${esc(r.t)}</li>`:r.ty==='sw'?`<li class="rs">⇄ ${esc(r.t)}</li>`:
+  `<li class="ra${r.brk?' rk':''}"><span class="no">${r.n}</span><span class="wh">${r.hp?'<span class="tg">助っ人</span>':''}${esc(r.who)}</span><span class="sk"><span class="tg k${r.k}">${KL[r.k]}</span>${esc(r.sk)}${r.s?`<span class="tg bp">BP${r.s}</span>`:''}</span><span class="dm">${fmt(r.d)}${r.w?'<i>弱点</i>':''}</span>${r.brk?'<span class="tg brk">ブレイク！</span>':r.gd!=null?`<span class="gd">シールド残り${r.gd}</span>`:''}</li>`).join('')+'</ul></li>').join('')+'</ol>'}
+function swapSlot(a,b){if(a===b)return;const sw=(o)=>{const x=o[a];o[a]=o[b];o[b]=x};S.lv=S.lv||[{},{},{},{},{}];amOf(a);amOf(b);bp0(0);for(const o of [S.team,S.sup,S.ov,S.om,S.lv,S.am,S.bp0])sw(o);if(S.lead===a)S.lead=b;else if(S.lead===b)S.lead=a}
+function leadLeft(){if(S.lead>0&&S.team[S.lead]>=0){const L=S.lead;for(let j=L;j>0;j--)swapSlot(j,j-1);S.lead=0}}
+function unitSlip(un){const p=slipPct(un);if(p<=0||hpOf(un)<=0)return;const d=Math.floor(un.s[0]*p/100);un.hp=Math.max(0,hpOf(un)-d);B.cur.ev.push({slip:1,who:C[un.ci].n,d,p,ko:un.hp<=0});FXQ.push({sl:1,who:C[un.ci].n,d})}
+function actHelper(){if(!B||B.done||!B.HU||B.hUsed)return;if(SIL<2)H.push(JSON.stringify(B));opx(2);hit(B.HU,B.HU.acts[3],0,'助っ人 '+C[B.HU.ci].n);B.hUsed=true;if(!SIL){save();show()}}
+const unitActed=()=>B.cur.ev.some(e=>!e.boss&&!String(e.who).startsWith('助っ人'));
+const swLeft=()=>B.swT===B.t?Math.max(0,3-(B.swN||0)):3;
+function swapFront(j,f){const ko=!alive(f);if(B.done||(f!==curJ()&&!ko)||!B.back.includes(j)||!B.front.includes(f))return;if(!swLeft()){if(!SIL)alert2('交代は1ターンに3回までです');return}if(B.swT!==B.t){B.swT=B.t;B.swN=0}B.swN++;if(SIL<2)H.push(JSON.stringify(B));opx(1,j,f);
+ B.front[B.front.indexOf(f)]=j;B.back[B.back.indexOf(j)]=f;delete B.plan[f];if(f===curJ())B.q[B.qi]=j;else{const qi=B.q.indexOf(f,B.qi);if(qi>=0)B.q[qi]=j}B.cur.ev.push({sw:1,a:C[B.U[f].ci].n,b:C[B.U[j].ci].n,ko});defaultPlan();if(!SIL){save();show()}}
+
+function bar(v,max,cls){return`<div class="bar ${cls||''}"><i style="width:${Math.max(0,Math.min(100,v/max*100)).toFixed(1)}%"></i></div>`}
+function rng(d,mag){const cls=mag==null?'':mag?' mag':' phy';if(d.nhi==null)return`<div class="rg${cls}"><div><span>下限</span><b>${fmt(d.lo)}</b></div><div><span>平均</span><b>${fmt(d.av)}</b></div><div><span>上限</span><b>${fmt(d.hi)}</b></div></div>`;return`<div class="rg rg2${cls}"><div><span>通常（会心なし）</span><b>${fmt(d.lo)}<small>〜</small>${fmt(d.nhi)}</b></div><div><span>期待値（会心率${Math.round(d.cr*100)}%）</span><b>${fmt(d.av)}</b></div><div class="cr"><span>会心時</span><b>${fmt(d.clo)}<small>〜</small>${fmt(d.hi)}</b></div></div>`}
+const ED=[[2,'物攻'],[3,'術攻'],[1,'忍気最大'],[6,'速度'],[7,'会心']];
+function editor(j){const un=B.U[j];if(!un)return'';const op=B.open===j?' open':'';
+ const ni=(attr,v,lab)=>`<label class="ei"><span>${lab}</span><input class="ni" type="number" inputmode="decimal" ${attr} value="${v}"></label>`;
+ let h=ni(`data-u="${j}" data-cur="hp"`,hpOf(un),'今の体力')+ED.map(([k,l])=>ni(`data-u="${j}" data-st="${k}"`,un.s[k],l)).join('')+ni(`data-u="${j}" data-cur="g"`,un.g,'秘伝ゲージ')+ni(`data-u="${j}" data-cur="nk"`,un.nk,'今の忍気');
+ h+=`<div class="eh">倍率（%）</div>`;
+ for(const a of un.acts){if(a.k===0)continue;h+=ni(`data-u="${j}" data-ak="${a.k}" data-bi="-1"`,a.pct,['','忍法1','忍法2','秘伝'][a.k]);
+  if(a.bur)a.bur.forEach((b,i)=>{h+=ni(`data-u="${j}" data-ak="${a.k}" data-bi="${i}"`,b,['','忍法1','忍法2'][a.k]+' BP'+(i+1))})}
+ return`<details class="ed" data-ed="${j}"${op}><summary>ステータス・倍率を変える</summary><div class="eg">${h}</div></details>`}
+function skl(un){const c=C[un.ci];const L=['通常攻撃','忍法1','忍法2','秘伝忍法'];
+ return`<details class="skl"><summary>技・パッシブの効果</summary><ul>${un.acts.map(a=>`<li><b>${L[a.k]}「${esc(a.name)}」</b><span class="sm">${a.tk.map(t=>IC(t)).join('')}${a.cost?'・忍気'+a.cost:''}・${a.pct}%${a.bur?'（BP1〜3：'+a.bur.join('/')+'%）':''}</span><div>${esc(a.eff)}</div></li>`).join('')}${c.pas.map(p=>{const[q,e]=p.split('｜');return`<li><b>パッシブ</b><span class="sm">${esc(e?q:'')}</span><div>${esc(e||q)}</div></li>`}).join('')}</ul></details>`}
+function maxLoss(un,bp){let m=0;for(const a of un.acts){if(!weakOf(a))continue;if(a.k===3?un.g<100:a.cost>un.nk)continue;const v=1+(a.k<3&&a.bur?Math.min(3,bp):0)+a.fx.sh;if(v>m)m=v}return m}
+function guardPrev(){const j=curJ();let cur=0;
+ if(j>=0){const un=B.U[j],p=B.plan[j]||{k:0,s:0},a=un.acts[p.k];const sx=a.k<3&&a.bur?Math.min(p.s,un.bp||0):0;cur=weakOf(a)?1+sx+a.fx.sh:0}
+ let list=[];const bi=B.q.indexOf(-1,B.qi);
+ if(bi>=0)list=B.q.slice(B.qi+1,bi);else{list=B.q.slice(B.qi+1);const nx=orderSeq();list=list.concat(nx.slice(0,nx.indexOf(-1)<0?nx.length:nx.indexOf(-1)))}
+ let rest=0;const who=[];for(const x of list){if(x<0)continue;const un=B.U[x];const m=maxLoss(un,(un.bp||0)+(bi<0&&B.q.slice(B.qi+1).indexOf(x)<0?1:0));rest+=m;who.push(C[un.ci].n.replace(/\(.*$/,'')+(m?'(-'+m+')':''))}
+ return{cur,rest,who}}
+const hpOf=un=>Math.max(0,Math.min(un.s[0],un.hp==null?un.s[0]:un.hp));
+function curPrev(){if(!B||B.done)return null;const j=curJ();if(!(j>=0))return null;const un=B.U[j],p=B.plan[j]||{k:0,s:0},a=un.acts[p.k];if(!a||!canUse(un,a))return null;const brk=broken();const mx=a.k<3&&a.bur?Math.min(3,Math.max(0,un.bp||0)):0;const sx=Math.min(p.s,mx);const loss=!brk&&weakOf(a)?1+sx+a.fx.sh:0;return dmg(un,a,sx,brk||(loss>0&&loss>=B.gd),B.chain)}
+function playFX(){if(!FXQ.length)return;const q=FXQ.length>14?FXQ.slice(-14):FXQ;FXQ=[];const box=$('fx');let t=0;
+ for(const e of q){setTimeout(()=>{const el=document.createElement('div');
+  if(e.sl){el.className='fxb phy';el.innerHTML=`<div class="fh"><span>${esc(e.who)} スリップ</span><b>-${fmt(e.d)}</b></div>`}
+  else if(e.sec){el.className='fxp';el.innerHTML='<span class="ft br" data-t="秘伝">ボスの秘伝</span>'}
+  else if(e.p){el.className='fxp '+(e.mag?'mag':'phy')+(e.brk?' brk':'');el.innerHTML=`<span class="fs">${esc(e.who)}「${esc(e.sk)}」</span>${e.brk?'<span class="ft br" data-t="BREAK">BREAK</span>':''}<b>${fmt(e.d)}</b>${!e.brk&&e.w&&!e.broke?'<span class="ft">WEAK</span>':''}${e.broke?'<span class="ft">ブレイク中</span>':''}`;const bp=$('bossP');bp.classList.remove('shk');void bp.offsetWidth;bp.classList.add('shk')}
+  else{el.className='fxb '+(e.mag?'mag':'phy');el.innerHTML=`<span class="fs">ボス：${esc(e.txt)}</span>${e.hits.map(h=>`<div class="fh"><span>${esc(h.n)}</span><b>-${fmt(h.d)}</b>${h.ko?'<em>戦闘不能</em>':''}</div>`).join('')}`;const tl=$('tl');tl.classList.remove('hit');void tl.offsetWidth;tl.classList.add('hit')}
+  box.appendChild(el);setTimeout(()=>el.remove(),1700)},t);t+=e.p?650:e.sec?700:900}}
+function show(){
+ const inB=!!B;if(!inB){FXQ=[];$('fx').innerHTML=''}$('setup').classList.toggle('hide',inB);$('battle').classList.toggle('hide',!inB);
+ if(!inB){drawSetup();return}
+ const bc=B.boss,brk=broken(),gNow=B.t===B.rec?bc.g:B.gd;const G=B.done?null:guardPrev();
+ const TT=(()=>{const t=B.tot||{lo:0,av:0,hi:0},c=(B.cur&&!B.done)?B.cur:{td:0,tl:0,th:0};return{av:t.av+c.td,lo:t.lo+c.tl,hi:t.hi+c.th,turn:c.td}})();
+const _bb=0;
+ $('bossP').innerHTML=(B.raid?raidScore(TT):`<div class="dmgt" aria-live="polite"><span class="dl">与えた合計ダメージ</span><b class="dv">${fmt(TT.av)}</b><span class="dp">ボスHPの ${(TT.av/B.hpMax*100).toFixed(1)}%</span><span class="dr">${fmt(TT.lo)} 〜 ${fmt(TT.hi)}${TT.turn?`　このターン +${fmt(TT.turn)}`:''}</span></div>`)+`<div class="bname">${bimg()?`<img class="bico" src="${bimg()}" alt="">`:''}<b>${esc(BOSS[S.boss].n)}</b><span class="tag">${B.done?(B.end==='limit'||B.raid?'終了':'撃破'):B.t+'ターン目'+(B.raid?' / '+B.tlim:'')}</span>${brk?'<span class="tag brk">ブレイク中</span>':''}<span class="tag">弱点 ${bc.w.length?esc(bc.w.join('・')):'なし'}</span>${stChips(B)}</div>
+  ${(()=>{const P=curPrev(),h0=hpv(B.hp);const W=x=>Math.max(0,Math.min(100,x/B.hpMax*100)).toFixed(2);if(!P)return`<div class="hpb"><i class="cur" style="width:${W(h0)}%"></i></div>`;const hi=Math.min(h0,P.hi),av=Math.min(h0,P.av),lo=Math.min(h0,P.lo);
+   return`<div class="hpb"><i class="cur" style="width:${W(h0-hi)}%"></i><i class="rhi" style="left:${W(h0-hi)}%;width:${W(hi-av)}%"></i><i class="rav" style="left:${W(h0-av)}%;width:${W(av-lo)}%"></i><i class="rlo" style="left:${W(h0-lo)}%;width:${W(lo)}%"></i></div>`})()}
+  <div class="row"><span>HP <b>${fmt(hpv(B.hp))}</b> / ${fmt(B.hpMax)}（${(hpv(B.hp)/B.hpMax*100).toFixed(1)}%）</span>${(()=>{const P=curPrev();if(!P)return'';const r=hpv(B.hp)-P.av;return`<span class="hpp"><i class="lg rlo"></i>この行動で <b>-${fmt(P.av)}</b>（${fmt(P.lo)}〜${fmt(P.hi)}）${hpv(B.hp)<=0?'':`→ 残り約 <b>${fmt(Math.max(0,r))}</b>（${(Math.max(0,r)/B.hpMax*100).toFixed(1)}%）`}${hpv(B.hp)<=0?'':hpv(B.hp)-P.lo<=0?' <b class="kill">確実に倒せる</b>':hpv(B.hp)-P.hi<=0?' <b class="kill">倒せる可能性あり</b>':''}</span>`})()}</div>
+  <div class="row"><span>ガード</span><span class="pips gpp">${Array.from({length:bc.g},(_,i)=>{let c=i<gNow?'':'x';if(G&&!brk){const a1=gNow-G.cur,a2=gNow-G.cur-G.rest;if(i<gNow&&i>=Math.max(0,a1))c='p';else if(i<Math.max(0,a1)&&i>=Math.max(0,a2))c='q'}return`<span class="${c}"></span>`}).join('')}</span><span>${brk?'ブレイク中（'+B.brU+'ターン目まで）':gNow+' / '+bc.g}</span></div>
+  ${G&&!brk&&!B.done?`<div class="gpv"><span><i class="lg p"></i>この行動：${G.cur?`ガード ${gNow} → <b>${Math.max(0,gNow-G.cur)}</b>${gNow-G.cur<=0?'（ブレイク！）':''}`:'ガードは減らない（弱点でない）'}</span><span><i class="lg q"></i>ボスの行動前（${G.who.length?G.who.map(esc).join('・')+' がまだ動ける':'ほかに動ける人なし'}）：最大 <b>-${G.cur+G.rest}</b> → 残り <b>${Math.max(0,gNow-G.cur-G.rest)}</b>${gNow-G.cur-G.rest<=0?'（ブレイクできる）':'（ブレイクまであと '+(gNow-G.cur-G.rest)+'）'}</span></div>`:''}
+  <div class="row"><span>物防/術防 ${bc.pd}/${bc.md}${B.debs.length?'（デバフ '+B.debs.map(d=>d[0]+'-'+Math.round(d[1]*100)+'%').join('・')+'）':''}</span><span>ボスの次の行動：${brk?'動かない':esc(nextAct()?nextAct().txt:'なし')}${!brk&&nextAct()&&B.boss.acts.indexOf(nextAct())===2?' <b class="secw">秘伝</b>':''}</span>${secLeft()!=null?(secLeft()===1&&!brk?'<span class="secw">次のボスの行動は秘伝</span>':`<span class="secn">ボスの秘伝まであと${secLeft()}回の行動（ブレイクで数え直し）</span>`):''}${(B.bb||[]).length?`<span>ボスのバフ ${B.bb.map(x=>x[0]+'+'+Math.round(x[1]*100)+'%').join('・')}</span>`:''}</div>
+  ${!brk&&!B.done&&altOf()?`<div class="row btg"><span>ボスの行動（ランダム）</span>${altOf().alt.map((x,k)=>`<button type="button" class="chip${B.alt&&B.alt.k===k?' on':''}" data-alt="${k}">${esc(x.txt)}</button>`).join('')}<button type="button" class="chip" data-alt="r">引き直す</button></div>`:''}${!brk&&!B.done&&nextAct()?`<div class="row btg">${nextAct().t==='単'?`<span>単体攻撃の対象</span><button type="button" class="chip${bossTarget()==null?' on':''}" data-tg="r">ランダム</button>${B.front.filter(alive).map(j=>`<button type="button" class="chip${bossTarget()===j?' on':''}" data-tg="${j}">${esc(C[B.U[j].ci].n)}（-${fmt(bossHit(nextAct(),j))}）</button>`).join('')}`:`<span>全体攻撃の予想</span>${B.front.filter(alive).map(j=>`<span class="tag">${esc(C[B.U[j].ci].n)} -${fmt(bossHit(nextAct(),j))}</span>`).join('')}`}</div>`:''}<div class="row" style="display:none"><span>連閃 <b>${B.chain}</b>（与ダメ+${B.chain}%）</span></div>
+  ${B.done?`<div class="win">${B.lost?'全滅しました…（'+B.log[0].t+'ターン目）':B.end==='limit'?(B.raid?B.log[0].t+'ターン終了！　総ダメージ '+fmt(TT.av)+'・一撃の最大 '+fmt(B.best?B.best.av:0):'ターン上限（'+B.tlim+'ターン）で終了'):B.log[0].t+'ターンで撃破！'}</div>`:''}${postBtn()}`;
+ // 行動順
+ const cj=curJ();const face=j=>{if(j===-1)return bimg()?`<img class="tf" src="${bimg()}" alt="">`:`<span class="tf boss">${esc(BOSS[S.boss].n.replace(/（.*$|\s.*$/,'').slice(0,4))}</span>`;const c=C[B.U[j].ci];return art(c,'tf')};
+ // 敵の秘伝が来る枠は、ゲームと同じく「DANGER」表示にする
+ const A3=(B.boss.acts||[]).length>=3&&!!B.boss.acts[2].txt,bq=B.q.indexOf(-1),bDone=bq>=0&&bq<B.qi,brkNow=broken();
+ const secNow=A3&&!B.done&&(bDone?B.secT===B.t:!brkNow&&actIdx()===2);
+ const bnAfter=(bDone||brkNow)?(B.bn||0):(actIdx()===2?0:(B.bn||0)+1);
+ const secNext=A3&&!B.done&&!(B.t+1<=B.brU)&&bnAfter+1>=(B.boss.sec||4);
+ const item=(j,cls,dg)=>dg?`<li class="${cls} dg">${face(j)}<span class="tn dgt">DANGER</span><span class="ts">ボスの秘伝</span></li>`:`<li class="${cls}${j>=0&&!alive(j)?' ko':''}">${face(j)}<span class="tn">${j===-1?'ボス':esc(C[B.U[j].ci].n)}${j>=0&&((B.U[j].st||[]).length)?' <i class="stm">'+B.U[j].st.map(x=>esc(x.k[0])).join('')+'</i>':''}</span><span class="ts">速${j===-1?bc.sp:B.U[j].s[6]}</span>${j>=0?`<span class="thp"><i style="width:${(hpOf(B.U[j])/B.U[j].s[0]*100).toFixed(1)}%"></i></span>`:''}</li>`;
+ $('tl').innerHTML=`<div class="th"><span>TURN</span><b>${B.t}</b></div><ol>${B.q.map((j,i)=>item(j,i<B.qi?'dn':i===B.qi&&!B.done?'now':'',j===-1&&secNow)).join('')}</ol><div class="nx">NEXT</div><ol class="nxt">${orderSeq().map(j=>item(j,'',j===-1&&secNext)).join('')}</ol>`;
+ // 前衛
+ $('frH').textContent=B.done?(B.lost?'全滅しました':B.end==='limit'||B.raid?'戦闘終了':'撃破しました'):cj>=0?`${C[B.U[cj].ci].n} の行動`:'';
+ $('front').innerHTML=B.front.filter(j=>j===cj&&!B.done).map(j=>{const un=B.U[j],c=C[un.ci],qp=B.q.indexOf(j);const st=qp<B.qi?'済':j===cj?'行動中':'待機';
+  const head=`<div class="uh">${art(c,'uf')}<div><div class="nm">${esc(c.n)}<span class="us ${j===cj?'on':''}">${st}</span></div><div class="meta">${esc(c.r)}・${esc(c.s1)}・速度${un.s[6]}${un.buf.length?'（バフ '+un.buf.map(b=>b[0]+'+'+Math.round(b[1]*100)+'%').join('・')+'）':''}</div>${(un.pl||[]).length?`<div class="pas">${un.pl.map(x=>`<span class="${x.cond==='crit'||pasOn(un,x)?'on':''}" title="${esc(x.txt)}">${esc(x.txt.replace('｜','：'))}</span>`).join('')}</div>`:''}</div></div>
+   <div class="row" style="margin-top:4px"><span>BP</span><span class="pips bp">${Array.from({length:5},(_,i)=>`<span class="${i<(un.bp||0)?'':'x'}"></span>`).join('')}</span><input class="ni" type="number" inputmode="numeric" min="0" max="5" data-bp="${j}" value="${un.bp||0}" aria-label="${esc(c.n)}のBP"></div>
+   <div class="mini"><span>体力</span>${bar(hpOf(un),un.s[0],'hp')}<span>${hpOf(un)}/${un.s[0]}</span></div>
+   <div class="mini"><span>秘伝</span>${bar(un.g,100,'gg')}<span>${un.g}</span><span>忍気</span>${bar(un.nk,un.s[1],'nk')}<span>${un.nk}/${un.s[1]}</span></div>`;
+  if(j!==cj||B.done)return`<div class="u${qp<B.qi?' done':''}">${head}${skl(un)}${editor(j)}</div>`;
+  const p=B.plan[j]||{k:0,s:0},a=un.acts[p.k];const mx=a.k<3&&a.bur?Math.min(3,Math.max(0,un.bp||0)):0;const sx=Math.min(p.s,mx);
+  const loss=!brk&&weakOf(a)?1+sx+a.fx.sh:0;const d=dmg(un,a,sx,brk||(loss>0&&loss>=B.gd),B.chain);
+  const nx=(p.s||0)+1>mx?0:(p.s||0)+1;const canB=a.k<3&&a.bur&&mx>0;
+  const rbtn=x=>{const ok=canUse(un,x),sel=x.k===p.k;return`<button type="button" class="chip rk${sel?' on':''}" data-j="${j}" data-k="${x.k}"${ok?'':' disabled'} title="${esc(x.name+'：'+x.eff)}">${sel?'<span class="sel">SELECT</span>':''}<span class="rc rc${x.k}">${x.tk.map(t=>IC(t,'rci')).join('')}</span>${weakOf(x)?'<span class="rw">弱</span>':''}${x.cost?`<span class="cp">忍 ${x.cost}</span>`:x.k===3?`<span class="cp g">${un.g}/100</span>`:''}<span class="rl">${['通常技','忍法1','忍法2','秘伝忍法'][x.k]}</span><span class="rn">${esc(x.name)}</span></button>`};
+  return`<div class="u cur big"><div class="bgrid"><div class="binfo">${head}
+   <div class="pre">${esc(a.name)}（${a.tk.map(t=>IC(t)).join('')}・${a.mag?'術':'物理'}${weakOf(a)?'・弱点':''}${sx?'・BP'+sx:''}）${loss?`　ガード-${loss}${loss>=B.gd?'（この攻撃でブレイク・ダメージ×4）':''}`:''}${brk?`　ブレイク中×${weakOf(a)?4:2}`:''}${B.chain?`　連閃${B.chain}`:''}</div><div class="eff">${esc(a.eff)}</div>${rng(d,a.mag)}<div class="meta" style="margin-top:6px">技をダブルクリック（ダブルタップ）するとすぐ行動します</div>${B.back.length?`<div class="swr"><span>後衛と交代</span>${B.back.map(b=>`<button type="button" class="chip swb" data-sw="${b}" data-to="${j}">${art(C[B.U[b].ci],'sf')}${esc(C[B.U[b].ci].n)}</button>`).join('')}</div>`:''}${skl(un)}${editor(j)}</div>
+   <div class="bcol"><button type="button" class="chip bst${sx?' on':''}" data-j="${j}" data-s="${nx}"${canB?'':' disabled'} title="押すたびにBP1→2→3→なし">BURST<span class="bstars">${[1,2,3].map(i=>`<i class="${i<=sx?'f':i<=mx?'':'x'}"></i>`).join('')}</span></button>${un.acts.map(rbtn).join('')}${(un.st&&un.st.length)||un.tau?`<div class="sts">${stChips(un)}</div>`:''}</div></div></div>`}).join('');
+ // 助っ人
+ $('helpRow').innerHTML=`<button type="button" class="chip${B.stOn!==false?' on':''}" id="stOn">中確率の状態異常を${B.stOn!==false?'付与する':'付与しない'}</button>`+(B.HU?(B.hUsed?`<span>助っ人 ${esc(C[B.HU.ci].n)}：使用済み</span>`:`<div class="hlpb"><button type="button" class="chip" id="useHelp"${B.done?' disabled':''}>助っ人の秘伝を今使う（${esc(C[B.HU.ci].n)}「${esc(B.HU.acts[3].name)}」${B.HU.acts[3].pct}%）</button><span style="font-size:12px;color:var(--sub)">バトル中に1回だけ</span>${rng(dmg(B.HU,B.HU.acts[3],0,brk,B.chain),B.HU.acts[3].mag)}</div>`):'');
+ // 後衛
+ $('swapNote').textContent=B.done?'':`このターンの交代：あと${swLeft()}回`;$('backP').innerHTML=B.back.length?B.back.map(j=>{const un=B.U[j];return`<div class="u"><div><div class="nm">${esc(C[un.ci].n)}</div><div class="meta">体力 ${hpOf(un)}/${un.s[0]}・BP ${un.bp||0}・秘伝 ${un.g}・忍気 ${un.nk}/${un.s[1]}</div>${editor(j)}</div><div class="chips">${cj>=0&&!B.done&&swLeft()?`<button type="button" class="chip" data-sw="${j}" data-to="${cj}">${esc(C[B.U[cj].ci].n.replace(/\(.*$/,''))}と交代</button>`:''}${B.done||!swLeft()?'':B.front.filter(f=>!alive(f)).map(f=>`<button type="button" class="chip" data-sw="${j}" data-to="${f}">${esc(C[B.U[f].ci].n.replace(/\(.*$/,''))}（戦闘不能）と交代</button>`).join('')}</div></div>`}).join(''):'<span class="meta">後衛なし</span>';
+ // ログ
+ const LG=(B.cur&&B.cur.ev.length&&!B.done)?[{t:B.t,ev:B.cur.ev,td:B.cur.td,tl:B.cur.tl,th:B.cur.th,hp:B.hp,brk:B.t<=B.brU,now:1},...B.log]:B.log;
+ $('log').innerHTML=LG.map(L=>`<div class="lt"><h3><span>${L.t}ターン目${L.now?'（進行中）':''}${L.brk?'（ブレイク中）':''}</span><span>合計 ${fmt(L.tl??L.td)}～${fmt(L.th??L.td)}（平均 ${fmt(L.td)}）・残りHP ${fmt(L.hp)}</span></h3><ol>${L.ev.map(e=>e.note?`<li class="bs">${esc(e.note)}</li>`:e.heal?`<li class="bs">${esc(e.who)}：体力を${fmt(e.d)}回復</li>`:e.slip?`<li class="bs">${esc(e.who)}：状態異常のスリップダメージ <span class="d">-${fmt(e.d)}</span>（${e.p}%）${e.ko?'・戦闘不能':''}</li>`:e.para?`<li class="bs">${esc(e.who)}：麻痺で行動できない</li>`:e.stb?`<li class="bs">ボスに${esc(e.k)}を付与</li>`:e.sw?`<li class="bs">${e.auto?esc(e.a)+'が戦闘不能 → '+esc(e.b)+'が前衛に出た':'交代：'+esc(e.a)+' → '+esc(e.b)}</li>`:e.boss?`<li class=\"bs\">ボス：${e.skip?'ブレイク中で動かない':esc(e.txt||'')+(e.hits&&e.hits.length?' → '+e.hits.map(h=>esc(h.n)+' <span class="d '+(e.mag?'mag':'phy')+'">-'+fmt(h.d)+'</span>'+'（残り'+fmt(h.hp)+(h.ko?'・戦闘不能':'')+(h.st&&h.st.length&&!h.ko?'・'+h.st.join('・'):'')+'）').join('、'):'')}${e.rs?'・連閃リセット':''}</li>`:`<li>${esc(e.who)}：${esc(e.sk)}${e.s?'（BP'+e.s+'）':''} <span class="d${e.mag?' mag':' phy'}">${fmt(e.d)}</span><span class="r">（${fmt(e.lo??e.d)}～${fmt(e.hi??e.d)}）</span>${e.w?'<span class="k">弱点</span>':''}${e.loss?`<span class="k">ガード-${e.loss}→${e.gd}</span>`:''}${e.brk?'<span class="k">ブレイク！</span>':''}${e.ch1!=null?`<span class="r">連閃${e.ch}→${e.ch1}</span>`:''}</li>`).join('')}</ol></div>`).join('')||'<span class="meta">まだ何もしていません</span>';
+ plSync();$('go').disabled=B.done||!(curJ()>=0);$('undo').disabled=!H.length;playFX();
+}
+$('front').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){swapFront(+sw.dataset.sw,+sw.dataset.to);return}const b=e.target.closest('.chip');if(!b||b.disabled)return;const j=+b.dataset.j;const p=B.plan[j]||(B.plan[j]={k:0,s:0});
+ if(b.dataset.k!=null){const k=+b.dataset.k,now=Date.now();const dbl=LC&&LC.j===j&&LC.k===k&&now-LC.t<450;LC={j,k,t:now};
+  p.k=k;const a=B.U[j].acts[p.k];if(!(a.k<3&&a.bur))p.s=0;else p.s=Math.min(p.s,Math.max(0,Math.min(3,bpLeft(j))));
+  if(dbl){LC=null;actUnit();return}}
+ if(b.dataset.s!=null)p.s=+b.dataset.s;save();show()});
+let LC=null;
+$('helpRow').addEventListener('click',e=>{if(e.target.closest('#useHelp'))actHelper();else if(e.target.closest('#stOn')){runOp([5,B.stOn===false?1:0]);save();show()}});
+$('backP').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const j=+b.dataset.sw,f=+b.dataset.to;
+ swapFront(j,f)});
+document.getElementById('battle').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('ni')||!B)return;B.ed=1;let v=+t.value;if(!isFinite(v))v=0;
+ if(t.dataset.bp!=null){const u=B.U[+t.dataset.bp];if(u)u.bp=Math.max(0,Math.min(5,Math.round(v)))}
+ else{const un=B.U[+t.dataset.u];if(!un)return;B.open=+t.dataset.u;
+  if(t.dataset.st!=null){const k=+t.dataset.st;un.s[k]=Math.max(0,v);if(un.r&&un.ad)un.r[k]=Math.round(un.s[k]/(1+un.ad[k]));if(k===1)un.nk=Math.min(un.nk,un.s[1])}
+  else if(t.dataset.cur==='hp')un.hp=Math.max(0,Math.min(un.s[0],Math.round(v)));
+  else if(t.dataset.cur==='g')un.g=Math.max(0,Math.min(100,Math.round(v)));
+  else if(t.dataset.cur==='nk')un.nk=Math.max(0,Math.min(un.s[1],Math.round(v)));
+  else if(t.dataset.ak!=null){const a=un.acts[+t.dataset.ak],bi=+t.dataset.bi;if(bi<0)a.pct=Math.max(0,v);else a.bur[bi]=Math.max(0,v)}}
+ defaultPlan();save();show()});
+document.getElementById('battle').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.ed!=null&&B){B.open=d.open?+d.dataset.ed:(B.open===+d.dataset.ed?null:B.open)}},true);
+$('go').addEventListener('click',actUnit);
+$('bossP').addEventListener('click',e=>{const al=e.target.closest('[data-alt]');if(al&&B&&B.alt){const A=altOf();if(A)runOp([4,al.dataset.alt==='r'?Math.floor(Math.random()*A.alt.length):+al.dataset.alt]);save();show();return}const b=e.target.closest('[data-tg]');if(!b||!B)return;runOp([3,b.dataset.tg==='r'?-1:+b.dataset.tg]);save();show()});
+$('undo').addEventListener('click',()=>{if(!H.length)return;FXQ=[];B=JSON.parse(H.pop());save();show()});
+$('reset').addEventListener('click',()=>{B=null;H=[];PL.ops=null;save();show();plSync()});
+$('start').addEventListener('click',()=>{PL.ops=null;start();if(B)window.scrollTo(0,0)});
+// ==== 公開版：操作の記録と再現 ====
+// 操作は [種類,値…] で B.ops に残す。0=行動(技,BP) 1=交代(後衛,前衛) 2=助っ人 3=単体攻撃の対象 4=ボスのランダム行動 5=中確率の状態異常
+const opx=(...o)=>{if(B){(B.ops=B.ops||[]).push(o)}};
+const PL={ops:null,i:0,post:null};
+function runOp(o){const n=(B.ops||[]).length;
+ if(o[0]===0){const j=curJ();if(!(j>=0))return false;const un=B.U[j];if(!canUse(un,un.acts[o[1]])||(o[2]>0&&(o[2]>(un.bp||0)||!un.acts[o[1]].bur)))return false;B.plan[j]={k:o[1],s:o[2]};actUnit()}
+ else if(o[0]===1)swapFront(o[1],o[2]);
+ else if(o[0]===2)actHelper();
+ else if(o[0]===3){B.tgt=o[1]<0?'r':o[1];opx(3,o[1])}
+ else if(o[0]===4){nextAct();const A=altOf();if(!A||!A.alt[o[1]]||!B.alt)return false;B.alt.k=o[1];opx(4,o[1])}
+ else if(o[0]===5){B.stOn=!!o[1];opx(5,o[1])}
+ return(B.ops||[]).length>n}
+// 投稿に入れる編成データ（入力していないステータスも数値で入れ、あとでカードの数値が変わっても同じ結果になるようにする）
+function packSetup(){const bc=bossCfg(),d=BOSS[S.boss];const pick=o=>{const r={};for(const k in o||{})if(o[k]!=null&&isFinite(o[k]))r[k]=+o[k];return r};
+ return{b:d.n,bs:[bc.hp,bc.g,bc.pa,bc.ma,bc.pd,bc.md,bc.sp],bw:bc.w.slice(),ba:bc.acts.map(a=>a.txt&&!a.alt?[a.t,a.st,a.pct]:null),rd:S.raid?1:0,tl:tlNow(),
+  tm:S.team.map(i=>i>=0?C[i].n:''),ov:S.team.map((i,j)=>{if(i<0)return null;const b=baseStats(j);return SN.map((_,k)=>S.ov[j][k]!=null?S.ov[j][k]:b[k])}),om:S.om.map(pick),am:[0,1,2,3,4].map(j=>pick(amOf(j))),lv:[0,1,2,3,4].map(j=>{const l=S.team[j]>=0?lvOf(j):{1:1,2:1,3:1};return[l[1],l[2],l[3]]}),bp:[0,1,2,3,4].map(bp0),ld:S.lead,
+  h:hOK()?{n:C[S.helper].n,ov:hBase().map((v,k)=>(S.hov||{})[k]!=null?S.hov[k]:v),om:pick(S.hom),lv:hlv()}:null}}
+const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
+// 他の人の投稿はそのまま信用せず、決まった形と範囲の値だけを取り出す
+function applySetup(p){const bi=BOSS.findIndex(b=>b.n===p.b);if(bi<0)throw Error('このボスのデータがありません');const ix=n=>n?C.findIndex(c=>c.n===String(n)):-1;
+ S.boss=bi;S.bc=null;const bc=bossCfg();['hp','g','pa','ma','pd','md','sp'].forEach((k,i)=>{bc[k]=Math.round(num((p.bs||[])[i],k==='hp'||k==='g'?1:0,1e8,bc[k]))});bc.g=Math.min(bc.g,60);if(Array.isArray(p.bw))bc.w=ATTR.filter(a=>p.bw.includes(a));
+ (p.ba||[]).slice(0,3).forEach((x,i)=>{const a=bc.acts[i];if(!Array.isArray(x)||!a||!a.txt||a.alt)return;if(['単','全'].includes(x[0]))a.t=x[0];if(['物攻','術攻'].includes(x[1]))a.st=x[1];a.pct=num(x[2],0,1e5,a.pct)});
+ S.raid=!!p.rd;S.tlim=Math.round(num(p.tl,1,99,20));S.team=[0,1,2,3,4].map(j=>ix((p.tm||[])[j]));if(S.team.some((i,j)=>(p.tm||[])[j]&&i<0))throw Error('まだ登録されていないキャラが入っています');if(!S.team.some(i=>i>=0))throw Error('編成が空です');if(new Set(S.team.filter(i=>i>=0)).size!==S.team.filter(i=>i>=0).length)throw Error('同じキャラが重なっています');
+ const map=(o,re,a,b)=>{const r={};for(const k of Object.keys(o||{}).slice(0,12))if(re.test(k))r[k]=num(o[k],a,b,0);return r};
+ S.ov=[0,1,2,3,4].map(j=>{const v=(p.ov||[])[j];return S.team[j]>=0&&Array.isArray(v)?Object.fromEntries(SN.map((_,k)=>[k,num(v[k],0,99999,0)])):{}});S.om=[0,1,2,3,4].map(j=>map((p.om||[])[j],/^[123](_[012])?$/,0,1e5));S.am=[0,1,2,3,4].map(j=>map((p.am||[])[j],/^[0-7]$/,-100,1000));
+ S.lv=[0,1,2,3,4].map(j=>{const l=(p.lv||[])[j]||[];return{1:Math.round(num(l[0],1,99,99)),2:Math.round(num(l[1],1,99,99)),3:Math.round(num(l[2],1,99,99))}});S.bp0=[0,1,2,3,4].map(j=>Math.round(num((p.bp||[])[j],0,5,3)));S.lead=[0,1,2,3,4].includes(p.ld)?p.ld:0;
+ S.helper=-1;S.hov={};S.hom={};S.hlv=null;if(p.h){S.helper=ix(p.h.n);if(S.helper<0)throw Error('まだ登録されていない助っ人が入っています');S.hov=Object.fromEntries(SN.map((_,k)=>[k,num((p.h.ov||[])[k],0,99999,0)]));S.hom=map(p.h.om,/^3$/,0,1e5);S.hlv=Math.round(num(p.h.lv,1,99,99))}}
+const opsOK=o=>Array.isArray(o)&&o.length>0&&o.length<=600&&o.every(x=>Array.isArray(x)&&x.length<=3&&x.every(v=>Number.isInteger(v)&&v>=-1&&v<=5));
+function resultOf(){const b=B.best,c=B.bestC,m=raidMult();return{done:!!B.done,lost:!!B.lost,kill:!!(B.done&&!B.lost&&B.end!=='limit'&&!B.raid),t:B.log[0]?B.log[0].t:B.t,tot:Math.round(B.tot?B.tot.av:0),best:b?Math.round(b.av):0,bestC:c?Math.round(c.av):0,who:b?b.who:'',ch:b?b.ch:0,mult:m,bk:B.bkc||0}}
+// 投稿を裏で最初から計算し直し、結果とTLを返す（今の画面の戦闘には影響しない）
+function simulate(d){const S0=S,B0=B,H0=H,F0=FXQ,N0=NSEED;S=JSON.parse(JSON.stringify(DEF));SIL=1;FXQ=[];try{applySetup(d.s);NSEED=d.seed;start(true);if(!B)throw Error('開始できません');for(const o of d.ops){if(B.done)break;if(!runOp(o))throw Error('手順を再現できません')}return{r:resultOf(),html:tlHTML(B.log),txt:tlText(B.log),team:S.team.map(i=>i>=0?C[i].n:''),boss:BOSS[S.boss].n}}finally{S=S0;B=B0;H=H0;FXQ=F0;NSEED=N0;SIL=0}}
+const scoreTxt=r=>r.kill?`${r.t}ターンで撃破`:r.lost?`${r.t}ターン目で全滅`:`総ダメージ ${fmt(r.tot)}`;
+function resHead(r){const a=[r.kill?`${r.t}ターンで撃破（総ダメージ ${fmt(r.tot)}）`:scoreTxt(r)];if(r.mult>1)a.push(`スコア ${fmt(Math.round(r.tot*r.mult))}（×${r.mult.toFixed(1)}・ブレイク${r.bk}回）`);if(r.best)a.push(`一撃の最大 ${fmt(r.best)}・会心時 ${fmt(r.bestC)}（${r.who}・連閃${r.ch}）`);return a}
+function shareTxt(p,q){const t=q.team;return`${p.title}\n${q.boss.replace(/（(襲来|術攻).*$/,'')}\n前衛 ${t.slice(0,3).filter(Boolean).join('・')}${t.slice(3).some(Boolean)?`／後衛 ${t.slice(3).filter(Boolean).join('・')}`:''}${p.data.s.h?`／助っ人 ${p.data.s.h.n}`:''}\n${resHead(q.r).join('\n')}\n\n${q.txt}`}
+
+// ==== 投稿されたTLを1手ずつ見る ====
+function plSync(){const e=$('plBar');if(!e)return;const on=!!(PL.ops&&B);e.classList.toggle('hide',!on);if(!on)return;const o=B.ops||[];const same=o.length<=PL.ops.length&&o.every((x,i)=>JSON.stringify(x)===JSON.stringify(PL.ops[i]));const tot=PL.ops.filter(x=>x[0]===0).length,now=o.filter(x=>x[0]===0).length;
+ $('plT').textContent=PL.title;$('plN').textContent=!same?'手順から外れています。「1手戻す」で戻れます':B.done||o.length>=PL.ops.length?`${tot}手すべて終わりました`:`${now} / ${tot}手`;$('plNext').disabled=$('plAll').disabled=!same||B.done||o.length>=PL.ops.length}
+function plStep(all){if(!PL.ops||!B)return;SIL=1;let bad=false;try{for(let g=0;g<700&&!B.done;g++){const o=PL.ops[(B.ops||[]).length];if(!o)break;if(!runOp(o)){bad=true;break}if(o[0]===0&&!all)break}}finally{SIL=0}FXQ=[];save();show();if(bad)$('plN').textContent='この先は再現できませんでした'}
+function openInSim(p){applySetup(p.data.s);NSEED=p.data.seed;PL.ops=p.data.ops;PL.title=p.title;start();setTab('main');window.scrollTo(0,0)}
+
+// ==== みんなのTL：保存先（Firebase。未設定のときは投稿欄を準備中にする） ====
+const FB={"apiKey": "AIzaSyBgGTmW6-CaeYQCgE34MM_2SYJRfFxKazk", "projectId": "shinonek-tl"};const DEMO=null;
+const MAXT={title:40,name:20,memo:400};
+const sv=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const store=(()=>{
+ if(DEMO){let L=DEMO.slice();return{ok:true,demo:true,async list(b){return L.filter(p=>!b||p.boss===b)},async get(id){return L.find(p=>p.id===id)||null},async add(p){const x={...p,id:'d'+Date.now(),at:Date.now(),mine:true};L=[x,...L];return x},async del(id){L=L.filter(p=>p.id!==id)},async join(){return true},async joined(){return true}}}
+ if(!FB)return{ok:false};
+ const base=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;let tk=null,uid=sv('nx-tl-uid');
+ const J=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){const e=Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()};
+ async function auth(){if(tk&&tk.exp>Date.now())return tk.id;const rf=sv('nx-tl-rt');let j;if(rf){try{j=await J(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rf)});j={idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}}catch(e){if(!e.status)throw e}}
+  if(!j)j=await J(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  sv('nx-tl-rt',j.refreshToken);sv('nx-tl-uid',j.localId);uid=j.localId;tk={id:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1e3};return tk.id}
+ const dec=d=>{const f=d.fields||{},s=k=>f[k]?f[k].stringValue||'':'';let data=null;try{data=JSON.parse(s('data'))}catch(e){}return{id:d.name.split('/').pop(),title:s('title'),name:s('name'),memo:s('memo'),boss:s('boss'),data,at:f.at?Date.parse(f.at.timestampValue):0,mine:!!uid&&s('uid')===uid}};
+ return{ok:true,
+  async list(b){const q={from:[{collectionId:'posts'}],limit:100};if(b)q.where={fieldFilter:{field:{fieldPath:'boss'},op:'EQUAL',value:{stringValue:b}}};const r=await J(`${base}:runQuery?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:q})});return r.filter(x=>x.document).map(x=>dec(x.document))},
+  async get(id){if(!/^[\w-]{6,60}$/.test(id))return null;try{return dec(await J(`${base}/posts/${id}?key=${FB.apiKey}`))}catch(e){if(e.status===404)return null;throw e}},
+  async joined(){return !FB.code||sv('nx-tl-join')==='1'},
+  async join(code){const t=await auth();try{await J(`${base}:commit?key=${FB.apiKey}`,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:`projects/${FB.projectId}/databases/(default)/documents/members/${uid}`,fields:{code:{stringValue:code}}}}]})})}catch(e){if(e.status===403)return false;throw e}sv('nx-tl-join','1');return true},
+  // 番号は新しいものほど前に並ぶようにする（並べ替え用の設定をFirebase側に作らなくて済む）
+  async add(p){const t=await auth();const id=String(9e15-Date.now())+'-'+Math.random().toString(36).slice(2,8);const S1=v=>({stringValue:v});
+   try{await J(`${base}:commit?key=${FB.apiKey}`,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:`projects/${FB.projectId}/databases/(default)/documents/posts/${id}`,fields:{title:S1(p.title),name:S1(p.name),memo:S1(p.memo),boss:S1(p.boss),data:S1(JSON.stringify(p.data)),uid:S1(uid)}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})})}catch(e){if(e.status===403)sv('nx-tl-join',null);throw e}
+   return{...p,id,at:Date.now(),mine:true}},
+  async del(id){const t=await auth();const r=await fetch(`${base}/posts/${id}?key=${FB.apiKey}`,{method:'DELETE',headers:{Authorization:'Bearer '+t}});if(!r.ok)throw Error('HTTP '+r.status)}}})();
+
+// ==== みんなのTL：一覧・詳細・投稿 ====
+const TLV={boss:'',sort:'new',list:null,err:'',cur:null,busy:false};
+const clean=p=>{if(!p||!p.data||!p.data.s||!opsOK(p.data.ops)||!Number.isInteger(p.data.seed))return null;const cut=(s,n)=>String(s||'').slice(0,n);return{...p,title:cut(p.title,MAXT.title)||'（無題）',name:cut(p.name,MAXT.name)||'名無し',memo:cut(p.memo,MAXT.memo)}};
+function calc(p){if(p.q===undefined){try{p.q=simulate(p.data);if(p.q.boss!==p.boss)p.q=null}catch(e){p.q=null;p.why=e.message}}return p.q}
+const bshort=n=>n.replace(/（(襲来バトル|術攻は).*$/,'');
+const bicon=n=>{const b=S.boss;S.boss=BOSS.findIndex(x=>x.n===n);let u='';try{u=S.boss>=0?bimg():''}finally{S.boss=b}return u};
+const face=n=>{const c=C.find(x=>x.n===n);return c?art(c,'pf'):'<span class="pf noimg">－</span>'};
+const dstr=t=>{if(!t)return'';const d=new Date(t);return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+async function loadTL(force){if(!store.ok||TLV.busy)return;TLV.busy=true;TLV.err='';if(force||!TLV.list)TLV.list=null;drawTL();const b=TLV.boss;try{const L=await store.list(b);if(b===TLV.boss)TLV.list=L.map(clean).filter(Boolean)}catch(e){TLV.err='TLを読み込めませんでした。通信状況を確認して、もう一度お試しください。'}TLV.busy=false;if(b!==TLV.boss)return loadTL(true);drawTL()}
+function drawTL(){const e=$('tlList');$('tlBoss').innerHTML=[['','すべて',''],...BOSS.map(b=>[b.n,bshort(b.n),bicon(b.n)])].map(([v,l,i])=>`<button type="button" class="chip fb${TLV.boss===v?' on':''}" data-fb="${esc(v)}" aria-pressed="${TLV.boss===v}">${i?`<img src="${i}" alt="">`:''}${esc(l)}</button>`).join('');$('tlSort').value=TLV.sort;
+ if(!store.ok){e.innerHTML='<p class="emp">投稿機能は準備中です。シミュレーターは「バトル」から使えます。</p>';return}
+ if(TLV.err){e.innerHTML=`<p class="emp">${esc(TLV.err)}</p><div class="btns"><button type="button" class="btn sub" id="tlRe">もう一度読み込む</button></div>`;return}
+ if(!TLV.list){e.innerHTML='<p class="emp">読み込んでいます…</p>';return}
+ const L=TLV.list.filter(p=>!TLV.boss||p.boss===TLV.boss).filter(p=>calc(p));const k=TLV.sort;const key=p=>k==='tot'?-p.q.r.tot*p.q.r.mult:k==='one'?-p.q.r.bestC*p.q.r.mult:k==='fast'?(p.q.r.kill?p.q.r.t:999):-p.at;L.sort((a,b)=>key(a)-key(b)||b.at-a.at);
+ const bad=TLV.list.length-TLV.list.filter(p=>p.q).length;
+ e.innerHTML=(L.length?L.map(p=>{const r=p.q.r,i=bicon(p.boss);return`<button type="button" class="pc" data-pid="${esc(p.id)}"><span class="pb">${i?`<img src="${i}" alt="">`:''}<span>${esc(bshort(p.boss))}</span><time>${dstr(p.at)}</time></span><b class="ptt">${esc(p.title)}</b><span class="pfs">${p.q.team.map((n,j)=>(j===3?'<i></i>':'')+face(n)).join('')}</span><span class="psc"><span><small>${r.kill?'撃破':'総ダメージ'}</small><b>${r.kill?r.t+'ターン':fmt(r.tot)}</b></span><span><small>一撃（会心時）</small><b>${fmt(r.bestC)}</b></span>${r.mult>1?`<span><small>スコア</small><b>${fmt(Math.round(r.tot*r.mult))}</b></span>`:''}</span><span class="pn2">${esc(p.name)}${p.mine?'・自分の投稿':''}</span></button>`}).join(''):`<p class="emp">${TLV.boss?'このボスのTLはまだありません。':'まだ投稿がありません。'}「バトル」で最後まで戦うと、そのTLを投稿できます。</p>`)+(bad?`<p class="note">計算し直せない投稿 ${bad}件は表示していません。</p>`:'')}
+function showPost(p){const q=calc(p);if(!q)return;TLV.cur=p;$('tlIdx').classList.add('hide');const e=$('tlDet');e.classList.remove('hide');const su=p.data.s;
+ e.innerHTML=`<button type="button" class="chip" id="pBack">← 一覧に戻る</button><h2 class="pdt">${esc(p.title)}</h2><p class="meta">${esc(p.name)}・${dstr(p.at)}・${esc(bshort(p.boss))}</p><div class="sbest">${resHead(q.r).map((x,i)=>i?`<span>${esc(x)}</span>`:`<b>${esc(x)}</b>`).join("")}</div>${p.memo?`<p class="pmemo">${esc(p.memo)}</p>`:''}
+ <div class="btns"><button type="button" class="btn" id="pSim">この編成を読み込んで1手ずつ見る</button><button type="button" class="btn sub" id="pCopy">TLをコピー</button>${store.demo?'':'<button type="button" class="btn sub" id="pLink">リンクをコピー</button>'}${p.mine?'<button type="button" class="btn sub" id="pDel">削除</button>':''}</div>
+ <h3 class="pdh">編成とステータス</h3><div class="pstt"><table><tr><th></th>${SN.map(n=>`<th>${n}</th>`).join('')}<th>BP</th><th>技Lv</th></tr>${q.team.map((n,j)=>n?`<tr><th><span class="pnmc">${face(n)}<span>${esc(n)}<small>${j<3?'前衛'+(j+1):'後衛'+(j-2)}${su.ld===j?'・リーダー':''}</small></span></span></th>${SN.map((_,k)=>{const a=+((su.am||[])[j]||{})[k]||0;return`<td>${fmt(num(((su.ov||[])[j]||[])[k],0,99999,0))}${a?`<small>+${a}%</small>`:''}</td>`}).join('')}<td>${num((su.bp||[])[j],0,5,0)}</td><td>${[0,1,2].map(k=>num(((su.lv||[])[j]||[])[k],1,99,1)).join('/')}</td></tr>`:'').join('')}${su.h?`<tr><th><span class="pnmc">${face(su.h.n)}<span>${esc(su.h.n)}<small>助っ人</small></span></span></th>${SN.map((_,k)=>`<td>${fmt(num((su.h.ov||[])[k],0,99999,0))}</td>`).join('')}<td>－</td><td>${num(su.h.lv,1,99,1)}</td></tr>`:''}</table></div>
+ <h3 class="pdh">TL</h3>${q.html}`;window.scrollTo(0,0);if(!store.demo)try{history.replaceState(null,'','#tl='+encodeURIComponent(p.id))}catch(e){}}
+function backTL(){TLV.cur=null;$('tlDet').classList.add('hide');$('tlIdx').classList.remove('hide');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}drawTL()}
+function setTab(t){for(const[k,id]of[['main','tabMain'],['tl','tabTL']])$(id).classList.toggle('hide',t!==k);document.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.tab===t;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});if(t==='tl'){if(!TLV.list&&!TLV.busy)loadTL();else if(!TLV.cur)drawTL()}}
+// 戦闘が終わったときの投稿ボタン
+const postBtn=()=>{if(!B||!B.done||!store.ok)return'';if(B.ed)return'<p class="note">戦闘の途中で数値を書き換えたので、このTLは投稿できません。</p>';const o=B.ops||[];if(PL.ops&&JSON.stringify(o)===JSON.stringify(PL.ops))return'';return'<button type="button" class="btn" id="pNew">このTLを投稿する</button>'};
+async function openPost(){if(!B||!B.done||B.ed)return;const jn=await store.joined();const r=resultOf();$('pfS').innerHTML=`${esc(bshort(BOSS[S.boss].n))}<br>${resHead(r).map(esc).join('<br>')}`;$('pfC').classList.toggle('hide',jn);$('pfName').value=sv('nx-tl-name')||'';$('pfMsg').textContent='';$('pf').classList.remove('hide');document.body.style.overflow='hidden';$('pfTitle').focus()}
+function closePost(){$('pf').classList.add('hide');document.body.style.overflow=''}
+async function sendPost(){const t=$('pfTitle').value.trim(),n=$('pfName').value.trim(),m=$('pfMemo').value.trim(),msg=x=>$('pfMsg').textContent=x;if(!t){msg('タイトルを入れてください');$('pfTitle').focus();return}if(!n){msg('投稿者名を入れてください');$('pfName').focus();return}
+ const b=$('pfGo');b.disabled=true;msg('投稿しています…');try{if(!await store.joined()){const c=$('pfCode').value.trim();if(!c){msg('合言葉を入れてください');return}if(!await store.join(c)){msg('合言葉が違います');return}$('pfC').classList.add('hide')}
+  const p={title:t.slice(0,MAXT.title),name:n.slice(0,MAXT.name),memo:m.slice(0,MAXT.memo),boss:BOSS[S.boss].n,data:{s:B.su,seed:B.seed,ops:B.ops}};const q=simulate(p.data);if(q.r.tot!==resultOf().tot){msg('計算し直した結果が画面と違うため、投稿できませんでした');return}
+  const x=await store.add(p);sv('nx-tl-name',n);closePost();$('pfTitle').value='';$('pfMemo').value='';TLV.list=TLV.list&&(!TLV.boss||TLV.boss===p.boss)?[clean(x),...TLV.list]:null;B.posted=1;save();setTab('tl');showPost(clean(x))}
+ catch(e){msg(e.status===403?(FB&&FB.code?'投稿が許可されませんでした。合言葉を入れ直してください':'投稿が許可されませんでした。時間をおいて、もう一度お試しください'):'投稿できませんでした。通信状況を確認して、もう一度お試しください');if(e.status===403&&FB&&FB.code)$('pfC').classList.remove('hide')}finally{b.disabled=false}}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+ if(t.dataset.tab)setTab(t.dataset.tab);
+ else if(t.dataset.fb!=null){TLV.boss=t.dataset.fb;loadTL(true)}
+ else if(t.dataset.pid){const p=(TLV.list||[]).find(x=>x.id===t.dataset.pid);if(p)showPost(p)}
+ else if(t.id==='tlRe')loadTL(true);else if(t.id==='pBack')backTL();
+ else if(t.id==='pSim'&&TLV.cur)openInSim(TLV.cur);
+ else if(t.id==='pCopy'&&TLV.cur||t.id==='pLink'&&TLV.cur){const x=t.id==='pCopy'?shareTxt(TLV.cur,calc(TLV.cur)):location.href.split('#')[0]+'#tl='+encodeURIComponent(TLV.cur.id);const l=t.textContent;try{await navigator.clipboard.writeText(x);t.textContent='コピーしました'}catch(_){t.textContent='コピーできませんでした'}setTimeout(()=>{t.textContent=l},1600)}
+ else if(t.id==='pDel'&&TLV.cur){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='もう一度押すと消えます';return}t.disabled=true;try{const id=TLV.cur.id;await store.del(id);TLV.list=(TLV.list||[]).filter(p=>p.id!==id);backTL()}catch(_){t.disabled=false;t.textContent='削除できませんでした'}}
+ else if(t.id==='pNew')openPost();else if(t.id==='pfX')closePost();else if(t.id==='pfGo')sendPost();
+ else if(t.id==='plNext')plStep(false);else if(t.id==='plAll')plStep(true);else if(t.id==='plEnd'){PL.ops=null;plSync();show()}});
+document.addEventListener('change',e=>{if(e.target.id==='tlSort'){TLV.sort=e.target.value;drawTL()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').classList.contains('hide'))closePost()});
+async function openHash(){const m=location.hash.match(/^#tl=(.+)$/);if(!m||!store.ok)return;setTab('tl');try{const p=clean(await store.get(decodeURIComponent(m[1])));if(p&&calc(p))showPost(p);else{$('tlList').insertAdjacentHTML('afterbegin','<p class="emp">このTLは見つかりませんでした。削除された可能性があります。</p>')}}catch(e){}}
+{const n=document.querySelector('.stt-tabs'),o=n&&n.querySelector('.on,[aria-current]');if(o)n.scrollLeft=o.offsetLeft+o.offsetWidth-n.clientWidth+8}
+
+show();openHash();window.addEventListener('hashchange',openHash);
+}
+</script>
+</body>
+</html>
