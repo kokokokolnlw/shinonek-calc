@@ -84,6 +84,16 @@ h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.15;color:var(--navy)}
 .ocrp{display:grid;gap:6px;margin:0 0 12px;justify-items:start}.ocrp .meta{margin:0;font-size:13px;line-height:1.7;color:var(--sub)}.ocrp .ok,.ocrp .wn,.ocrp .ng{color:var(--ink);font-weight:700;border-left:4px solid #2fae5a;padding-left:10px}.ocrp .wn{border-color:var(--gold)}.ocrp .ng{border-color:#e8243c}
 .gp.uns,.gbody .gp.uns{box-shadow:0 0 0 3px #f5a623;background:#fff3d6}
 #battle{overflow-x:clip}
+
+.tabs .tab{padding-left:6px;padding-right:6px}
+.hpl{margin:0 2px 10px;font-size:14px;color:var(--sub)}.hpl button{font:inherit;font-weight:700;color:var(--navy);background:none;border:0;padding:8px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#tabHelp{line-height:1.85;font-size:15.5px}#tabHelp .pn{padding:20px 18px}#tabHelp p{margin:0 0 12px;max-width:44em}#tabHelp h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}#tabHelp h2 i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:17px}#tabHelp h3{font-size:16px;margin:22px 0 6px;color:var(--ink)}
+.hps{scroll-margin-top:12px}.hpx{list-style:none;counter-reset:n;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.hpx a{counter-increment:n;display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700;text-decoration:none}.hpx a::before{content:counter(n);color:var(--pink);font-size:18px}
+#tabHelp ul,#tabHelp .hpn{margin:0 0 12px;padding-left:1.4em;max-width:44em}#tabHelp li{margin:0 0 6px}.hpx li{margin:0!important}
+#tabHelp dl{margin:0 0 12px;max-width:44em}#tabHelp dt{font-weight:800;margin-top:12px}#tabHelp dd{margin:0}
+.hpg{display:grid;gap:14px 28px}#tabHelp img{display:block;width:100%;max-width:340px;height:auto;margin:4px auto 14px;border:1px solid var(--line);border-radius:14px}#tabHelp img.wide{max-width:720px;margin-left:0}
+@media(min-width:760px){.hpg{grid-template-columns:minmax(0,1fr) 320px;align-items:start}#tabHelp img{margin-top:0}}
+#tabHelp details{border-top:1px solid var(--line)}#tabHelp summary{cursor:pointer;font-weight:700;padding:13px 0;min-height:48px}#tabHelp details p{padding-bottom:6px}#tabHelp a{color:var(--navy)}#tabHelp .hpx a{color:var(--ink)}#tabHelp .note{margin-top:14px}
 </style>
 </head>
 <body>
@@ -260,7 +270,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
 .rc{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900;text-shadow:0 1px 2px #0006;border:2px solid #fff}
 .rc0{background:radial-gradient(#e0414f,#a5141f)}.rc1,.rc2{background:radial-gradient(#ff8a3c,#d8481a)}.rc3{background:radial-gradient(#4fb6a8,#1d6f6a)}
 .rw{position:absolute;right:6px;top:10px;width:24px;height:24px;border-radius:5px;background:#2b2626;color:#ffd84a;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1px solid #ffd84a}
-.cp{font-size:12px;font-weight:900;background:#3a3436;color:#fff;border-radius:999px;padding:0 9px;line-height:18px}.cp.g{background:#1d6f6a}
+.cp{font-size:12px;font-weight:900;background:#3a3436;color:#fff;border-radius:999px;padding:0 9px;line-height:18px}.cp.g{background:#1d6f6a;display:inline-block;white-space:nowrap}
 .rl{font-size:12.5px;font-weight:900;color:#3a3230;line-height:1}
 .rn{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--sub)}
 .sel{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);font:italic 900 13px/1 system-ui;color:#fff;background:linear-gradient(90deg,transparent,#e8457f);padding:4px 8px 4px 18px;letter-spacing:.06em;white-space:nowrap}
@@ -469,14 +479,68 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
 </nav>
 <header class="top"><h1>バトルシミュレーター</h1><p>ボスと編成を選び、1手ずつ技を選んで戦えます。見つけたTLはみんなと共有できます</p></header>
 <div class="wrap" id="wrap">
-<nav class="tabs" role="tablist"><button type="button" role="tab" class="tab on" data-tab="main" aria-selected="true">バトル</button><button type="button" role="tab" class="tab" data-tab="tl" aria-selected="false">みんなのTL</button></nav>
+<nav class="tabs" role="tablist"><button type="button" role="tab" class="tab on" data-tab="main" aria-selected="true">バトル</button><button type="button" role="tab" class="tab" data-tab="tl" aria-selected="false">みんなのTL</button><button type="button" role="tab" class="tab" data-tab="help" aria-selected="false">使い方</button></nav>
 <section id="tabTL" class="hide">
  <div class="pn" id="tlIdx"><h2>みんなのTL</h2><div class="fbs" id="tlBoss" role="group" aria-label="ボスで絞り込む"></div>
   <label class="f tls">並び順<select id="tlSort"><option value="new">新しい順</option><option value="tot">総ダメージ（スコア）が高い順</option><option value="one">一撃が高い順</option><option value="fast">撃破が早い順</option></select></label>
   <div id="tlList" class="pcs" aria-live="polite"></div></div>
  <div class="pn hide" id="tlDet"></div>
 </section>
+<section id="tabHelp" class="hide">
+<div class="pn hp0"><h2>使い方</h2>
+ <p>ボスと編成を選んで、1手ずつ技を選びながら戦えるシミュレーターです。TLを試したり、見つけたTLをみんなに共有したりできます。</p>
+ <ol class="hpx"><li><a href="#h1">ボスを選ぶ</a></li><li><a href="#h2">キャラを選ぶ</a></li><li><a href="#h3">ステータスを入れる</a></li><li><a href="#h4">1手ずつ戦う</a></li><li><a href="#h5">TLを投稿する</a></li></ol>
+ <p>ステータスは目安の値が最初から入っているので、ボスとキャラを選ぶだけでもすぐ試せます。</p></div>
+
+<div class="pn hps" id="h1"><h2><i>1</i>ボスを選ぶ</h2><div class="hpg"><div>
+ <p>ボスを選ぶと、HP・ガード・防御・行動が自動で入ります。数値を変えて試すこともできます。</p>
+ <dl><dt>通常（撃破まで）</dt><dd>ボスを倒すか、ターン上限で終わります。</dd><dt>襲来バトル（スコア）</dt><dd>ターン上限まで戦い、総ダメージと一撃の最大ダメージを記録します。</dd></dl></div>
+ <img src="img/howto_boss.webp?4476d8" width="640" height="720" alt="ボスの選択画面" loading="lazy"></div></div>
+
+<div class="pn hps" id="h2"><h2><i>2</i>キャラを選ぶ</h2><div class="hpg"><div>
+ <p>「＋」の枠を押してキャラを選びます。前衛3人・後衛2人と、助っ人が1人です。</p>
+ <ul><li>★が付いているのがリーダーです。「リーダーにする」で変えられます。</li><li>スマホでは、上のキャラを押すと、その人のステータスが下に出ます。</li><li>傀儡ウォーカーMK-Ⅱのように、助っ人を使えないボスもいます。</li></ul></div>
+ <img src="img/howto_team.webp?b756d6" width="640" height="894" alt="編成の画面" loading="lazy"></div></div>
+
+<div class="pn hps" id="h3"><h2><i>3</i>ステータスを入れる</h2>
+ <p>最初は、Lv最大・武器ありの目安の値が入っています。自分の数字にすると、実際のゲームに近い結果になります。</p>
+ <h3>スクショから入れる（おすすめ）</h3>
+ <ol class="hpn"><li>ゲームの編成画面で、左下の黄色いボタンを押して、体力〜会心の数字が並んだ画面にします。</li><li>その画面をスクショします。</li><li>ゲームと同じ順番でキャラを選んでから、「スクショからステータスを入れる」を押して画像を選びます。</li></ol>
+ <img class="wide" src="img/howto_game.webp?e51b9e" width="1000" height="378" alt="ゲームの編成画面で、全員のステータスが並んだ状態。数字は例です" loading="lazy">
+ <p>オレンジになった欄は、読み取りに自信がないところです。そこだけゲームの画面と見比べてください。画像は端末の中だけで読み取り、どこにも送りません。</p>
+ <h3>自分で入れる</h3>
+ <p>数字の欄を押すと、そのまま打って書き換えられます。ゲームの編成画面に出ている値を入れてください。リーダースキルと助っ人スキルは自動で足されるので、足す前の値で大丈夫です。</p>
+ <h3>「お守り・BP・スキルLv・倍率」も確認</h3>
+ <ul><li><b>お守りパッシブ</b>：「術攻を4%アップ」なら、術攻の欄に4と入れます。</li><li><b>初期BP</b>：バトル開始時のBPです。</li><li><b>スキルLv</b>：最初は最大になっています。自分のLvに合わせてください。</li></ul></div>
+
+<div class="pn hps" id="h4"><h2><i>4</i>1手ずつ戦う</h2><div class="hpg"><div>
+ <p>「バトル開始」を押すと、素早さの順に番が回ってきます。技を選んで「行動する」を押すのをくり返します。</p>
+ <dl><dt>丸いボタン</dt><dd>通常技・忍法1・忍法2・秘伝忍法です。「弱」は、今のボスの弱点に合う技です。</dd><dt>BURST</dt><dd>押すたびにBPを1・2・3と使い、技が強くなります。</dd><dt>1手戻す</dt><dd>間違えたときや、別の手を試したいときに戻れます。</dd><dt>後衛と交代</dt><dd>行動中のキャラと入れ替えます。1ターンに3回までで、入ったキャラがすぐ動けます。</dd></dl></div>
+ <img src="img/howto_act.webp?0bd3bd" width="640" height="850" alt="技を選ぶ画面" loading="lazy"></div>
+ <p>技を選ぶと、ボスのHPとガードがどれだけ減るかが、行動する前に表示されます。</p></div>
+
+<div class="pn hps" id="h5"><h2><i>5</i>TLを投稿する・見る</h2><div class="hpg"><div>
+ <p>最後まで戦うと「このTLを投稿する」が出ます。タイトルと名前を入れるだけで投稿でき、登録はいりません。ダメージとスコアは自動で入ります。</p>
+ <ul><li>「みんなのTL」では、ボスで絞り込んだり、ダメージ順に並べたりできます。</li><li>投稿を開くと、編成・ステータス・手順が見られます。読み込んで1手ずつ再現もできます。</li><li>「リンクをコピー」で、DiscordやXに貼れます。</li><li>自分の投稿は「削除」で消せます。投稿したときと同じブラウザで開いてください。</li></ul></div>
+ <img src="img/howto_tl.webp?b06d52" width="640" height="683" alt="戦闘が終わり、投稿ボタンが出た画面" loading="lazy"></div></div>
+
+<div class="pn hps" id="h6"><h2>強いTLを作るコツ</h2>
+ <dl><dt>ガードを削ってブレイクする</dt><dd>弱点の技を当てるとガードが減り、0になるとブレイクします。次のターンの終わりまでボスが動かず、ダメージは2倍、弱点の技なら4倍になります。BPを使うと、ガードが1段階につき1多く減ります。</dd>
+ <dt>連閃をつなげる</dt><dd>技を出すと連閃が増え、1につきダメージが1%上がります（通常技+1・忍法+3・秘伝+10）。ボスの攻撃を受けると0に戻るので、ブレイクで止めている間に伸ばします。</dd>
+ <dt>大技はブレイク中に撃つ</dt><dd>バフを重ね、BPを3使って、ブレイク中に弱点の技を撃つと大きく伸びます。BPは、BURSTを使わなかったターンの終わりに1増えます（最大5）。</dd>
+ <dt>ボスの秘伝に注意</dt><dd>行動の回数がたまると、ボスが秘伝を使います（3回目か4回目）。「秘伝まであと〇回」で確認でき、ブレイクすると数え直しになります。</dd></dl></div>
+
+<div class="pn hps" id="h7"><h2>よくある質問</h2>
+ <details><summary>ゲームの実際のダメージと少し違う</summary><p>ゲームのダメージには±5%のばらつきと会心（1.25倍）があります。大きく出ている数字は、会心率も入れた平均です。下に小さく出ている範囲に入っていれば合っています。大きくずれるときは、スキルLv・お守り・ステータスが合っているか確認してください。</p></details>
+ <details><summary>「このTLを投稿する」が出ない</summary><p>最後まで戦うと出ます。戦闘の途中でステータスや倍率を書き換えたTLと、読み込んだTLをそのまま再現しただけのものは投稿できません。</p></details>
+ <details><summary>入力したステータスが消えた</summary><p>入力した内容は保存されず、タブを閉じると消えます。次に使うときは、もう一度スクショを読み込んでください。</p></details>
+ <details><summary>ボスがだれを狙うかは決まっている？</summary><p>単体攻撃の相手はランダムです。投稿されたTLは、投稿した人と同じ相手が狙われるように再現されます。ゲームでは別のキャラが狙われることがあります。</p></details>
+ <details><summary>スクショが読み取れない</summary><p>体力〜会心の数字が並んだ編成画面だけに対応しています。キャラ1人の詳細画面や、小さく縮んだ画像は読み取れないことがあります。元の大きさのスクショを使ってください。</p></details>
+ <details><summary>計算のしくみを詳しく知りたい</summary><p>ダメージ＝（攻撃力 − ボスの防御）× 技の倍率 × パッシブ × ブレイク × 連閃です。攻撃力は、編成画面の値 ×（1＋リーダー・助っ人・お守り・バフの合計%）で計算します。秘伝ゲージは通常技+10・忍法+20・ターン終了時+10・攻撃を受けると+10で、100で秘伝が撃てます。襲来バトルのスコア倍率は、難易度（上級6.0）＋ブレイク回数×0.1＋撃破ボーナスで、一部は推定です。</p></details>
+ <p class="note">不具合や「ここが分かりにくい」は、作者のX（<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw</a>）へお知らせください。</p></div>
+</section>
 <div id="tabMain">
+<p class="hpl">はじめての方は <button type="button" data-tab="help">使い方を見る</button></p>
 <section class="pn" id="setup">
   <h2>ボス</h2>
   <div class="g">
@@ -1101,7 +1165,7 @@ function showPost(p){const q=calc(p);if(!q)return;TLV.cur=p;$('tlIdx').classList
  <h3 class="pdh">編成とステータス</h3><div class="pstt"><table><tr><th></th>${SN.map(n=>`<th>${n}</th>`).join('')}<th>BP</th><th>技Lv</th></tr>${q.team.map((n,j)=>n?`<tr><th><span class="pnmc">${face(n)}<span>${esc(n)}<small>${j<3?'前衛'+(j+1):'後衛'+(j-2)}${su.ld===j?'・リーダー':''}</small></span></span></th>${SN.map((_,k)=>{const a=+((su.am||[])[j]||{})[k]||0;return`<td>${fmt(num(((su.ov||[])[j]||[])[k],0,99999,0))}${a?`<small>+${a}%</small>`:''}</td>`}).join('')}<td>${num((su.bp||[])[j],0,5,0)}</td><td>${[0,1,2].map(k=>num(((su.lv||[])[j]||[])[k],1,99,1)).join('/')}</td></tr>`:'').join('')}${su.h?`<tr><th><span class="pnmc">${face(su.h.n)}<span>${esc(su.h.n)}<small>助っ人</small></span></span></th>${SN.map((_,k)=>`<td>${fmt(num((su.h.ov||[])[k],0,99999,0))}</td>`).join('')}<td>－</td><td>${num(su.h.lv,1,99,1)}</td></tr>`:''}</table></div>
  <h3 class="pdh">TL</h3>${q.html}`;window.scrollTo(0,0);if(!store.demo)try{history.replaceState(null,'','#tl='+encodeURIComponent(p.id))}catch(e){}}
 function backTL(){TLV.cur=null;$('tlDet').classList.add('hide');$('tlIdx').classList.remove('hide');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}drawTL()}
-function setTab(t){for(const[k,id]of[['main','tabMain'],['tl','tabTL']])$(id).classList.toggle('hide',t!==k);document.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.tab===t;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});if(t==='tl'){if(!TLV.list&&!TLV.busy)loadTL();else if(!TLV.cur)drawTL()}}
+function setTab(t){for(const[k,id]of[['main','tabMain'],['tl','tabTL'],['help','tabHelp']])$(id).classList.toggle('hide',t!==k);document.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.tab===t;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});if(t==='tl'){if(!TLV.list&&!TLV.busy)loadTL();else if(!TLV.cur)drawTL()}}
 // 戦闘が終わったときの投稿ボタン
 const postBtn=()=>{if(!B||!B.done||!store.ok)return'';if(B.ed)return'<p class="note">戦闘の途中で数値を書き換えたので、このTLは投稿できません。</p>';const o=B.ops||[];if(PL.ops&&JSON.stringify(o)===JSON.stringify(PL.ops))return'';return'<button type="button" class="btn" id="pNew">このTLを投稿する</button>'};
 async function openPost(){if(!B||!B.done||B.ed)return;const jn=await store.joined();const r=resultOf();$('pfS').innerHTML=`${esc(bshort(BOSS[S.boss].n))}<br>${resHead(r).map(esc).join('<br>')}`;$('pfC').classList.toggle('hide',jn);$('pfName').value=sv('nx-tl-name')||'';$('pfMsg').textContent='';$('pf').classList.remove('hide');document.body.style.overflow='hidden';$('pfTitle').focus()}
@@ -1112,7 +1176,7 @@ async function sendPost(){const t=$('pfTitle').value.trim(),n=$('pfName').value.
   const x=await store.add(p);sv('nx-tl-name',n);closePost();$('pfTitle').value='';$('pfMemo').value='';TLV.list=TLV.list&&(!TLV.boss||TLV.boss===p.boss)?[clean(x),...TLV.list]:null;B.posted=1;save();setTab('tl');showPost(clean(x))}
  catch(e){msg(e.status===403?(FB&&FB.code?'投稿が許可されませんでした。合言葉を入れ直してください':'投稿が許可されませんでした。時間をおいて、もう一度お試しください'):'投稿できませんでした。通信状況を確認して、もう一度お試しください');if(e.status===403&&FB&&FB.code)$('pfC').classList.remove('hide')}finally{b.disabled=false}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
- if(t.dataset.tab)setTab(t.dataset.tab);
+ if(t.dataset.tab){setTab(t.dataset.tab);if(t.dataset.tab==='help')window.scrollTo(0,0)}
  else if(t.dataset.fb!=null){TLV.boss=t.dataset.fb;loadTL(true)}
  else if(t.dataset.pid){const p=(TLV.list||[]).find(x=>x.id===t.dataset.pid);if(p)showPost(p)}
  else if(t.id==='tlRe')loadTL(true);else if(t.id==='pBack')backTL();
@@ -1123,7 +1187,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
  else if(t.id==='plNext')plStep(false);else if(t.id==='plAll')plStep(true);else if(t.id==='plEnd'){PL.ops=null;plSync();show()}});
 document.addEventListener('change',e=>{if(e.target.id==='tlSort'){TLV.sort=e.target.value;drawTL()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').classList.contains('hide'))closePost()});
-async function openHash(){const m=location.hash.match(/^#tl=(.+)$/);if(!m||!store.ok)return;setTab('tl');try{const p=clean(await store.get(decodeURIComponent(m[1])));if(p&&calc(p))showPost(p);else{$('tlList').insertAdjacentHTML('afterbegin','<p class="emp">このTLは見つかりませんでした。削除された可能性があります。</p>')}}catch(e){}}
+async function openHash(){if(/^#(help|h[1-7])$/.test(location.hash)){setTab('help');const e=location.hash!=='#help'&&document.querySelector(location.hash);if(e)e.scrollIntoView();return}
+ const m=location.hash.match(/^#tl=(.+)$/);if(!m||!store.ok)return;setTab('tl');try{const p=clean(await store.get(decodeURIComponent(m[1])));if(p&&calc(p))showPost(p);else{$('tlList').insertAdjacentHTML('afterbegin','<p class="emp">このTLは見つかりませんでした。削除された可能性があります。</p>')}}catch(e){}}
 {const n=document.querySelector('.stt-tabs'),o=n&&n.querySelector('.on,[aria-current]');if(o)n.scrollLeft=o.offsetLeft+o.offsetWidth-n.clientWidth+8}
 
 /* ---- 編成画面のスクショからステータスを読む（ブラウザの中だけで処理） ---- */
