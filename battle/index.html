@@ -80,6 +80,10 @@ h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.15;color:var(--navy)}
 .sfoot{max-width:1100px;margin:0 auto;padding:18px 16px 40px;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.8}.sfoot a{color:var(--ink);font-weight:700}
 #tlDet .sbest span{display:block}
 .pfb .hide,.pfb .f.hide{display:none!important}
+
+.ocrp{display:grid;gap:6px;margin:0 0 12px;justify-items:start}.ocrp .meta{margin:0;font-size:13px;line-height:1.7;color:var(--sub)}.ocrp .ok,.ocrp .wn,.ocrp .ng{color:var(--ink);font-weight:700;border-left:4px solid #2fae5a;padding-left:10px}.ocrp .wn{border-color:var(--gold)}.ocrp .ng{border-color:#e8243c}
+.gp.uns,.gbody .gp.uns{box-shadow:0 0 0 3px #f5a623;background:#fff3d6}
+#battle{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -490,6 +494,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
   <div style="margin-top:10px"><label class="f" style="margin-bottom:4px">行動（奇数ターンは行動1、偶数ターンは行動2。<b id="bsecN">4</b>回目の行動が秘伝に変わる。ブレイクすると数え直しで、解除後の行動から数え直す。ブレイク中は動かない）</label><div class="bacts" id="bat"></div></div>
 
   <h2 style="margin-top:16px">編成</h2>
+  <div class="ocrp"><button type="button" class="btn sub" id="ocrb">スクショからステータスを入れる</button><p class="meta" id="ocrs" role="status">キャラを選んだあと、ゲームの編成画面（体力〜会心の数字が並んだ画面）のスクショを選ぶと、全員分の数字が入ります。画像はこの端末の中だけで読み取り、どこにも送りません。</p><input type="file" id="ocrf" accept="image/*" hidden></div>
   <div class="gm">
    <div class="gtop"><span class="lbl">リーダースキル</span><span id="ltext"></span></div>
    <div class="gbody"><div class="tm" id="team"></div><div class="hcol" id="hcol"><div class="tile"><div class="pos2">助っ人</div><label class="cd hcd" id="helper"></label><span class="tnm" id="hnm"></span></div><div class="ed" id="hedit"></div></div></div>
@@ -1120,6 +1125,69 @@ document.addEventListener('change',e=>{if(e.target.id==='tlSort'){TLV.sort=e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').classList.contains('hide'))closePost()});
 async function openHash(){const m=location.hash.match(/^#tl=(.+)$/);if(!m||!store.ok)return;setTab('tl');try{const p=clean(await store.get(decodeURIComponent(m[1])));if(p&&calc(p))showPost(p);else{$('tlList').insertAdjacentHTML('afterbegin','<p class="emp">このTLは見つかりませんでした。削除された可能性があります。</p>')}}catch(e){}}
 {const n=document.querySelector('.stt-tabs'),o=n&&n.querySelector('.on,[aria-current]');if(o)n.scrollLeft=o.offsetLeft+o.offsetWidth-n.clientWidth+8}
+
+/* ---- 編成画面のスクショからステータスを読む（ブラウザの中だけで処理） ---- */
+const OW=12,OH=18;
+function ocrCols(d,W,H){ // 茶色い見出し（体力〜会心）を探して、8行そろった列を返す
+ const m=new Uint8Array(W*H);for(let i=0,p=0;i<m.length;i++,p+=4){const r=d[p],g=d[p+1],b=d[p+2];m[i]=Math.abs(r-91)<24&&Math.abs(g-75)<24&&Math.abs(b-77)<24&&r-g>3?1:0}
+ const B=ocrCC(m,W,H).filter(c=>c.h>=11&&c.w/c.h>1.5&&c.w/c.h<4&&c.n>c.w*c.h*.42);
+ const G=[];for(const c of B.sort((a,b)=>a.y-b.y)){const k=G.find(k=>{const l=k[0];return Math.abs(l.x-c.x)<c.h*.35&&Math.abs(l.h-c.h)<c.h*.3&&Math.abs(l.w-c.w)<c.h*.6&&c.y-k[k.length-1].y>c.h&&c.y-k[k.length-1].y<c.h*5.5});k?k.push(c):G.push([c])}
+ const S=G.filter(k=>k.length>=4).sort((a,b)=>a[0].x-b[0].x);if(!S.length)return{cols:[],rows:0};
+ const big=S.reduce((a,b)=>b.length>a.length?b:a),h=big[0].h,K=S.filter(k=>Math.abs(k[0].h-h)<h*.25&&Math.abs(k[0].w-big[0].w)<h*.6);
+ const ys=[];for(const c of K.flat().sort((a,b)=>a.y-b.y)){const l=ys[ys.length-1];l&&c.y-l.s/l.n<h*.4?(l.s+=c.y,l.n++):ys.push({s:c.y,n:1})}
+ const Y=ys.map(l=>l.s/l.n);const gaps=Y.slice(1).map((y,i)=>y-Y[i]),mg=gaps.slice().sort((a,b)=>a-b)[gaps.length>>1];if(gaps.some(g=>Math.abs(g-mg)>mg*.12))return{cols:[],rows:0};
+ return{rows:Y.length,rp:mg,cols:K.map(k=>{const x=Math.round(k.reduce((a,c)=>a+c.x,0)/k.length),X=Math.round(k.reduce((a,c)=>a+c.X,0)/k.length);return Y.map(y=>k.find(c=>Math.abs(c.y-y)<h*.4)||{x,X,y:Math.round(y),h,w:X-x+1})})}}
+function ocrCC(m,W,H){const P=[],R=[];const f=x=>{while(P[x]!==x)x=P[x]=P[P[x]];return x};let prev=[];
+ for(let y=0;y<H;y++){const cur=[];let x=0;const o=y*W;while(x<W){if(!m[o+x]){x++;continue}const s=x;while(x<W&&m[o+x])x++;const id=P.length;P.push(id);R.push([s,x-1,y]);cur.push(id)}
+  let i=0;for(const c of cur){while(i<prev.length&&R[prev[i]][1]<R[c][0]-1)i++;for(let j=i;j<prev.length&&R[prev[j]][0]<=R[c][1]+1;j++){const a=f(prev[j]),b=f(c);if(a!==b)P[b]=a}}prev=cur}
+ const C=new Map();R.forEach((r,i)=>{const k=f(i);let c=C.get(k);if(!c)C.set(k,c={x:r[0],X:r[1],y:r[2],Y:r[2],n:0});if(r[0]<c.x)c.x=r[0];if(r[1]>c.X)c.X=r[1];if(r[2]>c.Y)c.Y=r[2];c.n+=r[1]-r[0]+1});
+ return[...C.values()].map(c=>({...c,w:c.X-c.x+1,h:c.Y-c.y+1}))}
+function ocrGlyphs(d,W,H,c,xe){ // 見出しの右の白い部分から数字を1つずつ切り出す
+ const x0=Math.round(c.X+c.h*.04),x1=Math.min(W,Math.round(xe||c.X+c.w*1.1)),y0=c.y,y1=Math.min(H,c.y+c.h),w=x1-x0,h=y1-y0;if(w<8)return[];
+ const L=new Float32Array(w*h),m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=((y+y0)*W+x+x0)*4;const v=(d[p]*.3+d[p+1]*.59+d[p+2]*.11);L[y*w+x]=Math.max(0,Math.min(1,(235-v)/190));m[y*w+x]=v<150?1:0}
+ let g=ocrCC(m,w,h).filter(k=>k.h>c.h*.3&&k.h<c.h*.8&&k.w<c.h*1.9&&k.x>c.h*.05&&k.y>c.h*.08).sort((a,b)=>a.x-b.x);if(!g.length)return[];
+ const mh=g.map(k=>k.h).sort((a,b)=>a-b)[g.length>>1];g=g.filter(k=>k.h>mh*.75);
+ const out=[];for(const k of g){const n=k.w/k.h>1.02?Math.round(k.w/k.h/.72):1;for(let i=0;i<n;i++)out.push({x:k.x+k.w*i/n,y:k.y,w:k.w/n,h:k.h})}
+ return out.map(k=>({f:ocrFeat(L,w,h,k),a:k.w/k.h}))}
+function ocrFeat(L,w,h,k){const f=new Float32Array(OW*OH),S=3;for(let j=0;j<OH;j++)for(let i=0;i<OW;i++){let s=0;for(let b=0;b<S;b++)for(let a=0;a<S;a++){const X=k.x+(i+(a+.5)/S)*k.w/OW-.5,Y=k.y+(j+(b+.5)/S)*k.h/OH-.5;const x=Math.max(0,Math.min(w-1.001,X)),y=Math.max(0,Math.min(h-1.001,Y)),xi=x|0,yi=y|0,u=x-xi,v=y-yi,q=yi*w+xi,r=xi+1<w?1:0,t=yi+1<h?w:0;s+=(L[q]*(1-u)+L[q+r]*u)*(1-v)+(L[q+t]*(1-u)+L[q+t+r]*u)*v}f[j*OW+i]=s/S/S}return f}
+function ocrDigit(g,T){let b=-1,bd=9,sd=9;for(const t of T){let s=0;for(let i=0;i<t.f.length;i++){const e=g.f[i]-t.f[i];s+=e*e}const v=Math.sqrt(s/t.f.length)+Math.abs(g.a-t.a)*.45;if(v<bd){if(b!==t.d)sd=bd;bd=v;b=t.d}else if(v<sd&&t.d!==b)sd=v}return{d:b,e:bd,m:sd-bd}}
+// 戻り値：{slots:[5枠], helper, low} 各枠は8個の数値か null。low は自信が低い欄（[枠,行]）
+function ocrRead(img,T){const o=ocrCols(img.data,img.width,img.height);if(!o.cols.length)return{err:'no'};if(o.rows!==8)return{err:o.rows===9?'other':'no'};
+ const K=o.cols,rp=o.rp,x0=K[0][0].x,lw=K.map(k=>k[0].w).sort((a,b)=>a-b)[K.length>>1],fit=u=>K.reduce((a,k)=>{const q=(k[0].x-x0)/rp/u;return a+Math.abs(q-Math.round(q))},0),six=K.length>1?fit(4.75)<fit(5.58):lw/rp<2.27,unit=(six?4.75:5.58)*rp;
+ const res={slots:[null,null,null,null,null],helper:null,low:[],six,n:K.length};
+ for(const k of K){const s=Math.round((k[0].x-x0)/unit);if(s>(six?5:4))continue;const v=k.map((c,r)=>{const g=ocrGlyphs(img.data,img.width,img.height,c,c.x+rp*(six?4.42:4.72));if(!g.length||g.length>5){res.low.push([s,r]);return null}let t='',bad=false;for(const x of g){const q=ocrDigit(x,T);t+=q.d;if(q.e>.27||q.m<.04)bad=true}if(bad)res.low.push([s,r]);return+t});
+  if(!(v[0]>=200))res.odd=(res.odd||0)+1;
+  if(s===5)res.helper=v;else res.slots[s]=v}
+ if(res.odd*2>=K.length)return{err:'no'};return res}
+// 画像の大きさがまちまちなので、何通りかの大きさで読んで一番はっきり読めたものを使う
+function ocrImage(src,w,h,T){let best=null;const sc=[...new Set([Math.min(1,2600/w),w<2200?2200/w:0,w<1500?3000/w:0].filter(Boolean))];
+ for(const s of sc){const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);if(c.width*c.height>2e7)continue;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);const r=ocrRead(x.getImageData(0,0,c.width,c.height),T);r.sc=s;
+  if(!best||(best.err&&(!r.err||r.err==='other'))||(!r.err&&!best.err&&(r.n>best.n||r.n===best.n&&r.low.length<best.low.length)))best=r;if(!best.err&&!best.low.length&&s>=1)break}
+ return best}
+const OCRT=[[0,0.753,"004ckqqkc40005iuwvvvui402gvwnggnwuf27rxo6117oxq6dwve1001fwvdjxs800009sxinyq500006pxmqyo400005nxoryo300004nypsyo300004nypryo400005nxooyp400006oxmkxr700008rxjewuc1001dvwe8sxm4115lxr72iwvjaajvvi206mvwrrvul60006hrttqg600"],[1,0.329,"000115clpssm3469djpvxxwpdimquwyzyyxppwxxxxyzzyxpeihgfjpxyyxp34434blvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113akvyyxp00113alvyyxp000139jtwwvo000127emoonh"],[2,0.738,"028fmqqmf8203dqvvvvvvqc3arxtjggjtxr9lxvf3113hvxhqxn500008rymqxj300007rynntf20002euxj8a50013csytb110027jtxtg30014cpwwqe30016ivxsi720007mwvla310003jvuh5100000atwj30000000jxsa22222221oyuljjjjjjjfqxxwwwwwwwwqlppppppppppk"],[3,0.755,"016elrrnh92019mvvuuvwqc26nwujffjtxq8evwi3113hvwfhxs900009sxigun500009sxi8gc20123hvvd011039dktwm50001aqtwypa100019oqswuf31210145anwudekb200018rynoxk300003myrpyo500003nyrmxtd21119synbsxrga9epxvd3frvuqqtwti4029lsttsoc30"],[4,0.788,"0000005nso60000003jwys8000001cuyzt8000006pxvyt800003jwqnxt80002duuejxt80007qxl4hxt8003kwq72hxt801eutc11hxt808rvi301hxs80mxq8223ixt91txmfeeeoyvibuxvuuuuxzyvnmqqqqqquyxsk5666667jxuc41111112ixt810000001gvr700000001cnk50"],[5,0.777,"6nrssssssri28sxutttttsj2auwlfffefe91avtb11111110bws900000000cws959a95200dwtinssrnc30exywurruwtf2exytg88frxr9bppf3113fwwi498300008rxn9c7100005nyqnsh200005oypryp500009rxnpyud2113hxwggvxsgabjuxr75itwtqrvwrd204dnstttm920"],[6,0.754,"003ahoqmf71004fsvvvwvqc22euwnhgisxs96pwn6112duxhcvud10005oxjhxr712222fmdlyp7aghga542oytlswwxtk71qyyvskkswwm5qyyq9338oxwepyud1001buxlnyr700006pypjxq600005oypews900007rxm8swi3112fwwf3jwth99fsxq707nvuqquwrd1017irttsma20"],[7,0.714,"nstttttttttpsxxutssstwxttxqheddejuxpttd21114iwtdup800019svj4pk50004lwp81651001aswh20110003jxr800000008pxm40000001evve20000003jxu810000016oxr500000019txn40000001cvxj30000002fwwg20000003jxwe20000003kwuc10000002gom81000"],[8,0.752,"015cjpqkd61018luvwwvuoa14kwukhhktwn59uwj4113hwvbdwtb0000buwedwvg2002fvvb8syrc44bpwo53iwytnmtwpa117nyyyyyse302aqxvuxyxrb28pwrfckrxyr9hxtd2138mxxjoyo400018qyopyo300004myplys910018qxlcvxod98cnwue4juwtppsvtj504cnsstsoe50"],[9,0.738,"015cjpng930019nuwwvvsh407pxvlhinvtg2gxwj4127lwq6pyr70001cvvctzo300008rwjuzn300008rxmrzq60001bvxolyvi3126lyxpatyvkcemvyxp2drxxwwvrsxo239gklkfcnxmcha234318qwjmwj20001bvvdmyr80015kwr7fwwnd9bjuuh25kuwtqrvtk5004dossspf400"]].map(([d,a,s])=>({d,a,f:[...s].map(c=>parseInt(c,36)/35)}));
+const PNM=i=>i===5?'助っ人':i<3?'前衛'+(i+1):'後衛'+(i-2);
+const ocrMsg=(t,k)=>{const e=$('ocrs');e.textContent=t;e.className='meta'+(k?' '+k:'')};
+function ocrApply(r){let n=[],skip=[],miss=[];const pk=i=>i===5?S.helper>=0&&!(BOSS[S.boss]||{}).noh:S.team[i]>=0;const V=[...r.slots,r.helper];
+ const low=r.low.slice();V.forEach((v,i)=>{if(!v){if(i<5&&pk(i))miss.push(i);return}if(!pk(i)){if(i<5)skip.push(i);return}const base=i===5?hBase():baseStats(i),o={};
+  v.forEach((x,k)=>{if(x==null)return;if(x<=0||x<base[k]*.35||x>base[k]*4+60){if(!low.some(l=>l[0]===i&&l[1]===k))low.push([i,k])}if(x!==base[k])o[k]=x});if(i===5)S.hov=o;else S.ov[i]=o;n.push(i)});
+ if(!n.length)return ocrMsg(skip.length?'画像の枠とキャラを選んだ枠が合いません。ゲームと同じ順番でキャラを選んでください':'読み取れませんでした','ng');
+ if(!n.includes(ACT==='h'?5:ACT))ACT=n[0]===5?'h':n[0];drawSetup();save();
+ const L=low.filter(l=>n.includes(l[0]));OLOW=L;ocrMark();
+ let t=`${n.map(PNM).join('・')}のステータスを入れました。`;if(L.length)t+=`オレンジの欄（${[...new Set(L.map(l=>PNM(l[0])))].join('・')}に計${L.length}か所）は読み取りに自信がありません。ゲームの画面と見比べてください。`;
+ if(r.sc>3)t+='画像が小さいので、読み間違いがあるかもしれません。元のスクショのほうが正確です。';if(skip.length)t+=`${skip.map(PNM).join('・')}はキャラを選んでいないので入れていません。`;if(miss.length)t+=`${miss.map(PNM).join('・')}は画像にありませんでした。`;
+ ocrMsg(t,L.length||r.sc>3||miss.length||skip.length?'wn':'ok')}
+let OLOW=[];const ocrEl=([i,k])=>document.querySelector(i===5?`#hedit [data-hst="${k}"]`:`#team [data-j="${i}"][data-st="${k}"]`);
+function ocrMark(){for(const l of OLOW){const e=ocrEl(l);if(e)e.closest('label').classList.add('uns')}}
+{const o=new MutationObserver(ocrMark);for(const x of['team','hedit'])o.observe($(x),{childList:true})}
+document.addEventListener('change',e=>{const l=OLOW.find(l=>ocrEl(l)===e.target);if(l){OLOW=OLOW.filter(x=>x!==l);e.target.closest('label').classList.remove('uns')}},true);
+for(const x of['click'])document.addEventListener(x,e=>{if(e.target.closest&&e.target.closest('[data-ci],[data-rs],[data-hrs]')){const k=PK.slot;if(OLOW.length)OLOW=e.target.closest('[data-ci]')?OLOW.filter(l=>l[0]!==(k==='h'?5:k)):OLOW.filter(l=>l[0]!==(e.target.closest('[data-hrs]')?5:+e.target.closest('[data-rs]').dataset.rs))}},true);
+async function ocrFile(f){if(!f)return;if(!S.team.some(x=>x>=0))return ocrMsg('先に、ゲームと同じ順番でキャラを選んでください','ng');ocrMsg('読み取り中…');await new Promise(r=>setTimeout(r,30));const u=URL.createObjectURL(f);
+ try{const im=new Image();im.src=u;await im.decode();const r=ocrImage(im,im.naturalWidth,im.naturalHeight,OCRT);
+  if(!r||r.err)return ocrMsg(r&&r.err==='other'?'キャラ1人の詳細画面のようです。編成画面で左下の黄色いボタンを押し、全員のステータスが並んだ画面を撮ってください':'ステータスが見つかりませんでした。編成画面で左下の黄色いボタンを押して、体力〜会心の数字が並んだ画面を撮ってください','ng');ocrApply(r)}
+ catch(e){ocrMsg('画像を開けませんでした。スクショの画像（PNG・JPG）を選んでください','ng')}finally{URL.revokeObjectURL(u)}}
+$('ocrf').addEventListener('change',e=>{const f=e.target.files[0];ocrFile(f);e.target.value=''});$('ocrb').addEventListener('click',()=>$('ocrf').click());
+document.addEventListener('paste',e=>{if(B||PK.slot!==null||$('tabMain').classList.contains('hide'))return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();ocrFile(it.getAsFile())}});
+{const d=$('setup');d.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});d.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();ocrFile(f)}})}
 
 show();openHash();window.addEventListener('hashchange',openHash);
 }
