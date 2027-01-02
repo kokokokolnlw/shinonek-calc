@@ -57,6 +57,9 @@ h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.15;color:var(--navy)}
 .vtl li.va,.vtl li.vb,.vtl li.vs{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}.vtl ul li:first-child{border-top:0}.vi{display:grid;place-items:center}.vm{display:grid;gap:3px;min-width:0;font-size:13px}.vm b{font-size:14.5px;overflow-wrap:anywhere}.vd{display:grid;justify-items:end;gap:2px}.vd b{font-size:17px;font-variant-numeric:tabular-nums}.vd small{color:var(--sub);font-size:12px}.vd .tg{margin:0}.va.vk{background:color-mix(in srgb,#e0a800 14%,transparent)}
 .vtl li.vb,.vtl li.vs{grid-template-columns:44px minmax(0,1fr);font-size:13px}.vtl li.vb{color:light-dark(#b3132b,#ff9a9a);font-weight:700}.vb .pf{width:30px;height:30px}.vs .vi{font-size:18px;color:var(--sub)}.vs>span:last-child{display:flex;align-items:center;gap:6px}.vs .pf{width:28px;height:28px;border-radius:7px}.vs i{font-style:normal;color:var(--sub)}.vs span span{overflow-wrap:anywhere}
 .plb{position:sticky;top:0;z-index:15;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.plb.hide{display:none}.plb>div:first-child{flex:1 1 180px;display:grid}.plb #plN{font-size:13px;color:var(--sub)}.plbs{display:flex;flex-wrap:wrap;gap:6px}.plb .btn{min-height:42px;padding:6px 14px}
+.bpx>summary{cursor:pointer;font-weight:800;font-size:16px;color:var(--navy);min-height:32px;display:list-item;line-height:32px}.bpx>summary span{font-size:13px;color:var(--pink);margin-left:6px}.bpm{font-weight:700;margin:8px 0;line-height:1.7}.bpm:empty{display:none}
+.bpl{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr))}.bpr{display:grid;grid-template-columns:38px minmax(0,1.25fr) minmax(0,1fr);gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:12px}.bpr select{min-height:42px;font-size:14px;width:100%;min-width:0;padding:6px 8px;text-overflow:ellipsis}.bpr.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.bpr.set{background:color-mix(in srgb,var(--pink) 10%,transparent);border-color:var(--pink)}.bpr small{grid-column:2/4;color:var(--sub);font-size:12px}.bpr select:disabled{opacity:.55}
+.btnr{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
 .stt{background:#26305c;color:#fff;position:relative;z-index:20}
 .stt-in{max-width:1180px;margin:0 auto;padding:8px max(4vw,12px) 0;display:flex;align-items:flex-end;gap:6px 18px;flex-wrap:wrap}
 .stt-brand{color:#fff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.06em;padding-bottom:9px;white-space:nowrap}
@@ -511,7 +514,10 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
  <p>「バトル開始」を押すと、素早さの順に番が回ってきます。技を選んで「行動する」を押すのをくり返します。</p>
  <dl><dt>丸いボタン</dt><dd>通常技・忍法1・忍法2・秘伝忍法です。「弱」は、今のボスの弱点に合う技です。</dd><dt>BURST</dt><dd>押すたびにBPを1・2・3と使い、技が強くなります。</dd><dt>1手戻す</dt><dd>間違えたときや、別の手を試したいときに戻れます。</dd><dt>後衛と交代</dt><dd>行動中のキャラと入れ替えます。1ターンに3回までで、入ったキャラがすぐ動けます。</dd></dl></div>
  <img src="img/howto_act.webp?0bd3bd" width="640" height="850" alt="技を選ぶ画面" loading="lazy"></div>
- <p>技を選ぶと、ボスのHPとガードがどれだけ減るかが、行動する前に表示されます。</p></div>
+ <p>技を選ぶと、ボスのHPとガードがどれだけ減るかが、行動する前に表示されます。</p>
+ <h3>ボスの行動がゲームと違うとき</h3>
+ <ul><li><b>次の行動を決める</b>：「〇ターン目の行動を指定」で、行動1・行動2・秘伝・行動しない、から選びます。単体攻撃で狙われるキャラも選べます。</li><li><b>過ぎたターンを直す</b>：「ボスの行動を直す」を開き、違っていたターンの行動や対象を選び直します。自分の手順はそのままで、最初から計算し直します。</li></ul>
+ <p>直した行動に合わせて、秘伝までの回数と、そのあとの行動の順番も変わります。直した内容は、TLをコピーした文章にも入ります。</p></div>
 
 <div class="pn hps" id="h5"><h2><i>5</i>TLをコピーして見る</h2><div class="hpg"><div>
  <p>最後まで戦うと「TLをコピー」が出ます。押すと、編成・ステータス・手順がひとつの文章としてコピーされます。途中までのTLは、ログの上の「ここまでのTLをコピー」でコピーできます。</p>
@@ -531,7 +537,7 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
  <details><summary>貼り付けても「TLが見つかりません」と出る</summary><p>「【シノネクTL】」から最後のターンまで、文章を全部貼り付けてください。Discordで長い文章がファイルになった場合は、ファイルを開いて中身をコピーします。</p></details>
  <details><summary>「この編成を読み込んで1手ずつ見る」が出ない</summary><p>編成とステータスが入っていない文章では、タイムラインの表示だけになります。「TLをコピー」でコピーした文章には、どちらも入っています。</p></details>
  <details><summary>入力したステータスが消えた</summary><p>入力した内容は保存されず、タブを閉じると消えます。次に使うときは、もう一度スクショを読み込んでください。コピーしたTLがあれば、「TLを見る」から読み込むと編成とステータスも戻ります。</p></details>
- <details><summary>ボスがだれを狙うかは決まっている？</summary><p>単体攻撃の相手はランダムです。貼り付けたTLを再現するときは、文章に書いてある相手が狙われるようにしています。ゲームでは別のキャラが狙われることがあります。</p></details>
+ <details><summary>ボスがだれを狙うかは決まっている？</summary><p>単体攻撃の相手はランダムです。「ボスの行動を直す」で、狙われるキャラをターンごとに指定できます。貼り付けたTLを再現するときは、文章に書いてある相手が狙われるようにしています。ゲームでは別のキャラが狙われることがあります。</p></details>
  <details><summary>スクショが読み取れない</summary><p>体力〜会心の数字が並んだ編成画面だけに対応しています。キャラ1人の詳細画面や、小さく縮んだ画像は読み取れないことがあります。元の大きさのスクショを使ってください。</p></details>
  <details><summary>計算のしくみを詳しく知りたい</summary><p>ダメージ＝（攻撃力 − ボスの防御）× 技の倍率 × パッシブ × ブレイク × 連閃です。攻撃力は、編成画面の値 ×（1＋リーダー・助っ人・お守り・バフの合計%）で計算します。秘伝ゲージは通常技+10・忍法+20・ターン終了時+10・攻撃を受けると+10で、100で秘伝が撃てます。襲来バトルのスコア倍率は、難易度（上級6.0）＋ブレイク回数×0.1＋撃破ボーナスで、一部は推定です。</p></details>
  <p class="note">不具合や「ここが分かりにくい」は、作者のX（<a href="https://x.com/kokokokolnlw" target="_blank" rel="noopener">@kokokokolnlw</a>）へお知らせください。</p></div>
@@ -576,12 +582,16 @@ label.f select,label.f input{display:block;width:100%;margin-top:3px;border:1.5p
 <section class="hide" id="battle">
   <div class="plb hide" id="plBar"><div><b id="plT"></b><span id="plN" aria-live="polite"></span></div><div class="plbs"><button type="button" class="btn" id="plNext">1手進める</button><button type="button" class="btn sub" id="plAll">最後まで</button><button type="button" class="btn sub" id="plEnd">自分で操作する</button></div></div>
   <div class="pn boss" id="bossP"></div>
+  <details class="pn bpx" id="bpBox"><summary>ボスの行動を直す<span id="bpN"></span></summary>
+   <p class="note">ゲームと違う行動をしたターンを選び直せます。過ぎたターンを直すと、同じ手順のまま最初から計算し直します。秘伝までの回数と、行動1・2の順番も、直した行動に合わせて数え直します。</p>
+   <p class="bpm" id="bpM" role="status"></p><div class="bpl" id="bpL"></div>
+   <div class="btnr"><button type="button" class="btn sub" id="bpC">全部自動に戻す</button></div></details>
   <div class="bl"><aside class="tl" id="tl" aria-label="行動順"></aside><div class="pn" style="margin:0"><h2 id="frH">前衛</h2><div class="units" id="front"></div>
     <div class="row" style="margin-top:10px" id="helpRow"></div>
     <div class="btns"><button class="btn" id="go" type="button">行動する</button><button class="btn sub" id="undo" type="button">1手戻す</button><button class="btn sub" id="reset" type="button">編成に戻る</button></div>
   </div></div>
   <div class="pn"><h2>後衛（行動中のキャラ・戦闘不能のキャラと入れ替えられます。1ターンに3回まで）</h2><div class="back" id="backP"></div><p class="note" id="swapNote"></p></div>
-  <div class="pn"><h2>ログ</h2><div class="btns"><button type="button" class="btn sub" data-tlc="1">ここまでのTLをコピー</button></div><div class="log" id="log"></div></div>
+  <div class="pn"><h2>ログ</h2><div class="btnr"><button type="button" class="btn sub" data-tlc="1">ここまでのTLをコピー</button></div><div class="log" id="log"></div></div>
 </section>
 </div>
 </div>
@@ -759,7 +769,7 @@ function drawSetup(){
  drawHelp();
  {const h=S.helper>=0?C[S.helper]:null;$('helper').className='cd hcd '+(h?h.r.toLowerCase():'');$('helper').innerHTML=cardHtml(h,-1,false,'h');{const n=$('hnm');if(n)n.textContent=h?h.n:''}$('htext').innerHTML=(BOSS[S.boss]||{}).noh?'（このボスでは助っ人は使えません）':h?esc(h.ld).replace(/(\d+[％%])/,'<em>$1</em>'):'（助っ人未設定）'}
 }
-$('bsel').addEventListener('change',e=>{S.boss=+e.target.value;S.bc=null;if(BOSS[S.boss].raid){S.raid=true;if(BOSS[S.boss].tl)S.tlim=BOSS[S.boss].tl}drawSetup();save()});
+$('bsel').addEventListener('change',e=>{S.boss=+e.target.value;S.bc=null;S.bpl={};if(BOSS[S.boss].raid){S.raid=true;if(BOSS[S.boss].tl)S.tlim=BOSS[S.boss].tl}drawSetup();save()});
 $('bmode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;S.raid=b.dataset.md==='raid';drawSetup();save()});
 $('btl').addEventListener('change',e=>{S.tlim=Math.max(1,Math.min(99,+e.target.value||20));drawSetup();save()});
 for(const[k,id]of[['hp','bhp'],['g','bg'],['pa','bpa'],['ma','bma'],['pd','bpd'],['md','bmd'],['sp','bsp']])$(id).addEventListener('input',e=>{bossCfg()[k]=+e.target.value||0;save()});
@@ -848,10 +858,15 @@ const RMIN=.95,RMAX=1.05,CM=1.25,RPC=.01;
 function canUse(un,a){if(a.k===3)return un.g>=100;return a.cost<=un.nk}
 function defaultPlan(){for(const j of B.front){const un=B.U[j];let p=B.plan[j];if(!p||!canUse(un,un.acts[p.k]))B.plan[j]={k:un.g>=100?3:[2,1,0].find(k=>canUse(un,un.acts[k])),s:0};if(B.plan[j].s>Math.min(3,un.bp||0))B.plan[j].s=0}}
 function bpLeft(j){return B.U[j].bp||0}
-function actIdx(){const A=B.boss.acts||[];if(!A.length)return -1;const n=(B.bn||0)+1;if(n>=(B.boss.sec||4)&&A.length>=3&&A[2].txt)return 2;return A.length>=2&&A[1].txt?((B.na||0)%2===0?0:1):0}
-function nextAct(){const i=actIdx();if(i<0)return null;const a=B.boss.acts[i];if(!a.alt)return a;if(!B.alt||B.alt.t!==B.t||B.alt.i!==i)B.alt={t:B.t,i,k:Math.floor(Math.random()*a.alt.length)};return a.alt[B.alt.k]}
-const altOf=()=>{const i=actIdx();return i>=0&&B.boss.acts[i].alt?B.boss.acts[i]:null};
-const secLeft=()=>{const A=B.boss.acts||[];if(A.length<3||!A[2].txt)return null;return Math.max(1,(B.boss.sec||4)-(B.bn||0))}
+// ボスの行動の指定：S.bpl[ターン]={a:'0'|'1'|'2'（ランダム行動は'1:0'など）|'n'行動しない|'h'回復, tg:枠番号}。a・tgとも無ければ自動
+const plT=t=>(S.bpl||{})[t]||null;
+// 次にボスが動くターン（このターンの番が終わっていれば次のターン）
+const bossTurn=()=>!B.q||B.q.indexOf(-1,B.qi)>=0?B.t:B.t+1;
+const plA=()=>{const p=plT(bossTurn());return p&&p.a!=null?String(p.a):null};
+function actIdx(){const A=B.boss.acts||[];if(!A.length)return -1;const pa=plA();if(pa&&/^[012]/.test(pa)&&A[+pa[0]]&&A[+pa[0]].txt)return +pa[0];const n=(B.bn||0)+1;if(n>=(B.boss.sec||4)&&A.length>=3&&A[2].txt)return 2;return A.length>=2&&A[1].txt?((B.na||0)%2===0?0:1):0}
+function nextAct(){const pa=plA();if(pa==='n'||pa==='h')return null;const i=actIdx();if(i<0)return null;const a=B.boss.acts[i];if(!a.alt)return a;if(pa&&a.alt[+pa.slice(2)]&&pa[1]===':')return a.alt[+pa.slice(2)];if(!B.alt||B.alt.t!==B.t||B.alt.i!==i)B.alt={t:B.t,i,k:Math.floor(Math.random()*a.alt.length)};return a.alt[B.alt.k]}
+const altOf=()=>{const pa=plA();if(pa&&(pa==='n'||pa==='h'||pa[1]===':'))return null;const i=actIdx();return i>=0&&B.boss.acts[i].alt?B.boss.acts[i]:null};
+const secLeft=()=>{const A=B.boss.acts||[];if(A.length<3||!A[2].txt)return null;const n=Math.max(1,(B.boss.sec||4)-(B.bn||0));return plA()==null?n:actIdx()===2&&nextAct()?1:Math.max(2,n)}
 function bossType(){const a=nextAct();return a?(a.t==='全'?'全体':'単体')+a.st+a.pct+'%':'なし'}
 const alive=j=>B.U[j]&&hpOf(B.U[j])>0;
 
@@ -867,7 +882,7 @@ const stOf=(o,k)=>(o.st||[]).find(x=>x.k===k);
 function slipPct(o){let p=0;for(const x of o.st||[]){const d=STD[x.k];if(d&&d.slip)p+=d.slip+(d.inc||0)*x.n}return p}
 function stTick(o){if(!o.st)return;for(const x of o.st){x.t--;x.n++}o.st=o.st.filter(x=>x.t>0)}
 const stChips=o=>(o.st||[]).map(x=>`<span class="stc st-${esc(x.k)}">${esc(x.k)}${STD[x.k]&&STD[x.k].slip?' '+(STD[x.k].slip+(STD[x.k].inc||0)*x.n)+'%':''}・${x.t}T</span>`).join('')+((o.tau||0)>0?`<span class="stc st-挑発">挑発・${o.tau}T</span>`:'');
-function bossTarget(pick){const fr=B.front.filter(alive);if(!fr.length)return null;const tz=fr.filter(j=>(B.U[j].tau||0)>0);if(tz.length)return tz[0];if(typeof B.tgt==='number'&&fr.includes(B.tgt))return B.tgt;if(!pick)return null;if(TLC&&TLC.tg){const j=fr.find(j=>tnrm(C[B.U[j].ci].n)===tnrm(TLC.tg));if(j!=null)return j}const w=fr.map(j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<fr.length;k++){r-=w[k];if(r<0)return fr[k]}return fr[fr.length-1]}
+function bossTarget(pick){const fr=B.front.filter(alive);if(!fr.length)return null;{const p=plT(bossTurn());if(p&&p.tg!=null&&fr.includes(p.tg))return p.tg}const tz=fr.filter(j=>(B.U[j].tau||0)>0);if(tz.length)return tz[0];if(typeof B.tgt==='number'&&fr.includes(B.tgt))return B.tgt;if(!pick)return null;if(TLC&&TLC.tg){const j=fr.find(j=>tnrm(C[B.U[j].ci].n)===tnrm(TLC.tg));if(j!=null)return j}const w=fr.map(j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<fr.length;k++){r-=w[k];if(r<0)return fr[k]}return fr[fr.length-1]}
 function bossHit(a,j){if(S.noBD)return 0;const un=B.U[j];const atk=(a.st==='術攻'?B.boss.ma:B.boss.pa)*Math.max(0,1+sum(B.bb||[],a.st));const def=un.s[a.st==='術攻'?5:4]*(1+sum(un.buf,a.st==='術攻'?'術防':'物防'))*(stOf(un,'防御デバフ')?1-STD['防御デバフ'].def:1);const red=Math.min(.9,pasSum(un,'take',a.st!=='術攻'));return Math.max(1,Math.round((atk-def)*a.pct/100*(1-red)*(stOf(un,'凍結')?1.5:1)))}
 
 /* ---- 速度順に1人ずつ ---- */
@@ -903,17 +918,19 @@ function finishLog(){const c=B.cur;if(c.fin)return;c.fin=1;B.log.unshift({t:B.t,
 // ボスの状態異常（毒・火傷）は、ボスの行動の番に毎ターン入る。ブレイク中で動けないターンも入る（動画で確認）
 function bossSlip(){const p=slipPct(B);if(p>0&&B.hp>0){const d=Math.floor(B.hpMax*p/100);B.hp=Math.max(0,B.hp-d);B.cur.td+=d;B.cur.tl+=d;B.cur.th+=d;B.cur.ev.push({slip:1,who:'ボス',d,p});FXQ.push({sl:1,who:'ボス',d});if(B.hp<=0){finishLog();B.done=true;return true}}return false}
 let TLC=null;
-function bossAct(){TLC=TLF&&TLF.length?TLF.shift():null;const ev=B.cur.ev;if(bossSlip())return;if(B.depl){ev.push({boss:1,ty:'なし',txt:'HPを削り切ったので行動しない',hits:[]});return}if(broken()){ev.push({boss:1,skip:1});return}
+function bossAct(){TLC=TLF&&TLF.length?TLF.shift():null;const ev=B.cur.ev;if(bossSlip())return;const PA=plA();if(B.depl&&(PA==null||PA==='n')){ev.push({boss:1,ty:'なし',txt:'HPを削り切ったので行動しない',hits:[]});return}if(broken()){ev.push({boss:1,skip:1});return}
+ if(PA==='n'){ev.push({boss:1,ty:'なし',txt:'行動しない（指定）',hits:[]});return}
  // オロチの回復：7ターン目以降でHPが半分以下なら行動1・2の代わりに18,000回復。そのあとは3ターンおきに条件を満たせば使う。攻撃ではないので連閃は途切れない
  const HEAL=/オロチ/.test((BOSS[S.boss]||{}).n||'')?18000:0;
- if(HEAL&&!B.raid&&B.t>=7&&B.hp<=B.hpMax/2&&actIdx()!==2&&(B.healT==null||B.t-B.healT>=3)){B.healT=B.t;B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;const h=Math.min(HEAL,B.hpMax-B.hp);B.hp+=h;ev.push({boss:1,ty:'回復',txt:`HPを${fmt(h)}回復`,hits:[],heal:h});return}
+ if(HEAL&&(PA==='h'||PA==null&&!B.raid&&B.t>=7&&B.hp<=B.hpMax/2&&actIdx()!==2&&(B.healT==null||B.t-B.healT>=3))){B.healT=B.t;B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;const h=Math.min(HEAL,B.hpMax-B.hp);B.hp+=h;ev.push({boss:1,ty:'回復',txt:`HPを${fmt(h)}回復`,hits:[],heal:h});return}
  if(TLC&&TLC.a){nextAct();const A=altOf();if(A){const k=A.alt.findIndex(x=>x.t===TLC.a);if(k>=0)B.alt.k=k}}
- const a=nextAct();B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;if(a&&B.boss.acts.indexOf(a)===2){B.bn=0;B.secT=B.t}else if(a)B.na=(B.na||0)+1;if(a&&B.boss.acts.indexOf(a)===2)FXQ.push({sec:1});if(!a){ev.push({boss:1,ty:'なし',hits:[]});return}
+ const a=nextAct(),ai=actIdx();B.oc=(B.oc||0)+1;B.bn=(B.bn||0)+1;if(a&&ai===2){B.bn=0;B.secT=B.t;FXQ.push({sec:1})}else if(a)B.na=(B.na||0)+((B.na||0)%2===(ai===1?1:0)?1:2); // 指定でずれたときも、次は行動1と行動2が交互になるように数え直す
+if(!a){ev.push({boss:1,ty:'なし',hits:[]});return}
  const tg=a.t==='全'?B.front.filter(alive):[bossTarget(1)].filter(x=>x!=null);const hits=[];
  // 被弾前提のTL（null）：最初の単体攻撃だけ、秘伝ゲージがいちばんたまっている前衛が受けたことにして +10 する
- let asm=null;if(null&&!B.hk&&a.t!=='全'&&typeof B.tgt!=='number'){const fr=B.front.filter(alive);if(fr.length>1&&!fr.some(j=>(B.U[j].tau||0)>0)){const w=j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1;const v=j=>B.U[j].g<100?B.U[j].g:-1;const j=fr.reduce((x,y)=>v(y)>v(x)?y:x);B.hk={j,p:w(j)/fr.reduce((m,x)=>m+w(x),0),t:B.t};tg[0]=j;asm=C[B.U[j].ci].n}}
+ let asm=null;if(null&&!B.hk&&a.t!=='全'&&typeof B.tgt!=='number'&&!(plT(B.t)&&plT(B.t).tg!=null)){const fr=B.front.filter(alive);if(fr.length>1&&!fr.some(j=>(B.U[j].tau||0)>0)){const w=j=>(B.U[j].pas0||C[B.U[j].ci].pas||[]).some(p=>/被攻撃確率が小さく低下/.test(p))?.75:1;const v=j=>B.U[j].g<100?B.U[j].g:-1;const j=fr.reduce((x,y)=>v(y)>v(x)?y:x);B.hk={j,p:w(j)/fr.reduce((m,x)=>m+w(x),0),t:B.t};tg[0]=j;asm=C[B.U[j].ci].n}}
  // 単体攻撃はだれが狙われるか分からないので、TLの探索中は「被弾ゲージ+10」を当てにしない（全体攻撃・挑発・狙われるキャラを指定したとき・前衛が1人のときは確実なので足す）
- const fr0=B.front.filter(alive),sure=SIL!==2||asm||a.t==='全'||fr0.length===1||fr0.some(j=>(B.U[j].tau||0)>0)||(typeof B.tgt==='number'&&fr0.includes(B.tgt));
+ const fr0=B.front.filter(alive),sure=SIL!==2||asm||a.t==='全'||fr0.length===1||fr0.some(j=>(B.U[j].tau||0)>0)||(typeof B.tgt==='number'&&fr0.includes(B.tgt))||(plT(B.t)&&fr0.includes(plT(B.t).tg));
  const SL=stParse(a.txt);for(const j of tg){const un=B.U[j];const d=bossHit(a,j);un.hp=Math.max(0,hpOf(un)-d);if(sure){const g0=un.g;un.g=Math.min(100,un.g+10);if(a.t!=='全'&&SIL!==2&&B.t===1&&!B.cur.ev.some(e=>e.sk))B.hg={j,add:un.g-g0}}if(stOf(un,'凍結'))un.st=un.st.filter(x=>x.k!=='凍結');if(un.hp>0&&SL.length)stAdd(un,SL);hits.push({n:C[un.ci].n,d,hp:un.hp,ko:un.hp<=0,st:SL.map(x=>x.k)})}
  FXQ.push({b:1,mag:a.st==='術攻',hits:hits.map(h=>({...h})),txt:a.txt,j:tg});
  for(const x of a.buf){B.bb=B.bb||[];B.bb.push([x[0],x[1],x[2]])}
@@ -946,8 +963,8 @@ function actUnit(){if(!B||B.done)return;const j=curJ();if(j==null||j<0)return;if
 const KN=['通常','忍法1','忍法2','秘伝'];
 // 襲来バトルのスコア倍率（難易度＋ブレイク回数×0.1＋撃破ターン）。3ターン・4ターン撃破はどちらも2.0（結果画面で確認）。7ターン以降は4〜6ターンの傾向で推定
 function raidMult(){if(!B||!B.raid||!(BOSS[S.boss]||{}).gate)return 1;const kt=B.deplT;let kb=0;if(kt){kb=RAID_KILL[kt]??RAID_KILL_EST[kt];if(kb==null)kb=kt<4?2.0:Math.max(0,1.9-.05*(kt-6))}return RAID_DIFF+(B.bkc||0)*.1+kb}
-function tlRows(L){const out=[];for(const lg of L.slice().reverse()){const ev=lg.ev.filter(e=>e.who&&e.sk||e.sw||e.boss);if(!ev.some(e=>!e.boss))continue;
-  const h0=ev.find(e=>e.who&&e.sk);let n=0;const rows=ev.map(e=>{if(e.boss)return{ty:'boss',t:e.skip?'ボスは行動不能':e.ty==='なし'?'ボスは何もしない':e.ty==='回復'?`ボス：HPを${fmt(e.heal)}回復`:`ボス：${e.ty==='全'?'全体':'単体'}攻撃${e.ty==='全'?'':e.asm?` → ${e.asm} が被弾（前提）`:e.any?'（だれが被弾してもOK）':e.hits&&e.hits[0]?` → ${e.hits[0].n} が被弾`:''}`};
+function tlRows(L){const out=[];for(const lg of L.slice().reverse()){const ev=lg.ev.filter(e=>e.who&&e.sk||e.sw||e.boss||e.para);if(!ev.length)continue;
+  const h0=ev.find(e=>e.who&&e.sk);let n=0;const rows=ev.map(e=>{if(e.para)return{ty:'boss',t:`${e.who} は麻痺で動けない`};if(e.boss)return{ty:'boss',t:e.skip?'ボスは行動不能':e.ty==='なし'?'ボスは何もしない':e.ty==='回復'?`ボス：HPを${fmt(e.heal)}回復`:`ボス：${e.ty==='全'?'全体':'単体'}攻撃${e.ty==='全'?'':e.asm?` → ${e.asm} が被弾（前提）`:e.any?'（だれが被弾してもOK）':e.hits&&e.hits[0]?` → ${e.hits[0].n} が被弾`:''}`};
    if(e.sw)return{ty:'sw',t:`${e.a}${e.ko||e.auto?'（戦闘不能）':''} → ${e.b} に交代${e.auto?'（自動）':''}`};
    const hp=String(e.who).startsWith('助っ人');return{ty:'act',n:++n,who:String(e.who).replace(/^助っ人 /,''),hp,sk:e.sk,k:e.k,s:e.s,d:e.d||0,w:e.w,brk:e.brk,gd:!e.broke&&e.w&&!e.brk?e.gd:null}});
   out.push({t:lg.t,from:!!(h0&&h0.broke),td:lg.td||0,rows})}return out}
@@ -966,6 +983,8 @@ const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const MKEY={'1':'忍法1','1_0':'忍法1BP1','1_1':'忍法1BP2','1_2':'忍法1BP3','2':'忍法2','2_0':'忍法2BP1','2_1':'忍法2BP2','2_2':'忍法2BP3','3':'秘伝'};
 function resultOf(){const b=B.best,c=B.bestC,m=raidMult();return{kill:!!(B.done&&!B.lost&&B.end!=='limit'&&!B.raid),lost:!!B.lost,t:B.log[0]?B.log[0].t:B.t,tot:Math.round((B.tot?B.tot.av:0)+(B.cur&&!B.cur.fin?B.cur.td:0)),best:b?Math.round(b.av):0,bestC:c?Math.round(c.av):0,who:b?b.who:'',ch:b?b.ch:0,mult:m,bk:B.bkc||0}}
 function resHead(r){const a=[r.kill?`${r.t}ターンで撃破（総ダメージ ${fmt(r.tot)}）`:r.lost?`${r.t}ターン目で全滅`:`総ダメージ ${fmt(r.tot)}${r.mult>1?`（スコア ${fmt(Math.round(r.tot*r.mult))}・×${r.mult.toFixed(2)}）`:''}`];if(r.best)a.push(`一撃の最大 会心時 ${fmt(r.bestC)}（平均 ${fmt(r.best)}・${r.who}・連閃${r.ch}）`);return a}
+const plAL=a=>a==='n'?'行動しない':a==='h'?'回復':(a[0]==='2'?'秘伝':'行動'+(+a[0]+1))+(a[1]===':'?'['+(+a.slice(2)+1)+']':'');
+const plTxt=()=>Object.keys(S.bpl||{}).map(Number).sort((a,b)=>a-b).map(t=>{const p=S.bpl[t],n=p.tg!=null&&S.team[p.tg]>=0?C[S.team[p.tg]].n:'';return p.a!=null||n?`${t}T=${p.a!=null?plAL(String(p.a)):'自動'}${n?'→'+n:''}`:''}).filter(Boolean).join('、');
 // 編成とステータスの文章。sp＝速度を上げて試したときの値 {枠:速度}
 function teamTxt(sp){const bc=bossCfg(),d=BOSS[S.boss],L=['▼編成'];const ex=(mx,lv,bp,am,om,h)=>{const a=h?[]:[`初期BP${bp}`];const ks=h?['3']:['1','2','3'];if(ks.some(k=>lv[k]!==mx[k]))a.push('技Lv'+ks.map(k=>lv[k]).join('/'));const x=SN.map((n,k)=>am&&am[k]?`${n}+${am[k]}%`:'').filter(Boolean);if(x.length)a.push('お守り '+x.join(' '));const m=Object.keys(om||{}).filter(k=>MKEY[k]).map(k=>`${MKEY[k]}=${om[k]}%`);if(m.length)a.push('倍率 '+m.join(' '));return a.join('・')};
  const mxOf=c=>({1:c.mult[1].length,2:c.mult[2].length,3:c.mult[3].length});
@@ -973,10 +992,10 @@ function teamTxt(sp){const bc=bossCfg(),d=BOSS[S.boss],L=['▼編成'];const ex=
  if(hOK()){const c=C[S.helper],b=hBase();L.push('助っ人 '+c.n);L.push('　'+SN.map((n,k)=>n+((S.hov||{})[k]!=null?S.hov[k]:b[k])).join(' '));const e=ex(mxOf(c),{3:hlv()},0,null,S.hom,1);if(e)L.push('　'+e)}
  const bs=[['HP','hp'],['ガード','g'],['物攻','pa'],['術攻','ma'],['物防','pd'],['術防','md'],['速度','sp']],df=bs.filter(([,k])=>bc[k]!==d[k]);if(df.length)L.push('ボス変更 '+df.map(([n,k])=>n+bc[k]).join(' '));
  if(bc.w.slice().sort().join()!==d.w.slice().sort().join())L.push('ボス弱点 '+(bc.w.join('・')||'なし'));
- bc.acts.forEach((a,i)=>{const q=a.txt&&!a.alt?parseAct(d.acts[i]):null;if(q&&(q.t!==a.t||q.st!==a.st||q.pct!==a.pct))L.push(`ボス行動${i+1} ${a.t==='全'?'全体':'単体'}${a.st}${a.pct}%`)});return L.join('\n')}
+ bc.acts.forEach((a,i)=>{const q=a.txt&&!a.alt?parseAct(d.acts[i]):null;if(q&&(q.t!==a.t||q.st!==a.st||q.pct!==a.pct))L.push(`ボス行動${i+1} ${a.t==='全'?'全体':'単体'}${a.st}${a.pct}%`)});const pl=plTxt();if(pl)L.push('ボス指定 '+pl);return L.join('\n')}
 // body＝「説明の行＋■1ターン目…」の文章。見出しと編成を付けて、コピー用の文章にする
 function tlCopyTxt(body,sp){const i=body.search(/^(■\s*\d+ターン目|【\d+ターン目の)/m);const hd=(i>0?body.slice(0,i):'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^前衛 .*／後衛/.test(x));const out=[`【シノネクTL】${bshort(BOSS[S.boss].n)}（${S.raid?'襲来バトル':'通常'}・${tlNow()}ターン）`,...hd,'',teamTxt(sp),'','▼TL',body.slice(Math.max(0,i)).trim()].join('\n');return out.length>1990?out.replace(/ ／ /g,'／').replace(/^　/gm,''):out} // Discordの1通（2000文字）に収まりやすくする
-const logNow=()=>B?(B.cur&&!B.cur.fin&&B.cur.ev.some(e=>!e.boss)?[{t:B.t,ev:B.cur.ev,td:B.cur.td},...B.log]:B.log):[];
+const logNow=()=>B?(B.cur&&!B.cur.fin&&B.cur.ev.length?[{t:B.t,ev:B.cur.ev,td:B.cur.td},...B.log]:B.log):[];
 const nowTxt=()=>tlCopyTxt([...resHead(resultOf()),...(B.done?[]:['※戦闘の途中まで']),...(B.ed?['※戦闘の途中で数値を書き換えています']:[])].join('\n')+'\n'+tlText(logNow()));
 async function copyTo(b,x){const l=b.dataset.l||(b.dataset.l=b.textContent);let ok=true;try{await navigator.clipboard.writeText(x)}catch(_){const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){ok=false}a.remove()}b.textContent=ok?'コピーしました':'コピーできませんでした';setTimeout(()=>{b.textContent=l},2000)}
 const copyBtn=()=>B&&B.done?'<button type="button" class="btn" data-tlc="1">TLをコピー</button>':'';
@@ -984,7 +1003,7 @@ const copyBtn=()=>B&&B.done?'<button type="button" class="btn" data-tlc="1">TL�
 // ---- 貼り付けた文章を読む ----
 const tnrm=s=>String(s).replace(/\s/g,'').replace(/（/g,'(').replace(/）/g,')');
 const cardOf=n=>C.find(c=>tnrm(c.n)===tnrm(n))||null;
-function parseTL(txt){const R={boss:null,raid:null,tl:null,head:[],mem:[],help:null,bs:{},bw:null,ba:{},blk:[]};let T=null,cur=null,n=0,sec='';
+function parseTL(txt){const R={pl:{},plr:'',boss:null,raid:null,tl:null,head:[],mem:[],help:null,bs:{},bw:null,ba:{},blk:[]};let T=null,cur=null,n=0,sec='';
  const stat=s=>{const v=[];for(const[i,k]of SN.entries()){const m=s.match(new RegExp(k+'\\s*([\\d,]+)'));if(!m)return null;v[i]=num(m[1].replace(/,/g,''),0,99999,0)}return v};
  for(const raw of String(txt).slice(0,60000).replace(/\r/g,'').split('\n')){const s=raw.replace(/^[\s　>]+|[\s　]+$/g,'');if(!s)continue;let m;
   if(m=s.match(/^【シノネクTL】(.+?)（(襲来バトル|通常)・(\d+)ターン）/)){if(R.blk.length)break;R.boss=BOSS.find(b=>tnrm(bshort(b.n))===tnrm(m[1]))||null;R.bname=m[1];R.raid=m[2]==='襲来バトル';R.tl=num(m[3],1,99,20);continue}
@@ -994,22 +1013,24 @@ function parseTL(txt){const R={boss:null,raid:null,tl:null,head:[],mem:[],help:n
   else if(m=s.match(/^【(.+)】$/)){sec=m[1];continue}
   if(T){if(T.rows.length>60)continue;
    if(m=s.match(/^⇄\s*(.+?)(（戦闘不能）)?\s*→\s*(.+?)\s*に交代(（自動）)?/))T.rows.push({ty:'sw',a:m[1],b:m[3],ko:!!m[2],auto:!!m[4]});
-   else if(m=s.match(/^└\s*(.+)$/)){const x=m[1],q=x.match(/→\s*(.+?)\s*が被弾/);T.rows.push({ty:'boss',t:x,a:/全体攻撃/.test(x)?'全':/単体攻撃/.test(x)?'単':null,tg:q?q[1]:null})}
+   else if(m=s.match(/^└\s*(.+)$/)){const x=m[1],z=x.match(/^(.+?)\s*は麻痺で動けない$/);if(z){T.rows.push({ty:'para',who:z[1]});continue}const q=x.match(/→\s*(.+?)\s*が被弾/);T.rows.push({ty:'boss',t:x,a:/全体攻撃/.test(x)?'全':/単体攻撃/.test(x)?'単':null,tg:q?q[1]:null})}
    else if(m=s.match(/^(?:[①-⑮]|\d+\.)\s*(\[助っ人\])?\s*(.+?)\s*[／\/]\s*(通常|忍法1|忍法2|秘伝)(?:\s*BP\s*([1-3]))?(?:\s*[／\/]\s*([\d,]+))?(.*)$/)){const g=m[6].match(/盾残\s*(\d+)/);T.rows.push({ty:'act',hp:!!m[1],who:m[2],k:KL.indexOf(m[3]),s:+(m[4]||0),d:m[5]?+m[5].replace(/,/g,''):null,brk:/ブレイク/.test(m[6]),gd:g?+g[1]:null})}
    continue}
   if(m=s.match(/^(前衛|後衛)([1-3])\s+(.+?)(★リーダー)?$/)){const j=(m[1]==='前衛'?0:3)+ +m[2]-1;if(j<5){cur={j,n:m[3],ld:!!m[4],v:null,bp:null,lv:null,am:{},om:{}};R.mem[j]=cur;continue}}
   if(m=s.match(/^助っ人\s+(.+)$/)){cur=R.help={n:m[1],v:null,lv:null,am:{},om:{}};continue}
   if(m=s.match(/^ボス変更\s+(.+)$/)){for(const[a,k]of[['HP','hp'],['ガード','g'],['物攻','pa'],['術攻','ma'],['物防','pd'],['術防','md'],['速度','sp']]){const q=m[1].match(new RegExp(a+'\\s*(\\d+)'));if(q)R.bs[k]=num(q[1],k==='hp'||k==='g'?1:0,k==='g'?60:1e8,1)}cur=null;continue}
+  if(m=s.match(/^ボス指定\s+(.+)$/)){R.plr=m[1].slice(0,1500);cur=null;continue}
   if(m=s.match(/^ボス弱点\s+(.+)$/)){R.bw=ATTR.filter(a=>m[1].includes(a));cur=null;continue}
   if(m=s.match(/^ボス行動([1-3])\s+(全体|単体)(物攻|術攻)\s*([\d.]+)%/)){R.ba[+m[1]-1]={t:m[2]==='全体'?'全':'単',st:m[3],pct:num(m[4],0,1e5,100)};cur=null;continue}
   if(cur){const v=stat(s);if(v){cur.v=v;continue}if(/初期BP|技Lv|お守り|倍率/.test(s)){let q;if(q=s.match(/初期BP\s*([0-5])/))cur.bp=+q[1];if(q=s.match(/技Lv\s*([\d/]+)/))cur.lv=q[1].split('/').map(x=>num(x,1,99,99));
     if(q=s.match(/お守り\s+([^・]+)/))for(const[i,k]of SN.entries()){const z=q[1].match(new RegExp(k+'\\+([\\d.]+)%'));if(z)cur.am[i]=num(z[1],0,1000,0)}if(q=s.match(/倍率\s+([^・]+)/))for(const k in MKEY){const z=q[1].match(new RegExp('(?:^|\\s)'+MKEY[k]+'=([\\d.]+)%'));if(z)cur.om[k]=num(z[1],0,1e5,100)}continue}}
   if(R.head.length<12)R.head.push(s.slice(0,200))}
+ for(const x of R.plr.split('、')){const m=x.match(/^(\d+)T=(自動|行動しない|回復|秘伝|行動[12])(?:\[(\d)\])?(?:→(.+))?$/);if(!m||+m[1]<1||+m[1]>99)continue;const p={};if(m[2]!=='自動')p.a=m[2]==='行動しない'?'n':m[2]==='回復'?'h':(m[2]==='秘伝'?'2':String(+m[2].slice(2)-1))+(m[3]?':'+(+m[3]-1):'');if(m[4]){const j=R.mem.findIndex(q=>q&&tnrm(q.n)===tnrm(m[4]));if(j>=0)p.tg=j}if(p.a!=null||p.tg!=null)R.pl[+m[1]]=p}
  return R}
 // 1手ずつ再現するための手順。最初の流れだけを使う（「ほかのキャラが受けたとき」の続きは表示だけ）
-function tlSteps(R){const st=[],lead=[];let q=lead,t=0;for(const T of R.blk){if(T.t<=t)break;t=T.t;for(const r of T.rows){if(r.ty==='boss')q.push({a:r.a,tg:r.tg});else if(r.ty==='sw'){if(!r.auto)st.push({sw:1,a:r.a,b:r.b})}else{const x={who:r.who,hp:r.hp,k:r.k,s:r.s,bs:[]};st.push(x);q=x.bs}}}return{st,lead}}
+function tlSteps(R){const st=[],lead=[];let q=lead,t=0;for(const T of R.blk){if(T.t<=t)break;t=T.t;for(const r of T.rows){if(r.ty==='boss')q.push({a:r.a,tg:r.tg});else if(r.ty==='sw'){if(!r.auto)st.push({sw:1,a:r.a,b:r.b})}else if(r.ty==='act'){const x={who:r.who,hp:r.hp,k:r.k,s:r.s,bs:[]};st.push(x);q=x.bs}}}return{st,lead}}
 function tlWhyNot(R){if(!R.boss)return R.bname?'このボスのデータがないため、表示だけできます':'編成のステータスが入っていない文章なので、表示だけできます';const M=R.mem.filter(Boolean);if(!M.length||M.some(m=>!m.v))return'編成のステータスが入っていない文章なので、表示だけできます';const x=M.concat(R.help||[]).find(m=>!cardOf(m.n));if(x)return`「${x.n}」のデータがないため、表示だけできます`;if(new Set(M.map(m=>tnrm(m.n))).size!==M.length)return'同じキャラが重なっているため、表示だけできます';return''}
-function tlLoad(R){const M=R.mem;S.boss=BOSS.indexOf(R.boss);S.bc=null;const bc=bossCfg();Object.assign(bc,R.bs);if(R.bw)bc.w=R.bw;for(const i in R.ba){const a=bc.acts[i];if(a&&a.txt&&!a.alt)Object.assign(a,R.ba[i])}S.raid=R.raid;S.tlim=R.tl;
+function tlLoad(R){const M=R.mem;S.boss=BOSS.indexOf(R.boss);S.bc=null;S.bpl=JSON.parse(JSON.stringify(R.pl));const bc=bossCfg();Object.assign(bc,R.bs);if(R.bw)bc.w=R.bw;for(const i in R.ba){const a=bc.acts[i];if(a&&a.txt&&!a.alt)Object.assign(a,R.ba[i])}S.raid=R.raid;S.tlim=R.tl;
  const I=[0,1,2,3,4],ix=m=>m?C.indexOf(cardOf(m.n)):-1,ob=v=>Object.fromEntries(v.map((x,k)=>[k,x]));S.team=I.map(j=>ix(M[j]));S.sup=I.map(()=>[-1,-1]);S.ov=I.map(j=>M[j]?ob(M[j].v):{});S.om=I.map(j=>M[j]?{...M[j].om}:{});S.am=I.map(j=>M[j]?{...M[j].am}:{});S.lv=I.map(j=>M[j]&&M[j].lv?{1:M[j].lv[0]||99,2:M[j].lv[1]||99,3:M[j].lv[2]||99}:{});S.bp0=I.map(j=>M[j]&&M[j].bp!=null?M[j].bp:3);S.lead=Math.max(0,M.findIndex(m=>m&&m.ld));
  S.helper=ix(R.help);S.hov=R.help&&R.help.v?ob(R.help.v):{};S.hom=R.help?{...R.help.om}:{};S.hlv=R.help&&R.help.lv?R.help.lv[0]:null}
 // TLF＝このあとのボスの行動で、だれが狙われるか（文章に書いてある分だけ）
@@ -1021,15 +1042,36 @@ function plOne(){const st=B.tlp.st;TLP.run=1;try{for(let g=0;g<20;g++){const o=s
 function plStep(all){if(!B||!B.tlp)return;SIL=1;let m='';try{for(let g=0;g<400&&!B.done;g++){m=plOne();if(m||!all)break}}finally{SIL=0}FXQ=[];save();show();plSync();if(m&&m!=='end')$('plN').textContent='ここから先は再現できませんでした：'+m}
 function plSync(){const e=$('plBar');if(!e||!e.classList)return;const on=!!(B&&B.tlp);e.classList.toggle('hide',!on);if(!on)return;const A=B.tlp.st,n=A.filter(x=>!x.sw).length,i=A.slice(0,B.pi||0).filter(x=>!x.sw).length,end=B.done||i>=n;$('plT').textContent='貼り付けたTL';$('plN').textContent=B.off?'TLと違う操作をしました。「1手戻す」で戻れます':end?`${i}手すべて終わりました`:`${i} / ${n}手`;$('plNext').disabled=$('plAll').disabled=!!B.off||end}
 
+// ---- ボスの行動の指定 ----
+// 過ぎたターンを直したときは、同じ手順のまま最初から計算し直す（指定していない単体攻撃の相手は、前と同じにする）
+let BPM='';
+function reBoss(){if(!B)return;const old=B,R=parseTL('【シノネクTL】x（通常・1ターン）\n'+tlText(logNow())),q=tlSteps(R),P0=old.tlp,ed=old.ed;BPM='';H=[];TLF=q.lead.slice();SIL=1;let m='';TLP.run=1;try{start(true)}finally{TLP.run=0}
+ if(old.tgt!==undefined)B.tgt=old.tgt;if(old.stOn!==undefined)B.stOn=old.stOn;B.pi=0;B.tlp={st:q.st};try{for(let g=0;g<400&&!B.done;g++){m=plOne();if(m)break}if(!m||m==='end'){for(;;){const o=q.st[B.pi];if(!o||!o.sw||B.done)break;if(plOne())break}}}finally{SIL=0;TLF=null}
+ const k=B.pi,n=q.st.length,fix=b=>{delete b.off;if(P0){b.tlp=P0;if(old.off&&b.pi>=old.pi)b.off=1}else{delete b.tlp;delete b.pi}return b};H=H.map(x=>JSON.stringify(fix(JSON.parse(x))));fix(B);FXQ=[];
+ if(k<n)BPM=B.done?'直した結果、途中で戦闘が終わりました。':`直した結果、${B.t}ターン目から先は同じ手順で進めません（${m}）。ここから続けて操作してください。`;else BPM='計算し直しました。';if(ed)BPM+='途中で書き換えた数値は元に戻っています。';save();show();plSync()}
+function setPl(t,k,v){S.bpl=S.bpl||{};const p={...(S.bpl[t]||{})};if(v===''||v==null)delete p[k];else p[k]=k==='tg'?+v:v;if(p.a==null&&p.tg==null)delete S.bpl[t];else S.bpl[t]=p;BPM='';if(B&&(B.done||t<bossTurn()))reBoss();else{save();show()}}
+const actSh=a=>`${a.t==='全'?'全体':'単体'}${a.st}${a.pct}%`;
+function plOpts(){const o=[];B.boss.acts.forEach((a,i)=>{if(!a.txt)return;const n=i===2?'秘伝':'行動'+(i+1);if(a.alt)a.alt.forEach((x,k)=>o.push([i+':'+k,`${n}：${actSh(x)}`]));else o.push([String(i),`${n}：${actSh(a)}`])});if(/オロチ/.test((BOSS[S.boss]||{}).n||''))o.push(['h','回復：HP18,000']);o.push(['n','行動しない']);return o}
+function plHTML(){if(!B)return'';const O=plOpts(),nt=B.done?0:bossTurn(),act={};for(const l of logNow())for(const e of l.ev)if(e.boss)act[l.t]=e;const last=B.done?Math.max(...Object.keys(act).map(Number),1):Math.max(nt,Math.min(B.tlim||20,40));
+ const was=e=>!e?'':e.skip?'ブレイク中で動けない':e.ty==='なし'?'行動しない':e.ty==='回復'?'回復':`${e.ty==='全'?'全体':'単体'}攻撃${e.ty!=='全'&&e.hits&&e.hits[0]?'→'+e.hits[0].n:''}`;
+ const tm=S.team.map((c,j)=>c>=0?[j,C[c].n]:null).filter(Boolean);let h='';for(let t=1;t<=last;t++){const p=plT(t)||{},e=act[t],done=B.done||t<nt,all=p.a!=null&&/^[012]/.test(p.a)&&(()=>{const a=B.boss.acts[+p.a[0]],x=p.a[1]===':'?a.alt[+p.a.slice(2)]:a;return x&&!x.alt&&x.t==='全'})(),no=p.a==='n'||p.a==='h'||all;
+  h+=`<div class="bpr${t===nt?' now':''}${p.a!=null||p.tg!=null?' set':''}"><b>${t}T</b><select data-bpa="${t}" aria-label="${t}ターン目のボスの行動"><option value="">自動</option>${O.map(([v,l])=>`<option value="${v}"${String(p.a)===v?' selected':''}>${esc(l)}</option>`).join('')}</select><select data-bpt="${t}" aria-label="${t}ターン目に狙われるキャラ"${no?' disabled':''}><option value="">${no?'対象なし':'対象：自動'}</option>${no?'':tm.map(([j,n])=>`<option value="${j}"${p.tg===j?' selected':''}>${esc(n)}</option>`).join('')}</select>${done&&e?`<small>結果：${esc(was(e))}</small>`:''}</div>`}
+ return h}
+function plDraw(){const e=$('bpBox');if(!e||!e.classList||!B)return;const n=Object.keys(S.bpl||{}).length;$('bpN').textContent=n?`（${n}ターン分を指定中）`:'';$('bpL').innerHTML=e.open?plHTML():'';$('bpM').textContent=BPM;$('bpC').disabled=!n}
+function plNext(){if(!B||B.done)return'';const t=bossTurn(),p=plT(t)||{};return`<div class="row btg"><span>${t}ターン目の行動を指定</span><button type="button" class="chip${p.a==null?' on':''}" data-bpn="">自動</button>${plOpts().map(([v,l])=>`<button type="button" class="chip${String(p.a)===v?' on':''}" data-bpn="${v}">${esc(l)}</button>`).join('')}</div>`}
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d)return;if(d.bpa)setPl(+d.bpa,'a',e.target.value);else if(d.bpt)setPl(+d.bpt,'tg',e.target.value)});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t||!B)return;if(t.dataset.bpn!=null){const q=bossTurn();setPl(q,'a',t.dataset.bpn)}else if(t.id==='bpC'){const ps=Object.keys(S.bpl||{}).map(Number);S.bpl={};BPM='';if(B.done||ps.some(x=>x<bossTurn()))reBoss();else{save();show()}}});
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='bpBox')plDraw()},true);
+
 // ---- 表示 ----
 let TLV=null;
 function tlvShow(txt){const o=$('tlvOut');if(!String(txt).trim()){o.innerHTML='<p class="tlng">TLの文章を貼り付けてください</p>';return}const R=parseTL(txt);if(!R.blk.some(T=>T.rows.some(r=>r.ty==='act'))){TLV=null;o.innerHTML='<p class="tlng">TLが見つかりませんでした。「TLをコピー」でコピーした文章を、全部貼り付けてください（「■1ターン目」から始まる部分が必要です）</p>';return}
  TLV=R;const w=tlWhyNot(R);const M=R.mem.map((m,j)=>m?{...m,p:(j<3?'前衛'+(j+1):'後衛'+(j-2))+(m.ld?'・リーダー':'')}:null).filter(Boolean).concat(R.help?[{...R.help,p:'助っ人'}]:[]);const bi=R.boss?bicon(R.boss.n):'';
  const lv=m=>{const c=cardOf(m.n);if(m.lv)return m.lv.join('/');return c?(m.p==='助っ人'?[3]:[1,2,3]).map(k=>c.mult[k].length).join('/'):'－'};
- const row=r=>{if(r.ty==='boss')return`<li class="vb"><span class="vi">${bi?`<img class="pf" src="${bi}" alt="">`:''}</span><span>${esc(r.t)}</span></li>`;if(r.ty==='sw')return`<li class="vs"><span class="vi">⇄</span><span>${face((cardOf(r.a)||{}).n)}<i>→</i>${face((cardOf(r.b)||{}).n)}<span>${esc(r.b)} に交代${r.auto?'（自動）':''}</span></span></li>`;
+ const row=r=>{if(r.ty==='para')return`<li class="vb"><span class="vi">${face((cardOf(r.who)||{}).n)}</span><span>${esc(r.who)} は麻痺で動けない</span></li>`;if(r.ty==='boss')return`<li class="vb"><span class="vi">${bi?`<img class="pf" src="${bi}" alt="">`:''}</span><span>${esc(r.t)}</span></li>`;if(r.ty==='sw')return`<li class="vs"><span class="vi">⇄</span><span>${face((cardOf(r.a)||{}).n)}<i>→</i>${face((cardOf(r.b)||{}).n)}<span>${esc(r.b)} に交代${r.auto?'（自動）':''}</span></span></li>`;
   const c=cardOf(r.who),sk=c&&c.sk[r.k]?c.sk[r.k].name:'';return`<li class="va${r.brk?' vk':''}"><span class="vi">${face(c?c.n:'')}</span><span class="vm"><b>${r.hp?'<span class="tg">助っ人</span>':''}${esc(r.who)}</b><span><span class="tg k${r.k}">${KL[r.k]}</span>${r.s?`<span class="tg bp">BP${r.s}</span>`:''}${esc(sk)}</span></span><span class="vd">${r.d!=null?`<b>${fmt(r.d)}</b>`:''}${r.brk?'<span class="tg brk">ブレイク！</span>':r.gd!=null?`<small>ガード残り${r.gd}</small>`:''}</span></li>`};
  const mx=Math.max(1,...R.blk.map(T=>T.td||0));
- o.innerHTML=`<div class="vh">${bi?`<img class="pf" src="${bi}" alt="">`:''}<div><b>${esc(R.boss?bshort(R.boss.n):R.bname||'TL')}</b>${R.tl?`<span>${R.raid?'襲来バトル':'通常'}・${R.tl}ターン</span>`:''}</div></div>${R.head.length?`<div class="vr">${R.head.map((x,i)=>i?`<span>${esc(x)}</span>`:`<b>${esc(x)}</b>`).join('')}</div>`:''}
+ o.innerHTML=`<div class="vh">${bi?`<img class="pf" src="${bi}" alt="">`:''}<div><b>${esc(R.boss?bshort(R.boss.n):R.bname||'TL')}</b>${R.tl?`<span>${R.raid?'襲来バトル':'通常'}・${R.tl}ターン</span>`:''}</div></div>${R.head.length?`<div class="vr">${R.head.map((x,i)=>i?`<span>${esc(x)}</span>`:`<b>${esc(x)}</b>`).join('')}</div>`:''}${R.plr?`<p class="meta">ボスの行動を指定したTL：${esc(R.plr)}</p>`:''}
  <div class="btns">${w?`<p class="meta">${esc(w)}</p>`:'<button type="button" class="btn" id="tlvSim">この編成を読み込んで1手ずつ見る</button>'}</div>
  ${M.length?`<h3 class="pdh">編成とステータス</h3><div class="pstt"><table><tr><th></th>${SN.map(n=>`<th>${n}</th>`).join('')}<th>初期BP</th><th>技Lv</th></tr>${M.map(m=>`<tr><th><span class="pnmc">${face((cardOf(m.n)||{}).n)}<span>${esc(m.n)}<small>${m.p}</small></span></span></th>${SN.map((_,k)=>`<td>${m.v?fmt(m.v[k]):'－'}${m.am[k]?`<small>+${m.am[k]}%</small>`:''}</td>`).join('')}<td>${m.bp??'－'}</td><td>${lv(m)}</td></tr>`).join('')}</table></div>`:''}
  <h3 class="pdh">タイムライン</h3><ol class="vtl">${R.blk.map(T=>`${T.sec?`<li class="vsec">${esc(T.sec)}</li>`:''}<li class="vt${T.br?' vbr':''}"><div class="vth"><b>${T.t}ターン目</b>${T.br?'<span class="tg tgb">ブレイク中</span>':''}${T.td!=null?`<span class="vtd">${fmt(T.td)}</span>`:''}</div>${T.td!=null?`<i class="vbar" style="width:${(T.td/mx*100).toFixed(1)}%"></i>`:''}<ul>${T.rows.map(row).join('')}</ul></li>`).join('')}</ol>`}
@@ -1088,7 +1130,7 @@ const _bb=0;
   <div class="row"><span>ガード</span><span class="pips gpp">${Array.from({length:bc.g},(_,i)=>{let c=i<gNow?'':'x';if(G&&!brk){const a1=gNow-G.cur,a2=gNow-G.cur-G.rest;if(i<gNow&&i>=Math.max(0,a1))c='p';else if(i<Math.max(0,a1)&&i>=Math.max(0,a2))c='q'}return`<span class="${c}"></span>`}).join('')}</span><span>${brk?'ブレイク中（'+B.brU+'ターン目まで）':gNow+' / '+bc.g}</span></div>
   ${G&&!brk&&!B.done?`<div class="gpv"><span><i class="lg p"></i>この行動：${G.cur?`ガード ${gNow} → <b>${Math.max(0,gNow-G.cur)}</b>${gNow-G.cur<=0?'（ブレイク！）':''}`:'ガードは減らない（弱点でない）'}</span><span><i class="lg q"></i>ボスの行動前（${G.who.length?G.who.map(esc).join('・')+' がまだ動ける':'ほかに動ける人なし'}）：最大 <b>-${G.cur+G.rest}</b> → 残り <b>${Math.max(0,gNow-G.cur-G.rest)}</b>${gNow-G.cur-G.rest<=0?'（ブレイクできる）':'（ブレイクまであと '+(gNow-G.cur-G.rest)+'）'}</span></div>`:''}
   <div class="row"><span>物防/術防 ${bc.pd}/${bc.md}${B.debs.length?'（デバフ '+B.debs.map(d=>d[0]+'-'+Math.round(d[1]*100)+'%').join('・')+'）':''}</span><span>ボスの次の行動：${brk?'動かない':esc(nextAct()?nextAct().txt:'なし')}${!brk&&nextAct()&&B.boss.acts.indexOf(nextAct())===2?' <b class="secw">秘伝</b>':''}</span>${secLeft()!=null?(secLeft()===1&&!brk?'<span class="secw">次のボスの行動は秘伝</span>':`<span class="secn">ボスの秘伝まであと${secLeft()}回の行動（ブレイクで数え直し）</span>`):''}${(B.bb||[]).length?`<span>ボスのバフ ${B.bb.map(x=>x[0]+'+'+Math.round(x[1]*100)+'%').join('・')}</span>`:''}</div>
-  ${!brk&&!B.done&&altOf()?`<div class="row btg"><span>ボスの行動（ランダム）</span>${altOf().alt.map((x,k)=>`<button type="button" class="chip${B.alt&&B.alt.k===k?' on':''}" data-alt="${k}">${esc(x.txt)}</button>`).join('')}<button type="button" class="chip" data-alt="r">引き直す</button></div>`:''}${!brk&&!B.done&&nextAct()?`<div class="row btg">${nextAct().t==='単'?`<span>単体攻撃の対象</span><button type="button" class="chip${bossTarget()==null?' on':''}" data-tg="r">ランダム</button>${B.front.filter(alive).map(j=>`<button type="button" class="chip${bossTarget()===j?' on':''}" data-tg="${j}">${esc(C[B.U[j].ci].n)}（-${fmt(bossHit(nextAct(),j))}）</button>`).join('')}`:`<span>全体攻撃の予想</span>${B.front.filter(alive).map(j=>`<span class="tag">${esc(C[B.U[j].ci].n)} -${fmt(bossHit(nextAct(),j))}</span>`).join('')}`}</div>`:''}<div class="row" style="display:none"><span>連閃 <b>${B.chain}</b>（与ダメ+${B.chain}%）</span></div>
+  ${!brk&&!B.done?plNext():''}${!brk&&!B.done&&altOf()?`<div class="row btg"><span>ボスの行動（ランダム）</span>${altOf().alt.map((x,k)=>`<button type="button" class="chip${B.alt&&B.alt.k===k?' on':''}" data-alt="${k}">${esc(x.txt)}</button>`).join('')}<button type="button" class="chip" data-alt="r">引き直す</button></div>`:''}${!brk&&!B.done&&nextAct()?`<div class="row btg">${nextAct().t==='単'?`<span>単体攻撃の対象</span><button type="button" class="chip${bossTarget()==null?' on':''}" data-tg="r">ランダム</button>${B.front.filter(alive).map(j=>`<button type="button" class="chip${bossTarget()===j?' on':''}" data-tg="${j}">${esc(C[B.U[j].ci].n)}（-${fmt(bossHit(nextAct(),j))}）</button>`).join('')}`:`<span>全体攻撃の予想</span>${B.front.filter(alive).map(j=>`<span class="tag">${esc(C[B.U[j].ci].n)} -${fmt(bossHit(nextAct(),j))}</span>`).join('')}`}</div>`:''}<div class="row" style="display:none"><span>連閃 <b>${B.chain}</b>（与ダメ+${B.chain}%）</span></div>
   ${B.done?`<div class="win">${B.lost?'全滅しました…（'+B.log[0].t+'ターン目）':B.end==='limit'?(B.raid?B.log[0].t+'ターン終了！　総ダメージ '+fmt(TT.av)+'・一撃の最大 '+fmt(B.best?B.best.av:0):'ターン上限（'+B.tlim+'ターン）で終了'):B.log[0].t+'ターンで撃破！'}</div>`:''}${copyBtn()}`;
  // 行動順
  const cj=curJ();const face=j=>{if(j===-1)return bimg()?`<img class="tf" src="${bimg()}" alt="">`:`<span class="tf boss">${esc(BOSS[S.boss].n.replace(/（.*$|\s.*$/,'').slice(0,4))}</span>`;const c=C[B.U[j].ci];return art(c,'tf')};
@@ -1121,7 +1163,7 @@ const _bb=0;
  // ログ
  const LG=(B.cur&&B.cur.ev.length&&!B.done)?[{t:B.t,ev:B.cur.ev,td:B.cur.td,tl:B.cur.tl,th:B.cur.th,hp:B.hp,brk:B.t<=B.brU,now:1},...B.log]:B.log;
  $('log').innerHTML=LG.map(L=>`<div class="lt"><h3><span>${L.t}ターン目${L.now?'（進行中）':''}${L.brk?'（ブレイク中）':''}</span><span>合計 ${fmt(L.tl??L.td)}～${fmt(L.th??L.td)}（平均 ${fmt(L.td)}）・残りHP ${fmt(L.hp)}</span></h3><ol>${L.ev.map(e=>e.note?`<li class="bs">${esc(e.note)}</li>`:e.heal?`<li class="bs">${esc(e.who)}：体力を${fmt(e.d)}回復</li>`:e.slip?`<li class="bs">${esc(e.who)}：状態異常のスリップダメージ <span class="d">-${fmt(e.d)}</span>（${e.p}%）${e.ko?'・戦闘不能':''}</li>`:e.para?`<li class="bs">${esc(e.who)}：麻痺で行動できない</li>`:e.stb?`<li class="bs">ボスに${esc(e.k)}を付与</li>`:e.sw?`<li class="bs">${e.auto?esc(e.a)+'が戦闘不能 → '+esc(e.b)+'が前衛に出た':'交代：'+esc(e.a)+' → '+esc(e.b)}</li>`:e.boss?`<li class=\"bs\">ボス：${e.skip?'ブレイク中で動かない':esc(e.txt||'')+(e.hits&&e.hits.length?' → '+e.hits.map(h=>esc(h.n)+' <span class="d '+(e.mag?'mag':'phy')+'">-'+fmt(h.d)+'</span>'+'（残り'+fmt(h.hp)+(h.ko?'・戦闘不能':'')+(h.st&&h.st.length&&!h.ko?'・'+h.st.join('・'):'')+'）').join('、'):'')}${e.rs?'・連閃リセット':''}</li>`:`<li>${esc(e.who)}：${esc(e.sk)}${e.s?'（BP'+e.s+'）':''} <span class="d${e.mag?' mag':' phy'}">${fmt(e.d)}</span><span class="r">（${fmt(e.lo??e.d)}～${fmt(e.hi??e.d)}）</span>${e.w?'<span class="k">弱点</span>':''}${e.loss?`<span class="k">ガード-${e.loss}→${e.gd}</span>`:''}${e.brk?'<span class="k">ブレイク！</span>':''}${e.ch1!=null?`<span class="r">連閃${e.ch}→${e.ch1}</span>`:''}</li>`).join('')}</ol></div>`).join('')||'<span class="meta">まだ何もしていません</span>';
- plSync();$('go').disabled=B.done||!(curJ()>=0);$('undo').disabled=!H.length;playFX();
+ plSync();plDraw();$('go').disabled=B.done||!(curJ()>=0);$('undo').disabled=!H.length;playFX();
 }
 $('front').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){swapFront(+sw.dataset.sw,+sw.dataset.to);return}const b=e.target.closest('.chip');if(!b||b.disabled)return;const j=+b.dataset.j;const p=B.plan[j]||(B.plan[j]={k:0,s:0});
  if(b.dataset.k!=null){const k=+b.dataset.k,now=Date.now();const dbl=LC&&LC.j===j&&LC.k===k&&now-LC.t<450;LC={j,k,t:now};
@@ -1145,7 +1187,7 @@ document.getElementById('battle').addEventListener('toggle',e=>{const d=e.target
 $('go').addEventListener('click',actUnit);
 $('bossP').addEventListener('click',e=>{const al=e.target.closest('[data-alt]');if(al&&B&&B.alt){const A=altOf();if(A)B.alt.k=al.dataset.alt==='r'?Math.floor(Math.random()*A.alt.length):+al.dataset.alt;show();return}const b=e.target.closest('[data-tg]');if(!b||!B)return;B.tgt=b.dataset.tg==='r'?'r':+b.dataset.tg;save();show()});
 $('undo').addEventListener('click',()=>{if(!H.length)return;FXQ=[];B=JSON.parse(H.pop());save();show()});
-$('reset').addEventListener('click',()=>{B=null;H=[];save();show();plSync()});
+$('reset').addEventListener('click',()=>{BPM='';B=null;H=[];save();show();plSync()});
 $('start').addEventListener('click',()=>{start();if(B)window.scrollTo(0,0)});
 // ==== 公開版：タブ ====
 function setTab(t){for(const[k,id]of[['main','tabMain'],['tl','tabTL'],['help','tabHelp']])$(id).classList.toggle('hide',t!==k);document.querySelectorAll('.tab').forEach(b=>{const o=b.dataset.tab===t;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)})}
